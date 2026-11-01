@@ -1,0 +1,12 @@
+﻿# Rider / Visual Studio
+.idea/
+.vs/
+*.user
+*.suo
+
+# Build output
+bin/
+obj/
+
+# Khác
+*.log
