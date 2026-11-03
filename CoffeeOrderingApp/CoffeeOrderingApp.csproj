@@ -8,4 +8,20 @@
         <ImplicitUsings>enable</ImplicitUsings>
     </PropertyGroup>
 
+    <ItemGroup>
+      <Folder Include="Controllers\" />
+      <Folder Include="Data\" />
+      <Folder Include="Models\Entities\" />
+      <Folder Include="Resources\" />
+      <Folder Include="Views\Admin\" />
+      <Folder Include="Views\Controls\" />
+      <Folder Include="Views\Orders\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Compile Update="Views\Auth\LoginPage.cs">
+        <SubType>Form</SubType>
+      </Compile>
+    </ItemGroup>
+
 </Project>
