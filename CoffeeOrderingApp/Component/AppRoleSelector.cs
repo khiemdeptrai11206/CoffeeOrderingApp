@@ -1,80 +1,121 @@
-﻿using CoffeeOrderingApp.Utils;
+using CoffeeOrderingApp.Utils;
 
 namespace CoffeeOrderingApp.Component;
 
 public class AppRoleSelector : UserControl
 {
-    private String[] roles =
+    private readonly string[] _roles =
     {
         "Khách hàng",
         "Nhân viên",
         "Quản lý"
     };
 
-    private FlowLayoutPanel _container;
+    private readonly TableLayoutPanel _table;
+    private readonly List<Button> _buttons = new();
 
     public string SelectedRole { get; private set; } = "Khách hàng";
 
-    public event Action<String> RoleChanged;
+    public event Action<string>? RoleChanged;
 
     public AppRoleSelector()
     {
         Size = new Size(
-            AppTheme.Sizes.ContentWidth, 
-            44);
-
+            AppTheme.Sizes.ContentWidth,
+            AppTheme.Sizes.RoleSelectorHeight
+        );
         BackColor = AppTheme.Colors.Background;
 
-        _container = new FlowLayoutPanel
+        _table = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
-            WrapContents = false,
-            Padding = new Padding(3),
-            BackColor = AppTheme.Colors.Background,
+            ColumnCount = 3,
+            RowCount = 1,
+            Padding = new Padding(4),
+            Margin = Padding.Empty,
+            BackColor = AppTheme.Colors.Background
         };
-        
-        Controls.Add(_container);
 
-        int buttonWidth =
-            (Width - _container.Padding.Horizontal) / roles.Length;
+        // Chia đều chính xác 3 cột
+        _table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.333f));
+        _table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.334f));
+        _table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.333f));
 
-        foreach (string role in roles)
+        Controls.Add(_table);
+
+        for (int i = 0; i < _roles.Length; i++)
         {
+            string role = _roles[i];
             Button button = new Button
             {
                 Text = role,
-                Size = new Size(buttonWidth, 36),
-                Font = AppTheme.Typography.SemiBold(
-                    AppTheme.Typography.Small),
+                Dock = DockStyle.Fill,
+                Font = AppTheme.Typography.SemiBold(AppTheme.Typography.Small),
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand,
-                Margin = new Padding(0)
+                Margin = new Padding(1, 0, 1, 0)
             };
             button.FlatAppearance.BorderSize = 0;
 
             button.Click += (s, e) =>
             {
-                SelectedRole = role;
-                UpdateStyle();
-                RoleChanged?.Invoke(role);
+                if (SelectedRole != role)
+                {
+                    SelectedRole = role;
+                    UpdateStyle();
+                    RoleChanged?.Invoke(role);
+                }
             };
-            
-            _container.Controls.Add(button);
+
+            button.MouseEnter += (s, e) =>
+            {
+                if (button.Text != SelectedRole)
+                {
+                    button.BackColor = AppTheme.Colors.PrimaryLight;
+                    button.ForeColor = AppTheme.Colors.PrimaryDark;
+                }
+            };
+
+            button.MouseLeave += (s, e) =>
+            {
+                if (button.Text != SelectedRole)
+                {
+                    button.BackColor = AppTheme.Colors.Background;
+                    button.ForeColor = AppTheme.Colors.TextSecondary;
+                }
+            };
+
+            _buttons.Add(button);
+            _table.Controls.Add(button, i, 0);
         }
-        
+
+        // Viền tinh tế cho khối chọn vai trò
+        Paint += (s, e) =>
+        {
+            using var pen = new Pen(AppTheme.Colors.Border, 1);
+            e.Graphics.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+        };
+
         UpdateStyle();
     }
+
     private void UpdateStyle()
     {
-        foreach (Control control in _container.Controls)
+        foreach (Button button in _buttons)
         {
-            if (control is Button button)
+            bool selected = button.Text == SelectedRole;
+            if (selected)
             {
-                bool selected = button.Text == SelectedRole;
-
-                button.BackColor = selected ? AppTheme.Colors.Surface : AppTheme.Colors.Background;
-
-                button.ForeColor = selected ? AppTheme.Colors.Primary : AppTheme.Colors.TextSecondary;
+                // Tab được chọn nổi bật rõ ràng với màu Primary và chữ trắng đậm
+                button.BackColor = AppTheme.Colors.Primary;
+                button.ForeColor = Color.White;
+                button.Font = AppTheme.Typography.SemiBold(9.5f);
+            }
+            else
+            {
+                button.BackColor = AppTheme.Colors.Background;
+                button.ForeColor = AppTheme.Colors.TextSecondary;
+                button.Font = AppTheme.Typography.Regular(9.5f);
             }
         }
     }

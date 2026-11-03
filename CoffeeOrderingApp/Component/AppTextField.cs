@@ -1,94 +1,104 @@
-﻿using CoffeeOrderingApp.Utils;
-using System.ComponentModel;
+using CoffeeOrderingApp.Utils;
+using System.Drawing.Drawing2D;
 
 namespace CoffeeOrderingApp.Component;
 
 public class AppTextField : UserControl
 {
-    private Label _label;
-    private Panel _inputPanel;
-    private TextBox _textBox;
+    private readonly Label _label;
+    private readonly Panel _inputPanel;
+    private readonly TextBox _textBox;
+    private bool _isFocused;
 
     public AppTextField(
         string label,
         string placeholder = "",
         bool isPassword = false)
     {
-        const int inputTop = 28;
-        const int inputBottomMargin = 12;
+        const int labelHeight = 24;
+        const int labelInputGap = 10;
+        int inputHeight = AppTheme.Sizes.InputHeight;
 
         Size = new Size(
             AppTheme.Sizes.ContentWidth,
-            inputTop + AppTheme.Sizes.InputHeight + inputBottomMargin
-            );
+            labelHeight + labelInputGap + inputHeight
+        );
         BackColor = AppTheme.Colors.Surface;
 
         _label = new Label
         {
             Text = label,
-            Font = AppTheme.Typography.SemiBold(
-                AppTheme.Typography.Normal),
+            Font = AppTheme.Typography.SemiBold(AppTheme.Typography.Normal),
             ForeColor = AppTheme.Colors.TextPrimary,
-
             Location = new Point(0, 0),
             AutoSize = true
         };
 
         _inputPanel = new Panel
         {
-            Location = new Point(0, inputTop),
-
-            Size = new Size(
-                Width,
-                AppTheme.Sizes.InputHeight
-            ),
-
+            Location = new Point(0, labelHeight + labelInputGap),
+            Size = new Size(Width, inputHeight),
             BackColor = AppTheme.Colors.Surface,
-
-            BorderStyle = BorderStyle.FixedSingle
+            BorderStyle = BorderStyle.None,
+            Cursor = Cursors.IBeam
         };
 
+        // Vẽ đường viền tinh tế, đổi màu khi focus
+        _inputPanel.Paint += (s, e) =>
+        {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            Color borderColor = _isFocused ? AppTheme.Colors.Primary : AppTheme.Colors.Border;
+            float borderWidth = _isFocused ? 1.5f : 1f;
+
+            using var pen = new Pen(borderColor, borderWidth);
+            e.Graphics.DrawRectangle(pen, 0, 0, _inputPanel.Width - 1, _inputPanel.Height - 1);
+        };
+
+        const int hPadding = 20;
         _textBox = new TextBox
         {
             Text = "",
-
             PlaceholderText = placeholder,
-
-            Font = AppTheme.Typography.Regular(
-                AppTheme.Typography.Normal),
-            ForeColor = AppTheme.Colors.Primary,
+            Font = AppTheme.Typography.Regular(10.5f),
+            ForeColor = AppTheme.Colors.TextPrimary,
             BackColor = AppTheme.Colors.Surface,
-
             BorderStyle = BorderStyle.None,
-
-            Location = new Point(10, 0),
-
-            Width = Width - 22,
-
+            Location = new Point(hPadding, 0),
+            Width = Width - (hPadding * 2),
             UseSystemPasswordChar = isPassword
         };
 
-        _inputPanel.Controls.Add(_textBox);
+        _inputPanel.Click += (s, e) => _textBox.Focus();
 
+        _textBox.GotFocus += (s, e) =>
+        {
+            _isFocused = true;
+            _inputPanel.Invalidate();
+        };
+
+        _textBox.LostFocus += (s, e) =>
+        {
+            _isFocused = false;
+            _inputPanel.Invalidate();
+        };
+
+        _inputPanel.Controls.Add(_textBox);
         Controls.Add(_label);
         Controls.Add(_inputPanel);
+
+        CenterTextBox();
 
         Resize += (s, e) =>
         {
             _inputPanel.Width = Width;
-
-            _textBox.Width = Width - 22;
-
+            _textBox.Width = Math.Max(10, Width - (hPadding * 2));
             CenterTextBox();
         };
-
-        CenterTextBox();
     }
 
     private void CenterTextBox()
     {
-        _textBox.Top =
-            (_inputPanel.ClientSize.Height - _textBox.Height) / 2;
+        _textBox.Top = (_inputPanel.ClientSize.Height - _textBox.Height) / 2;
     }
 
     public void Clear()

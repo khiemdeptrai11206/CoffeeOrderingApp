@@ -1,18 +1,16 @@
-
 using CoffeeOrderingApp.Controllers;
 
-namespace AppQuanLyQuanCaPhe
+namespace AppQuanLyQuanCaPhe;
+
+internal static class Program
 {
-    internal static class Program
+    [STAThread]
+    static void Main()
     {
-        [STAThread]
-        static void Main()
-        {
-            ApplicationConfiguration.Initialize();
+        ApplicationConfiguration.Initialize();
 
-            AuthController controller = new AuthController();
+        AuthController controller = new AuthController();
 
-            controller.Run();
-        }
+        controller.Run();
     }
 }

@@ -26,15 +26,14 @@ public partial class LoginPage : Form
 
     public bool RememberMe => _rememberCheckBox.Checked;
 
-    public event System.Action<string>? RoleChanged;
+    public event Action<string>? RoleChanged;
 
-    // Constructor mặc định (nếu cần cho Form Designer)
-    public LoginPage()
+    // Constructor mặc định (dành cho Form Designer và test)
+    public LoginPage() : this(new LoginModel())
     {
-        InitializeComponent();
     }
 
-    // Constructor nhận Model của bạn
+    // Constructor nhận Model
     public LoginPage(LoginModel model)
     {
         InitializeComponent();
@@ -71,7 +70,8 @@ public partial class LoginPage : Form
             Text = "Ghi nhớ đăng nhập",
             Font = AppTheme.Typography.Regular(9),
             ForeColor = AppTheme.Colors.TextSecondary,
-            AutoSize = true
+            AutoSize = true,
+            Cursor = Cursors.Hand
         };
 
         InitializeView();
@@ -124,12 +124,11 @@ public partial class LoginPage : Form
 
         Controls.Add(mainLayout);
 
-        // Bên trái
+        // Bên trái (Brand Panel)
         _brandPanel.Margin = Padding.Empty;
-
         mainLayout.Controls.Add(_brandPanel, 0, 0);
 
-        // Bên phải
+        // Bên phải (Right Panel chứa form đăng nhập)
         Panel rightPanel = new Panel
         {
             Dock = DockStyle.Fill,
@@ -148,11 +147,7 @@ public partial class LoginPage : Form
 
         Panel loginPanel = new Panel
         {
-            Size = new Size(
-                contentWidth,
-                AppTheme.Sizes.LoginContentHeight
-            ),
-
+            Width = contentWidth,
             BackColor = AppTheme.Colors.Surface
         };
 
@@ -160,84 +155,62 @@ public partial class LoginPage : Form
 
         int y = 0;
 
-        // Tiêu đề
+        // 1. Tiêu đề - Thống nhất lề trái chung với ô nhập và nút
         Label title = new Label
         {
             Text = "Chào mừng trở lại",
-
-            Font = AppTheme.Typography.SemiBold(
-                AppTheme.Typography.Title
-            ),
-
+            Font = AppTheme.Typography.SemiBold(AppTheme.Typography.Title),
             ForeColor = AppTheme.Colors.TextPrimary,
-
             AutoSize = true,
-
             Location = new Point(0, y)
         };
-
         loginPanel.Controls.Add(title);
 
         y = title.Bottom + 8;
 
-        // Mô tả
+        // 2. Dòng phụ - Thống nhất lề trái chung với ô nhập và nút
         Label subtitle = new Label
         {
             Text = "Đăng nhập để tiếp tục với CoffeeOrderingApp",
-
-            Font = AppTheme.Typography.Regular(
-                AppTheme.Typography.Small
-            ),
-
+            Font = AppTheme.Typography.Regular(AppTheme.Typography.Small),
             ForeColor = AppTheme.Colors.TextSecondary,
-
             AutoSize = true,
-
             Location = new Point(0, y)
         };
-
         loginPanel.Controls.Add(subtitle);
 
-        y = subtitle.Bottom + 20;
+        y = subtitle.Bottom + 30;
 
-        // Chọn vai trò
+        // 3. Tab chọn vai trò - Thống nhất lề trái chung
         _roleSelector.Location = new Point(0, y);
-
         loginPanel.Controls.Add(_roleSelector);
 
-        y += _roleSelector.Height + 20;
+        y = _roleSelector.Bottom + 24;
 
-        // Số điện thoại
+        // 4. Số điện thoại (Nhãn + Ô nhập) - Thống nhất lề trái chung
         _phoneField.Location = new Point(0, y);
-
         loginPanel.Controls.Add(_phoneField);
 
-        y += _phoneField.Height + 20;
+        y = _phoneField.Bottom + 20;
 
-        // Mật khẩu
+        // 5. Mật khẩu (Nhãn + Ô nhập) - Thống nhất lề trái chung
         _passwordField.Location = new Point(0, y);
-
         loginPanel.Controls.Add(_passwordField);
 
-        y += _passwordField.Height + 20;
+        y = _passwordField.Bottom + 20;
 
-        // Ghi nhớ đăng nhập
+        // 6. Ghi nhớ đăng nhập (lề trái x = 0) và Quên mật khẩu (canh phải)
         _rememberCheckBox.Location = new Point(0, y);
-
         loginPanel.Controls.Add(_rememberCheckBox);
 
-        // Quên mật khẩu (nằm cùng hàng, canh phải)
         LinkLabel forgotPassword = new LinkLabel
         {
             Text = "Quên mật khẩu?",
-
             Font = AppTheme.Typography.Regular(9),
-
             LinkColor = AppTheme.Colors.Primary,
-
+            ActiveLinkColor = AppTheme.Colors.PrimaryDark,
             AutoSize = true
         };
-
         loginPanel.Controls.Add(forgotPassword);
 
         forgotPassword.Location = new Point(
@@ -245,81 +218,62 @@ public partial class LoginPage : Form
             y + (_rememberCheckBox.Height - forgotPassword.Height) / 2
         );
 
-        y += Math.Max(
-            _rememberCheckBox.Height,
-            forgotPassword.Height
-        ) + 20;
+        y += Math.Max(_rememberCheckBox.Height, forgotPassword.Height) + 26;
 
-        // Nút đăng nhập
+        // 7. Nút đăng nhập - Thống nhất lề trái chung
         _loginButton.Location = new Point(0, y);
-
         loginPanel.Controls.Add(_loginButton);
 
-        y += _loginButton.Height + 20;
+        y = _loginButton.Bottom + 24;
 
-        // Đăng ký (canh giữa)
+        // 8. Đăng ký tài khoản (căn giữa)
         Label registerLabel = new Label
         {
             Text = "Chưa có tài khoản?",
-
             Font = AppTheme.Typography.Regular(9),
-
             ForeColor = AppTheme.Colors.TextSecondary,
-
             AutoSize = true
         };
 
         LinkLabel registerLink = new LinkLabel
         {
             Text = "Đăng ký ngay",
-
             Font = AppTheme.Typography.SemiBold(9),
-
             LinkColor = AppTheme.Colors.Primary,
-
+            ActiveLinkColor = AppTheme.Colors.PrimaryDark,
             AutoSize = true
         };
 
         loginPanel.Controls.Add(registerLabel);
         loginPanel.Controls.Add(registerLink);
 
-        int registerRowWidth =
-            registerLabel.Width + 6 + registerLink.Width;
-
+        int registerRowWidth = registerLabel.Width + 6 + registerLink.Width;
         int registerX = (contentWidth - registerRowWidth) / 2;
 
         registerLabel.Location = new Point(registerX, y);
-
         registerLink.Location = new Point(
             registerLabel.Right + 6,
             y + (registerLabel.Height - registerLink.Height) / 2
         );
 
-        loginPanel.Height = y + Math.Max(
-            registerLabel.Height,
-            registerLink.Height
-        );
+        loginPanel.Height = registerLabel.Bottom + 16;
 
         // Căn giữa khối đăng nhập theo cả hai chiều
-        void CenterPanel(object? sender, System.EventArgs e)
+        void CenterPanel(object? sender, EventArgs e)
         {
-            loginPanel.Location = new Point(
-                (parent.ClientSize.Width - loginPanel.Width) / 2,
-                (parent.ClientSize.Height - loginPanel.Height) / 2
-            );
+            int left = Math.Max(0, (parent.ClientSize.Width - loginPanel.Width) / 2);
+            int top = Math.Max(0, (parent.ClientSize.Height - loginPanel.Height) / 2);
+            loginPanel.Location = new Point(left, top);
         }
 
         parent.Resize += CenterPanel;
-
-        CenterPanel(null, System.EventArgs.Empty);
+        CenterPanel(null, EventArgs.Empty);
     }
 
     private void LoadModel()
     {
         _phoneField.SetValue(_model.Phone);
-
         _passwordField.SetValue(_model.Password);
-
         _rememberCheckBox.Checked = _model.RememberMe;
     }
 }
