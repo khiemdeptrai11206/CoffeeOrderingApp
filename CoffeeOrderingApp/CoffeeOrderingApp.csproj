@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
         <OutputType>WinExe</OutputType>
@@ -9,19 +9,27 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <Folder Include="Controllers\" />
-      <Folder Include="Data\" />
-      <Folder Include="Models\Entities\" />
+      <Folder Include="Presenters\" />
       <Folder Include="Resources\" />
-      <Folder Include="Views\Admin\" />
+      <Folder Include="Service\" />
       <Folder Include="Views\Controls\" />
-      <Folder Include="Views\Orders\" />
+      <Folder Include="Views\ViewPages\Admin\" />
+      <Folder Include="Views\ViewPages\Orders\" />
     </ItemGroup>
 
     <ItemGroup>
-      <Compile Update="Views\Auth\LoginPage.cs">
+      <Compile Update="Views\ViewPages\Auth\LoginPage.cs">
         <SubType>Form</SubType>
       </Compile>
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14">
+        <PrivateAssets>all</PrivateAssets>
+        <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      </PackageReference>
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.14" />
     </ItemGroup>
 
 </Project>
