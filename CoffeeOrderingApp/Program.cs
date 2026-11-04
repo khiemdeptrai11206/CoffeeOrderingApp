@@ -1,5 +1,4 @@
 using CoffeeOrderingApp.Controllers;
-
 namespace AppQuanLyQuanCaPhe;
 
 internal static class Program

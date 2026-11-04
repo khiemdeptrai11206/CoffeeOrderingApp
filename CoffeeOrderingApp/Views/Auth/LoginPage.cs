@@ -27,6 +27,7 @@ public partial class LoginPage : Form
     public bool RememberMe => _rememberCheckBox.Checked;
 
     public event Action<string>? RoleChanged;
+    public event EventHandler? LoginSuccess;
 
     // Constructor mặc định (dành cho Form Designer và test)
     public LoginPage() : this(new LoginModel())
@@ -64,7 +65,10 @@ public partial class LoginPage : Form
         _loginButton = new AppButton(
             "ĐĂNG NHẬP"
         );
-
+        _loginButton.Click += (s, e) =>
+        {
+            LoginSuccess?.Invoke(this, EventArgs.Empty);
+        };
         _rememberCheckBox = new CheckBox
         {
             Text = "Ghi nhớ đăng nhập",
