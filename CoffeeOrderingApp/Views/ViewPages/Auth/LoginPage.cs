@@ -1,14 +1,12 @@
+using System.ComponentModel;
+using AppQuanLyQuanCaPhe.Views.ViewInterfaces;
 using CoffeeOrderingApp.Component;
-using CoffeeOrderingApp.Models;
 using CoffeeOrderingApp.Utils;
 
 namespace CoffeeOrderingApp;
 
-public partial class LoginPage : Form
+public partial class LoginPage : Form, ILoginView
 {
-    // Model
-    private readonly LoginModel _model;
-
     // Components
     private readonly AppBrandPanel _brandPanel;
     private readonly AppTextField _phoneField;
@@ -17,28 +15,29 @@ public partial class LoginPage : Form
     private readonly AppButton _loginButton;
     private readonly CheckBox _rememberCheckBox;
 
-    // Expose dữ liệu cho Controller
+    // Implementation of ILoginView Properties
     public string Phone => _phoneField.GetValue();
 
     public string Password => _passwordField.GetValue();
 
-    public string SelectedRole => _roleSelector.SelectedRole;
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public string SelectedRole
+    {
+        get => _roleSelector.SelectedRole;
+        set => _roleSelector.SelectRole(value);
+    }
 
     public bool RememberMe => _rememberCheckBox.Checked;
 
+    // Implementation of ILoginView Events
+    public event EventHandler? LoginClicked;
     public event Action<string>? RoleChanged;
+    public event EventHandler? ForgotPasswordClicked;
+    public event EventHandler? RegisterClicked;
 
-    // Constructor mặc định (dành cho Form Designer và test)
-    public LoginPage() : this(new LoginModel())
-    {
-    }
-
-    // Constructor nhận Model
-    public LoginPage(LoginModel model)
+    public LoginPage()
     {
         InitializeComponent();
-
-        _model = model;
 
         // Khởi tạo Components
         _brandPanel = new AppBrandPanel();
@@ -55,15 +54,10 @@ public partial class LoginPage : Form
         );
 
         _roleSelector = new AppRoleSelector();
-        _roleSelector.RoleChanged += role =>
-        {
-            _model.SelectedRole = role;
-            RoleChanged?.Invoke(role);
-        };
+        _roleSelector.RoleChanged += role => RoleChanged?.Invoke(role);
 
-        _loginButton = new AppButton(
-            "ĐĂNG NHẬP"
-        );
+        _loginButton = new AppButton("ĐĂNG NHẬP");
+        _loginButton.Click += (s, e) => LoginClicked?.Invoke(this, EventArgs.Empty);
 
         _rememberCheckBox = new CheckBox
         {
@@ -80,22 +74,11 @@ public partial class LoginPage : Form
     private void InitializeView()
     {
         Text = "CoffeeOrderingApp - Đăng nhập";
-
-        Size = new Size(1100, 700);
-
-        MinimumSize = new Size(1000, 640);
-
-        StartPosition = FormStartPosition.CenterScreen;
-
         WindowState = FormWindowState.Maximized;
-
         BackColor = AppTheme.Colors.Surface;
-
         Font = AppTheme.Typography.Regular(10);
-
+        FormBorderStyle = FormBorderStyle.None;
         CreateLayout();
-
-        LoadModel();
     }
 
     private void CreateLayout()
@@ -211,6 +194,7 @@ public partial class LoginPage : Form
             ActiveLinkColor = AppTheme.Colors.PrimaryDark,
             AutoSize = true
         };
+        forgotPassword.Click += (s, e) => ForgotPasswordClicked?.Invoke(this, EventArgs.Empty);
         loginPanel.Controls.Add(forgotPassword);
 
         forgotPassword.Location = new Point(
@@ -243,6 +227,7 @@ public partial class LoginPage : Form
             ActiveLinkColor = AppTheme.Colors.PrimaryDark,
             AutoSize = true
         };
+        registerLink.Click += (s, e) => RegisterClicked?.Invoke(this, EventArgs.Empty);
 
         loginPanel.Controls.Add(registerLabel);
         loginPanel.Controls.Add(registerLink);
@@ -270,10 +255,26 @@ public partial class LoginPage : Form
         CenterPanel(null, EventArgs.Empty);
     }
 
-    private void LoadModel()
+    // Implementation of ILoginView UI Methods
+    public void ShowErrorMessage(string message)
     {
-        _phoneField.SetValue(_model.Phone);
-        _passwordField.SetValue(_model.Password);
-        _rememberCheckBox.Checked = _model.RememberMe;
+        MessageBox.Show(message, "Thông báo lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+    }
+
+    public void ShowSuccessMessage(string message)
+    {
+        MessageBox.Show(message, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
+    public void SetLoading(bool isLoading)
+    {
+        _loginButton.Enabled = !isLoading;
+        _loginButton.Text = isLoading ? "ĐANG ĐĂNG NHẬP..." : "ĐĂNG NHẬP";
+        Cursor = isLoading ? Cursors.WaitCursor : Cursors.Default;
+    }
+
+    public void NavigateToMain(string userRole)
+    {
+        MessageBox.Show($"Đăng nhập thành công với vai trò: {userRole}!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 }
