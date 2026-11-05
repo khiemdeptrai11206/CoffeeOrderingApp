@@ -1,4 +1,4 @@
-﻿using AppQuanLyQuanCaPhe.Models.Entities;
+using AppQuanLyQuanCaPhe.Models.Entities;
 using Enum = CoffeeOrderingApp.Utils.Enum;
 
 namespace AppQuanLyQuanCaPhe.Data;
@@ -7,7 +7,7 @@ public class DbSeeder
 {
     public static void Seed(AppDbContext db)
     {
-        if (db.Users.Any()) return;   // đã có dữ liệu thì bỏ qua
+        if (db.Users.Any()) return;  
 
         var now = DateTime.Now;
 
@@ -80,6 +80,7 @@ public class DbSeeder
             {
                 Floor = f1, Name = $"T1-{i:00}", Status = Enum.TableStatus.Available,
                 PositionX = 40 + ((i - 1) % 3) * 120, PositionY = 40 + ((i - 1) / 3) * 120,
+                Capacity = i <= 4 ? 2 : 4,
                 Type = i <= 4 ? "2 người" : "4 người"
             });
         }
@@ -89,6 +90,7 @@ public class DbSeeder
             {
                 Floor = f2, Name = $"T2-{i:00}", Status = Enum.TableStatus.Available,
                 PositionX = 40 + ((i - 1) % 2) * 120, PositionY = 40 + ((i - 1) / 2) * 120,
+                Capacity = 4,
                 Type = "4 người"
             });
         }

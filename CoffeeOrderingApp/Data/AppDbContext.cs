@@ -1,4 +1,4 @@
-﻿using AppQuanLyQuanCaPhe.Models.Entities;
+using AppQuanLyQuanCaPhe.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace AppQuanLyQuanCaPhe.Data;
@@ -28,9 +28,7 @@ public class AppDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder mb)
     {
-        // phần này giữ nguyên như bạn đã viết
         mb.Entity<ProductTopping>().HasKey(x => new { x.ProductId, x.ToppingId });
-        mb.Entity<OrderTable>().HasKey(x => new { x.OrderId, x.TableId });
 
         mb.Entity<DiningTable>().ToTable("Tables");
 
@@ -54,6 +52,20 @@ public class AppDbContext : DbContext
         mb.Entity<Order>().Property(x => x.Status).HasConversion<string>();
         mb.Entity<PointTransaction>().Property(x => x.TransactionType).HasConversion<string>();
 
+        // Order - OrderTable (N-N)
+        mb.Entity<OrderTable>()
+            .HasKey(x => new { x.OrderId, x.TableId });
+
+        mb.Entity<OrderTable>()
+            .HasOne(x => x.Order)
+            .WithMany(x => x.OrderTables)
+            .HasForeignKey(x => x.OrderId);
+
+        mb.Entity<OrderTable>()
+            .HasOne(x => x.Table)
+            .WithMany(x => x.OrderTables)
+            .HasForeignKey(x => x.TableId);
+        
         mb.Entity<User>().HasIndex(x => x.Email).IsUnique();
         mb.Entity<Voucher>().HasIndex(x => x.Code).IsUnique();
     }

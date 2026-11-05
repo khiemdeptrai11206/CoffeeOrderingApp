@@ -1,4 +1,4 @@
-﻿using Enum = CoffeeOrderingApp.Utils.Enum;
+using Enum = CoffeeOrderingApp.Utils.Enum;
 
 namespace AppQuanLyQuanCaPhe.Models.Entities;
 
@@ -7,6 +7,7 @@ public class DiningTable
     public int Id { get; set; }
     public int FloorId { get; set; }
     public string Name { get; set; } = null!;
+    public int Capacity { get; set; } = 4;
     public Enum.TableStatus Status { get; set; }
     public double PositionX { get; set; }
     public double PositionY { get; set; }

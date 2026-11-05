@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace CoffeeOrderingApp.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261104183417_InitialCreate")]
+    [Migration("20261105143613_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -53,15 +53,15 @@ namespace CoffeeOrderingApp.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("Capacity")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("FloorId")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("TEXT");
-
-                    b.Property<int?>("OrderId")
-                        .HasColumnType("INTEGER");
 
                     b.Property<double>("PositionX")
                         .HasColumnType("REAL");
@@ -79,8 +79,6 @@ namespace CoffeeOrderingApp.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("FloorId");
-
-                    b.HasIndex("OrderId");
 
                     b.ToTable("Tables", (string)null);
                 });
@@ -470,10 +468,6 @@ namespace CoffeeOrderingApp.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("AppQuanLyQuanCaPhe.Models.Entities.Order", null)
-                        .WithMany("OrderTables")
-                        .HasForeignKey("OrderId");
-
                     b.Navigation("Floor");
                 });
 
@@ -549,7 +543,7 @@ namespace CoffeeOrderingApp.Migrations
             modelBuilder.Entity("AppQuanLyQuanCaPhe.Models.Entities.OrderTable", b =>
                 {
                     b.HasOne("AppQuanLyQuanCaPhe.Models.Entities.Order", "Order")
-                        .WithMany()
+                        .WithMany("OrderTables")
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();

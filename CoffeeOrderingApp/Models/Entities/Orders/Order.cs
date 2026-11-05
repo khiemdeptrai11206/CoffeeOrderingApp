@@ -31,6 +31,6 @@ public class Order
     public User? Customer { get; set; }
     public Voucher? Voucher { get; set; }
     public ICollection<OrderDetail> OrderDetails { get; set; } = new List<OrderDetail>();
-    public ICollection<DiningTable> OrderTables { get; set; } = new List<DiningTable>();
+    public ICollection<OrderTable> OrderTables { get; set; } = new List<OrderTable>();
     public ICollection<PointTransaction> PointTransactions { get; set; } = new List<PointTransaction>();
 }
