@@ -1,4 +1,8 @@
-using CoffeeOrderingApp.Controllers;
+using AppQuanLyQuanCaPhe.Data;
+using CoffeeOrderingApp;
+using CoffeeOrderingApp.Presenters;
+using Microsoft.EntityFrameworkCore;
+
 namespace AppQuanLyQuanCaPhe;
 
 internal static class Program
@@ -8,8 +12,15 @@ internal static class Program
     {
         ApplicationConfiguration.Initialize();
 
-        AuthController controller = new AuthController();
-
-        controller.Run();
+        LoginPage loginView = new LoginPage();
+        LoginPresenter presenter = new LoginPresenter(loginView);
+        
+        using (var db = new AppDbContext())
+        {
+            db.Database.Migrate();
+            DbSeeder.Seed(db);
+        }
+        
+        Application.Run(loginView);
     }
 }

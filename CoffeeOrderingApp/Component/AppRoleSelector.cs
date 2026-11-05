@@ -16,6 +16,16 @@ public class AppRoleSelector : UserControl
 
     public string SelectedRole { get; private set; } = "Khách hàng";
 
+    public void SelectRole(string role)
+    {
+        if (SelectedRole != role && _roles.Contains(role))
+        {
+            SelectedRole = role;
+            UpdateStyle();
+            RoleChanged?.Invoke(role);
+        }
+    }
+
     public event Action<string>? RoleChanged;
 
     public AppRoleSelector()
