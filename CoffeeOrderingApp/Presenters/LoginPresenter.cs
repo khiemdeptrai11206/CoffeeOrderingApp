@@ -1,5 +1,6 @@
 using AppQuanLyQuanCaPhe.Service;
 using AppQuanLyQuanCaPhe.Views.ViewInterfaces;
+using CoffeeOrderingApp.Utils;
 
 namespace CoffeeOrderingApp.Presenters;
 
@@ -30,7 +31,53 @@ public class LoginPresenter
 
     private void OnLoginClicked(object? sender, EventArgs e)
     {
+       string phone = _view.Phone?.Trim() ?? string.Empty;
+       string password = _view.Password?.Trim() ?? string.Empty;
        
+       if (string.IsNullOrWhiteSpace(phone))
+       {
+           _view.ShowErrorMessage("Vui lòng nhập số điện thoại.");
+           return;
+       }
+       if (phone.Length < 9 || !phone.All(char.IsDigit))
+       {
+           _view.ShowErrorMessage("Số điện thoại không hợp lệ. Vui lòng chỉ nhập số.");
+           return;
+       }
+       if (string.IsNullOrWhiteSpace(password))
+       {
+           _view.ShowErrorMessage("Vui lòng nhập mật khẩu.");
+           return;
+       }
+       if (password.Length < 8)
+       {
+           _view.ShowErrorMessage("Mật khẩu phải có ít nhất 8 ký tự.");
+           return;
+       }
+       _view.SetLoading(true);
+
+       try
+       {
+           var (success, message, user) = _authService.Authenticate(phone, password, _view.SelectedRole);
+
+           if (!success || user == null)
+           {
+               _view.ShowErrorMessage(message);
+               return;
+           }
+
+           UserSession.login(user);
+
+           _view.NavigateToMain(_view.SelectedRole);
+       }
+       catch (Exception ex)
+       {
+           _view.ShowErrorMessage(ex.Message);
+       }
+       finally
+       {
+           _view.SetLoading(false);
+       }
     }
 
     private void OnForgotPasswordClicked(object? sender, EventArgs e)
