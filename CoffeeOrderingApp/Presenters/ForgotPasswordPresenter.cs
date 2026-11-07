@@ -13,6 +13,8 @@ public class ForgotPasswordPresenter
         _view = view;
         _service = service;
         _view.CheckAccountClicked += OnCheckAccountClicked;
+        _view.PasswordChanged += OnPasswordChanged;
+        _view.ResetPasswordClicked += OnResetPasswordClicked;
     }
 
     private void OnCheckAccountClicked(object? sender, EventArgs e)
@@ -34,5 +36,24 @@ public class ForgotPasswordPresenter
         {
             _view.SetLoading(false);
         }
+    }
+
+    private void OnPasswordChanged(object? sender, EventArgs e)
+    {
+        var rules = _service.CheckNewPassword(_view.NewPassword, _view.ConfirmPassword);
+        _view.UpdatePasswordRequirements(rules.MinLength, rules.Uppercase,
+            rules.Digit, rules.ConfirmationMatches);
+    }
+
+    private void OnResetPasswordClicked(object? sender, EventArgs e)
+    {
+        var rules = _service.CheckNewPassword(_view.NewPassword, _view.ConfirmPassword);
+        if (!rules.MinLength || !rules.Uppercase || !rules.Digit || !rules.ConfirmationMatches)
+        {
+            _view.ShowErrorMessage("Mật khẩu chưa đủ điều kiện hoặc ô xác nhận chưa khớp.");
+            return;
+        }
+
+        _view.ShowErrorMessage("Chức năng xác minh mã và lưu mật khẩu mới chưa được kết nối.");
     }
 }

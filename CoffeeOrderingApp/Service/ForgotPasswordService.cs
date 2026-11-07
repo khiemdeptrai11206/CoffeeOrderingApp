@@ -26,4 +26,15 @@ public class ForgotPasswordService
 
         return (true, "Tài khoản đã được tìm thấy. Vui lòng liên hệ quản trị viên quầy để được cấp lại mật khẩu.");
     }
+
+    public (bool MinLength, bool Uppercase, bool Digit, bool ConfirmationMatches)
+        CheckNewPassword(string password, string confirmation)
+    {
+        bool minLength = password.Length >= 8;
+        bool uppercase = password.Any(char.IsUpper);
+        bool digit = password.Any(char.IsDigit);
+        bool matches = password.Length > 0 &&
+                       string.Equals(password, confirmation, StringComparison.Ordinal);
+        return (minLength, uppercase, digit, matches);
+    }
 }

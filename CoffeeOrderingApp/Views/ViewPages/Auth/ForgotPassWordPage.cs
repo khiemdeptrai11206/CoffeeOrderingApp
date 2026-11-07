@@ -9,12 +9,22 @@ public partial class ForgotPassWordPage : Form, IForgotPasswordView
 {
     private readonly Panel _content = new() { Size = new Size(520, 610), BackColor = Color.White };
     private AppTextField? _phoneField;
+    private AppTextField? _newPasswordField;
+    private AppTextField? _confirmPasswordField;
+    private Label? _lengthRule;
+    private Label? _uppercaseRule;
+    private Label? _digitRule;
+    private Label? _confirmationStatus;
     private AppButton? _button;
     private string _phone = "";
     private int _step = 1;
 
     public string Phone => _phoneField?.GetValue() ?? _phone;
+    public string NewPassword => _newPasswordField?.GetValue() ?? "";
+    public string ConfirmPassword => _confirmPasswordField?.GetValue() ?? "";
     public event EventHandler? CheckAccountClicked;
+    public event EventHandler? PasswordChanged;
+    public event EventHandler? ResetPasswordClicked;
 
     public ForgotPassWordPage()
     {
@@ -45,6 +55,13 @@ public partial class ForgotPassWordPage : Form, IForgotPasswordView
         if (_phoneField is not null) _phone = _phoneField.GetValue().Trim();
         _step = step;
         _phoneField = null;
+        _newPasswordField = null;
+        _confirmPasswordField = null;
+        _lengthRule = null;
+        _uppercaseRule = null;
+        _digitRule = null;
+        _confirmationStatus = null;
+        _button = null;
         _content.Controls.Clear();
         string[] titles = { "Quên mật khẩu?", "Nhập mã xác thực", "Tạo mật khẩu mới" };
         string[] descriptions = {
@@ -132,30 +149,75 @@ public partial class ForgotPassWordPage : Form, IForgotPasswordView
         }
         AddLabel("Mã được cấp tại quầy chỉ dùng một lần", 0, 382, 520, 25,
             9, AppTheme.Colors.TextSecondary, center: true);
-        AddButton("XÁC NHẬN MÃ  →", 429, (_, _) =>
-            ShowErrorMessage("Chức năng xác minh mã offline chưa được kết nối."));
+        AddButton("XÁC NHẬN MÃ  →", 429, (_, _) => ShowStep(3));
     }
 
     private void BuildPassword()
     {
-        _content.Controls.Add(new AppTextField("Mật khẩu mới", "Nhập mật khẩu mới", true) {
+        _newPasswordField = new AppTextField("Mật khẩu mới", "Nhập mật khẩu mới", true) {
             Location = new Point(0, 198)
-        });
-        _content.Controls.Add(new AppTextField("Xác nhận mật khẩu", "Nhập lại mật khẩu mới", true) {
+        };
+        _confirmPasswordField = new AppTextField("Xác nhận mật khẩu", "Nhập lại mật khẩu mới", true) {
             Location = new Point(0, 294)
-        });
+        };
+        _newPasswordField.ValueChanged += (_, _) => PasswordChanged?.Invoke(this, EventArgs.Empty);
+        _confirmPasswordField.ValueChanged += (_, _) => PasswordChanged?.Invoke(this, EventArgs.Empty);
+        _content.Controls.Add(_newPasswordField);
+        _content.Controls.Add(_confirmPasswordField);
         var tips = new Panel {
             Location = new Point(0, 393), Size = new Size(520, 78),
             BackColor = AppTheme.Colors.Background
         };
         tips.Controls.Add(new Label {
-            Text = "Mật khẩu cần có:\n✓  Ít nhất 8 ký tự                 ○  Một chữ viết hoa\n○  Một chữ số",
-            Font = AppTheme.Typography.Regular(9), ForeColor = AppTheme.Colors.TextSecondary,
-            Location = new Point(14, 7), Size = new Size(490, 67)
+            Text = "Mật khẩu cần có:", Font = AppTheme.Typography.SemiBold(9),
+            ForeColor = AppTheme.Colors.TextPrimary,
+            Location = new Point(14, 6), Size = new Size(490, 20)
         });
+        _lengthRule = CreateRule("Ít nhất 8 ký tự", 14, 29);
+        _uppercaseRule = CreateRule("Một chữ in hoa", 265, 29);
+        _digitRule = CreateRule("Một chữ số", 14, 53);
+        tips.Controls.Add(_lengthRule);
+        tips.Controls.Add(_uppercaseRule);
+        tips.Controls.Add(_digitRule);
         _content.Controls.Add(tips);
-        AddButton("ĐẶT LẠI MẬT KHẨU  →", 488, (_, _) =>
-            ShowErrorMessage("Chức năng đặt lại mật khẩu offline chưa được kết nối."));
+        _confirmationStatus = new Label {
+            Text = "", Font = AppTheme.Typography.Regular(9),
+            ForeColor = AppTheme.Colors.Danger,
+            Location = new Point(0, 475), Size = new Size(520, 25)
+        };
+        _content.Controls.Add(_confirmationStatus);
+        AddButton("ĐẶT LẠI MẬT KHẨU  →", 500,
+            (_, _) => ResetPasswordClicked?.Invoke(this, EventArgs.Empty));
+        UpdatePasswordRequirements(false, false, false, false);
+    }
+
+    private static Label CreateRule(string title, int x, int y) => new() {
+        Text = "○  " + title, Font = AppTheme.Typography.Regular(9),
+        ForeColor = AppTheme.Colors.TextSecondary,
+        Location = new Point(x, y), Size = new Size(235, 22)
+    };
+
+    public void UpdatePasswordRequirements(bool minLength, bool uppercase, bool digit, bool matches)
+    {
+        SetRule(_lengthRule, "Ít nhất 8 ký tự", minLength);
+        SetRule(_uppercaseRule, "Một chữ in hoa", uppercase);
+        SetRule(_digitRule, "Một chữ số", digit);
+        if (_confirmationStatus is not null)
+        {
+            string confirmation = ConfirmPassword;
+            _confirmationStatus.Text = confirmation.Length == 0 ? "" :
+                matches ? "✓  Mật khẩu xác nhận trùng khớp" : "Mật khẩu xác nhận chưa khớp";
+            _confirmationStatus.ForeColor = matches ? AppTheme.Colors.Success : AppTheme.Colors.Danger;
+        }
+        if (_step == 3 && _button is not null)
+            _button.Enabled = minLength && uppercase && digit && matches;
+    }
+
+    private static void SetRule(Label? label, string title, bool passed)
+    {
+        if (label is null) return;
+        label.Text = (passed ? "✓  " : "○  ") + title;
+        label.ForeColor = passed ? AppTheme.Colors.Success : AppTheme.Colors.TextSecondary;
     }
 
     private void AddButton(string title, int y, EventHandler handler)
