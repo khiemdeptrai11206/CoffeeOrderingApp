@@ -87,6 +87,6 @@ public class LoginPresenter
 
     private void OnRegisterClicked(object? sender, EventArgs e)
     {
-        _view.ShowSuccessMessage("Chức năng đăng ký tài khoản mới đang được phát triển.");
+        _view.OpenRegisterPage();
     }
 }

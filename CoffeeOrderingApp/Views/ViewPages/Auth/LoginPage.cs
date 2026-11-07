@@ -289,4 +289,11 @@ public partial class LoginPage : Form, ILoginView
             new ForgotPasswordService(new ForgotPasswordModel()));
         page.ShowDialog(this);
     }
+
+    public void OpenRegisterPage()
+    {
+        using var page = new RegisterPage();
+        var presenter = new RegisterPresenter(page, new RegisterService());
+        page.ShowDialog(this);
+    }
 }

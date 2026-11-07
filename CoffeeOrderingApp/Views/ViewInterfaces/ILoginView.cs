@@ -17,4 +17,5 @@ public interface ILoginView
     void SetLoading(bool isLoading);
     void NavigateToMain(string userRole);
     void OpenForgotPasswordPage();
+    void OpenRegisterPage();
 }
