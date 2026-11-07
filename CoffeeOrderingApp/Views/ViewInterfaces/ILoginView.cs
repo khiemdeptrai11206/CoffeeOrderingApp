@@ -16,4 +16,5 @@ public interface ILoginView
     void ShowSuccessMessage(string message);
     void SetLoading(bool isLoading);
     void NavigateToMain(string userRole);
+    void OpenForgotPasswordPage();
 }

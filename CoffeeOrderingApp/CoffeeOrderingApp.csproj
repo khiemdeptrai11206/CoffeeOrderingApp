@@ -20,6 +20,9 @@
       <Compile Update="Views\ViewPages\Auth\LoginPage.cs">
         <SubType>Form</SubType>
       </Compile>
+      <Compile Update="Views\ViewPages\Auth\ForgotPassWordPage.cs">
+        <SubType>Form</SubType>
+      </Compile>
     </ItemGroup>
 
     <ItemGroup>

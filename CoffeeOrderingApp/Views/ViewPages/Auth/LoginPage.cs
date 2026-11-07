@@ -1,7 +1,10 @@
 using System.ComponentModel;
 using AppQuanLyQuanCaPhe.Views.ViewInterfaces;
 using CoffeeOrderingApp.Component;
+using CoffeeOrderingApp.Models;
+using CoffeeOrderingApp.Presenters;
 using CoffeeOrderingApp.Utils;
+using AppQuanLyQuanCaPhe.Service;
 
 namespace CoffeeOrderingApp;
 
@@ -276,5 +279,14 @@ public partial class LoginPage : Form, ILoginView
     public void NavigateToMain(string userRole)
     {
         MessageBox.Show($"Đăng nhập thành công với vai trò: {userRole}!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
+    public void OpenForgotPasswordPage()
+    {
+        using var page = new ForgotPassWordPage();
+        var presenter = new ForgotPasswordPresenter(
+            page,
+            new ForgotPasswordService(new ForgotPasswordModel()));
+        page.ShowDialog(this);
     }
 }
