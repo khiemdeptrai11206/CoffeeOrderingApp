@@ -20,6 +20,15 @@
       <Compile Update="Views\ViewPages\Auth\LoginPage.cs">
         <SubType>Form</SubType>
       </Compile>
+      <Compile Update="Views\Home\HomePage.cs">
+        <SubType>Form</SubType>
+      </Compile>
+      <Compile Update="Views\Pos\TablesPage.cs">
+        <SubType>Form</SubType>
+      </Compile>
+      <Compile Update="Views\Pos\OpenTablePage.cs">
+        <SubType>Form</SubType>
+      </Compile>
     </ItemGroup>
 
     <ItemGroup>
