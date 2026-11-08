@@ -49,14 +49,17 @@ public partial class LoginPage : Form, ILoginView
             "Số điện thoại",
             "Nhập số điện thoại"
         );
+        _phoneField.SetValue("0900000002");
 
         _passwordField = new AppTextField(
             "Mật khẩu",
             "Nhập mật khẩu",
             true
         );
+        _passwordField.SetValue("Staff@123");
 
         _roleSelector = new AppRoleSelector();
+        _roleSelector.SelectRole("Nhân viên");
         _roleSelector.RoleChanged += role => RoleChanged?.Invoke(role);
 
         _loginButton = new AppButton("ĐĂNG NHẬP");
@@ -68,7 +71,8 @@ public partial class LoginPage : Form, ILoginView
             Font = AppTheme.Typography.Regular(9),
             ForeColor = AppTheme.Colors.TextSecondary,
             AutoSize = true,
-            Cursor = Cursors.Hand
+            Cursor = Cursors.Hand,
+            Checked = true
         };
 
         InitializeView();
@@ -278,7 +282,56 @@ public partial class LoginPage : Form, ILoginView
 
     public void NavigateToMain(string userRole)
     {
-        MessageBox.Show($"Đăng nhập thành công với vai trò: {userRole}!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        this.Hide();
+
+        var tablesPage = new CoffeeOrderingApp.Views.POS.TablesPage();
+        var tablesPresenter = new CoffeeOrderingApp.Presenters.POS.TablesPresenter(tablesPage);
+
+        tablesPresenter.LogoutRequested += (s, e) =>
+        {
+            tablesPage.Hide();
+            this.Show();
+        };
+
+        tablesPresenter.OpenTableRequested += (s, table) =>
+        {
+            tablesPage.Hide();
+            var openTablePage = new CoffeeOrderingApp.Views.POS.OpenTablePage(table);
+            var openTablePresenter = new CoffeeOrderingApp.Presenters.POS.OpenTablePresenter(openTablePage, table);
+
+            openTablePresenter.BackRequested += (bs, be) =>
+            {
+                openTablePage.Close();
+                tablesPage.Show();
+            };
+
+            openTablePresenter.TableOpened += (ts, updatedTable) =>
+            {
+                openTablePage.Close();
+                tablesPresenter.MarkTableOccupied(updatedTable.Id, updatedTable.GuestCount);
+                tablesPage.Show();
+            };
+
+            openTablePage.FormClosed += (cs, ce) =>
+            {
+                if (!tablesPage.IsDisposed && !tablesPage.Visible)
+                {
+                    tablesPage.Show();
+                }
+            };
+
+            openTablePage.Show();
+        };
+
+        tablesPage.FormClosed += (s, e) =>
+        {
+            if (!this.Visible)
+            {
+                Application.Exit();
+            }
+        };
+
+        tablesPage.Show();
     }
 
     public void OpenForgotPasswordPage()
