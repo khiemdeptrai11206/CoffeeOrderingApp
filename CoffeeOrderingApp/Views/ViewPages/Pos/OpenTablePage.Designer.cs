@@ -4,7 +4,7 @@ namespace CoffeeOrderingApp.Views.POS;
 
 partial class OpenTablePage
 {
-    private IContainer components = null;
+    private IContainer components = null!;
 
     protected override void Dispose(bool disposing)
     {
@@ -17,10 +17,6 @@ partial class OpenTablePage
 
     #region Windows Form Designer generated code
 
-    /// <summary>
-    /// Required method for Designer support - do not modify
-    /// the contents of this method with the code editor.
-    /// </summary>
     private void InitializeComponent()
     {
         SuspendLayout();
@@ -33,7 +29,6 @@ partial class OpenTablePage
         MinimumSize = new System.Drawing.Size(900, 650);
         StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
         Text = "CoffeeOrderingApp - Mở bàn mới";
-        Load += OpenTablePage_Load;
         ResumeLayout(false);
     }
 
