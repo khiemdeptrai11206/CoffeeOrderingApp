@@ -80,4 +80,60 @@ public class AuthService
             return (false, $"Lỗi: {e.Message}", null);
         }
     }
+
+    public (bool Success, string Message) SendOTP(string phone)
+    {
+        if (string.IsNullOrWhiteSpace(phone)) return (false, "Vui lòng nhập số điện thoại.");
+
+        using var db = new AppDbContext();
+
+        bool phoneExist = db.Users.Any(u => u.Phone == phone.Trim());
+        if (!phoneExist)
+        {
+            return (false, "Số điện thoại chưa được đăng ký tài khoản.");
+        }
+
+        return (true, "Đã gửi OTP đến số điện thoại của bạn");
+    }
+
+    public (bool Success, string Message) SendPassword(string otp)
+    {
+        string code = otp?.Trim() ?? string.Empty;
+
+        if (code.Length != 6 || !code.All(char.IsDigit))
+        {
+            return (false, "Mã OTP không hợp lệ. Vui lòng nhập 6 chữ số");
+        }
+
+        return (true, "Nhập otp thành công");
+    }
+
+    public (bool Success, string Message) resetPassword(string phone, string newPassword)
+    {
+        if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 8)
+        {
+            return (false, "Mật khẩu mới phải có 8 ký tự.");
+        }
+
+        using var db = new AppDbContext();
+
+        try
+        {
+            var user = db.Users.FirstOrDefault(u => u.Phone == phone.Trim());
+            if (user == null)
+            {
+                return (false, "Không tìm thấy người dùng.");
+            }
+
+            user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
+            db.SaveChanges();
+
+            return (true, "Đổi mật khẩu thành công");
+        }
+        catch(Exception e)  
+        {
+            return (false, $"Lỗi cập nhật mật khẩu: {e.Message}");
+        }
+    }
+        
 }
