@@ -43,4 +43,41 @@ public class AuthService
 
         return (true, "Đăng nhập thành công!", user);
     }
+
+    public (bool Success, string Message, User? User) Register(string name, string phone, string password, Enum.UserRole role = Enum.UserRole.Customer)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return (false, "Vui lòng nhập họ và tên.", null);
+        if (string.IsNullOrWhiteSpace(phone)) return (false, "Vui lòng nhập số điện thoạt", null);
+        if (string.IsNullOrWhiteSpace(password)) return (false, "Vui lòng nhập mật khẩu.", null);
+        using var db = new AppDbContext();
+
+        try
+        {
+            bool phoneExist = db.Users.Any(u => u.Phone == phone.Trim());
+            if (phoneExist)
+            {
+                return (false, "Số điện thoại đã được đăng ký.", null);
+            }
+
+            string passwordHash = BCrypt.Net.BCrypt.HashPassword(password);
+
+            var newUser = new User
+            {
+                Name = name.Trim(),
+                Phone = phone.Trim(),
+                PasswordHash = passwordHash,
+                Role = role,
+                Status = Enum.UserStatus.Active,
+                Points = 0,
+                CreatedAt = DateTime.Now
+            };
+            db.Users.Add(newUser);
+            db.SaveChanges();
+            return (true, "Đăng ký tài khoản thành công.", newUser);
+        }
+        catch(Exception e)
+        {
+            return (false, $"Lỗi: {e.Message}", null);
+        }
+    }
 }
