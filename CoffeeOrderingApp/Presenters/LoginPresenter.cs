@@ -89,11 +89,11 @@ public class LoginPresenter
 
     private void OnForgotPasswordClicked(object? sender, EventArgs e)
     {
-        _view.ShowSuccessMessage("Vui lòng liên hệ quản trị viên quầy để được cấp lại mật khẩu.");
+        _view.OpenForgotPasswordPage();
     }
 
     private void OnRegisterClicked(object? sender, EventArgs e)
     {
-        _view.ShowSuccessMessage("Chức năng đăng ký tài khoản mới đang được phát triển.");
+        _view.OpenRegisterPage();
     }
 }

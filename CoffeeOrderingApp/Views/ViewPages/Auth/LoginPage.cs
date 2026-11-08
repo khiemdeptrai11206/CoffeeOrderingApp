@@ -1,7 +1,10 @@
 using System.ComponentModel;
 using AppQuanLyQuanCaPhe.Views.ViewInterfaces;
 using CoffeeOrderingApp.Component;
+using CoffeeOrderingApp.Models;
+using CoffeeOrderingApp.Presenters;
 using CoffeeOrderingApp.Utils;
+using AppQuanLyQuanCaPhe.Service;
 
 namespace CoffeeOrderingApp;
 
@@ -329,5 +332,21 @@ public partial class LoginPage : Form, ILoginView
         };
 
         tablesPage.Show();
+    }
+
+    public void OpenForgotPasswordPage()
+    {
+        using var page = new ForgotPassWordPage();
+        var presenter = new ForgotPasswordPresenter(
+            page,
+            new ForgotPasswordService(new ForgotPasswordModel()));
+        page.ShowDialog(this);
+    }
+
+    public void OpenRegisterPage()
+    {
+        using var page = new RegisterPage();
+        var presenter = new RegisterPresenter(page, new RegisterService());
+        page.ShowDialog(this);
     }
 }
