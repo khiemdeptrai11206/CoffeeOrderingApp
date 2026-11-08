@@ -5,6 +5,7 @@ namespace CoffeeOrderingApp.Component;
 
 public class AppTextField : UserControl
 {
+    public event EventHandler? ValueChanged;
     private readonly Label _label;
     private readonly Panel _inputPanel;
     private readonly TextBox _textBox;
@@ -67,6 +68,8 @@ public class AppTextField : UserControl
             Width = Width - (hPadding * 2),
             UseSystemPasswordChar = isPassword
         };
+
+        _textBox.TextChanged += (s, e) => ValueChanged?.Invoke(this, EventArgs.Empty);
 
         _inputPanel.Click += (s, e) => _textBox.Focus();
 
