@@ -5,20 +5,27 @@ namespace AppQuanLyQuanCaPhe.Data;
 
 public class AppDbContext : DbContext
 {
+    // ===== 1. Khối Tài khoản & Người dùng =====
     public DbSet<User> Users => Set<User>();
+    public DbSet<PointTransaction> PointTransactions => Set<PointTransaction>();
+
+    // ===== 2. Khối Không gian & Bàn ghế =====
+    public DbSet<Floor> Floors => Set<Floor>();
+    public DbSet<DiningTable> Tables => Set<DiningTable>();
+
+    // ===== 3. Khối Thực đơn (Menu) =====
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<ProductSize> ProductSizes => Set<ProductSize>();
     public DbSet<Topping> Toppings => Set<Topping>();
     public DbSet<ProductTopping> ProductToppings => Set<ProductTopping>();
-    public DbSet<Floor> Floors => Set<Floor>();
-    public DbSet<DiningTable> Tables => Set<DiningTable>();
+
+    // ===== 4. Khối Khuyến mãi & Đơn hàng =====
+    public DbSet<Voucher> Vouchers => Set<Voucher>();
     public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderTable> OrderTables => Set<OrderTable>();
     public DbSet<OrderDetail> OrderDetails => Set<OrderDetail>();
     public DbSet<OrderDetailTopping> OrderDetailToppings => Set<OrderDetailTopping>();
-    public DbSet<OrderTable> OrderTables => Set<OrderTable>();
-    public DbSet<Voucher> Vouchers => Set<Voucher>();
-    public DbSet<PointTransaction> PointTransactions => Set<PointTransaction>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder options)
     {
@@ -28,45 +35,85 @@ public class AppDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder mb)
     {
-        mb.Entity<ProductTopping>().HasKey(x => new { x.ProductId, x.ToppingId });
+        // -------------------------------------------------------------------
+        // 1. Cấu hình Tài khoản & Người dùng (Users & Points)
+        // -------------------------------------------------------------------
+        mb.Entity<User>(entity =>
+        {
+            entity.HasIndex(x => x.Email).IsUnique();
+            entity.Property(x => x.Role).HasConversion<string>();
+            entity.Property(x => x.Status).HasConversion<string>();
+        });
 
-        mb.Entity<DiningTable>().ToTable("Tables");
+        mb.Entity<PointTransaction>(entity =>
+        {
+            entity.Property(x => x.TransactionType).HasConversion<string>();
+        });
 
-        mb.Entity<Order>()
-            .HasOne(o => o.Staff).WithMany(u => u.StaffOrders)
-            .HasForeignKey(o => o.StaffId).OnDelete(DeleteBehavior.Restrict);
+        // -------------------------------------------------------------------
+        // 2. Cấu hình Không gian & Bàn ghế (Floors & Tables)
+        // -------------------------------------------------------------------
+        mb.Entity<DiningTable>(entity =>
+        {
+            entity.ToTable("Tables");
+            entity.Property(x => x.Status).HasConversion<string>();
+            entity.Property(x => x.Shape).HasMaxLength(50);
+        });
 
-        mb.Entity<Order>()
-            .HasOne(o => o.Customer).WithMany(u => u.CustomerOrders)
-            .HasForeignKey(o => o.CustomerId).OnDelete(DeleteBehavior.Restrict);
+        // -------------------------------------------------------------------
+        // 3. Cấu hình Thực đơn (Menu)
+        // -------------------------------------------------------------------
+        mb.Entity<ProductTopping>(entity =>
+        {
+            entity.HasKey(x => new { x.ProductId, x.ToppingId });
+        });
 
-        mb.Entity<OrderDetail>()
-            .HasOne(d => d.ProductSize).WithMany(s => s.OrderDetails)
-            .HasForeignKey(d => d.ProductSizeId).OnDelete(DeleteBehavior.Restrict);
+        // -------------------------------------------------------------------
+        // 4. Cấu hình Khuyến mãi & Đơn hàng (Vouchers & Orders)
+        // -------------------------------------------------------------------
+        mb.Entity<Voucher>(entity =>
+        {
+            entity.HasIndex(x => x.Code).IsUnique();
+        });
 
-        mb.Entity<User>().Property(x => x.Role).HasConversion<string>();
-        mb.Entity<User>().Property(x => x.Status).HasConversion<string>();
-        mb.Entity<DiningTable>().Property(x => x.Status).HasConversion<string>();
-        mb.Entity<Order>().Property(x => x.OrderType).HasConversion<string>();
-        mb.Entity<Order>().Property(x => x.PaymentMethod).HasConversion<string>();
-        mb.Entity<Order>().Property(x => x.Status).HasConversion<string>();
-        mb.Entity<PointTransaction>().Property(x => x.TransactionType).HasConversion<string>();
+        mb.Entity<Order>(entity =>
+        {
+            entity.Property(x => x.OrderType).HasConversion<string>();
+            entity.Property(x => x.PaymentMethod).HasConversion<string>();
+            entity.Property(x => x.Status).HasConversion<string>();
 
-        // Order - OrderTable (N-N)
-        mb.Entity<OrderTable>()
-            .HasKey(x => new { x.OrderId, x.TableId });
+            entity.HasOne(o => o.Staff)
+                .WithMany(u => u.StaffOrders)
+                .HasForeignKey(o => o.StaffId)
+                .OnDelete(DeleteBehavior.Restrict);
 
-        mb.Entity<OrderTable>()
-            .HasOne(x => x.Order)
-            .WithMany(x => x.OrderTables)
-            .HasForeignKey(x => x.OrderId);
+            entity.HasOne(o => o.Customer)
+                .WithMany(u => u.CustomerOrders)
+                .HasForeignKey(o => o.CustomerId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
 
-        mb.Entity<OrderTable>()
-            .HasOne(x => x.Table)
-            .WithMany(x => x.OrderTables)
-            .HasForeignKey(x => x.TableId);
-        
-        mb.Entity<User>().HasIndex(x => x.Email).IsUnique();
-        mb.Entity<Voucher>().HasIndex(x => x.Code).IsUnique();
+        // Chi tiết món
+        mb.Entity<OrderDetail>(entity =>
+        {
+            entity.HasOne(d => d.ProductSize)
+                .WithMany(s => s.OrderDetails)
+                .HasForeignKey(d => d.ProductSizeId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Liên kết N-N: Order - Table
+        mb.Entity<OrderTable>(entity =>
+        {
+            entity.HasKey(x => new { x.OrderId, x.TableId });
+
+            entity.HasOne(x => x.Order)
+                .WithMany(x => x.OrderTables)
+                .HasForeignKey(x => x.OrderId);
+
+            entity.HasOne(x => x.Table)
+                .WithMany(x => x.OrderTables)
+                .HasForeignKey(x => x.TableId);
+        });
     }
 }

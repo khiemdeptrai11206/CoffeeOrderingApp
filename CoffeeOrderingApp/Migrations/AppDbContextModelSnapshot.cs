@@ -66,11 +66,12 @@ namespace CoffeeOrderingApp.Migrations
                     b.Property<double>("PositionY")
                         .HasColumnType("REAL");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
+                    b.Property<string>("Shape")
+                        .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Type")
+                    b.Property<string>("Status")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");

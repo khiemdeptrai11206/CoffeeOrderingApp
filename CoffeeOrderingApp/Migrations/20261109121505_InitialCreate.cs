@@ -136,7 +136,7 @@ namespace CoffeeOrderingApp.Migrations
                     Status = table.Column<string>(type: "TEXT", nullable: false),
                     PositionX = table.Column<double>(type: "REAL", nullable: false),
                     PositionY = table.Column<double>(type: "REAL", nullable: false),
-                    Type = table.Column<string>(type: "TEXT", nullable: true)
+                    Shape = table.Column<string>(type: "TEXT", maxLength: 50, nullable: true)
                 },
                 constraints: table =>
                 {

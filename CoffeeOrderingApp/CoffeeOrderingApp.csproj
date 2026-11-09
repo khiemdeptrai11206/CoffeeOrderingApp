@@ -9,6 +9,8 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <Folder Include="Migrations\" />
+      <Folder Include="Models\DTO\" />
       <Folder Include="Presenters\" />
       <Folder Include="Resources\" />
       <Folder Include="Views\Controls\" />
