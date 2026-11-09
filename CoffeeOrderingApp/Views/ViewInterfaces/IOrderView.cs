@@ -2,10 +2,10 @@ using AppQuanLyQuanCaPhe.Models.Entities;
 
 namespace CoffeeOrderingApp.Views.ViewInterfaces;
 
-public interface IOederView
+public interface IOrderView
 {
-    string tableId { get; set; }
-    string noteText { get; set; }
+    string TableId { get; set; }
+    string NoteText { get; set; }
     
     event EventHandler? BackClicked;
     event EventHandler<Category>? CategorySelected;
@@ -17,9 +17,9 @@ public interface IOederView
     event EventHandler? CheckoutClicked;
     
     void SetTableInfo(string tableId, int itemCount);
-    void DislayCategories(List<Category> categories, int seelectCategoryId);
-    void DislayProducts(List<Product> products);
-    void DislayCart(List<OrderDetail> items, decimal subTotal, decimal grandTotal);
+    void DisplayCategories(List<Category> categories, int seelectCategoryId);
+    void DisplayProducts(List<Product> products);
+    void DisplayCart(List<OrderDetail> items, decimal subTotal, decimal grandTotal);
     void ShowMessage(string message);
     
 

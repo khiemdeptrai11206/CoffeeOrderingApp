@@ -26,6 +26,9 @@
       <Compile Update="Views\ViewPages\Auth\RegisterPage.cs">
         <SubType>Form</SubType>
       </Compile>
+      <Compile Update="Views\ViewPages\Pos\OrderPage.cs">
+        <SubType>Form</SubType>
+      </Compile>
     </ItemGroup>
 
     <ItemGroup>

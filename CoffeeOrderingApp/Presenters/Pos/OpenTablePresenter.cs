@@ -36,8 +36,7 @@ public class OpenTablePresenter
         _table.Status = TableStatus.Occupied;
         _table.GuestCount = _view.GuestCount;
         _table.OccupiedAt = DateTime.Now;
-
-        _view.ShowMessage($"Mở bàn {_table.Id} thành công cho {_view.GuestCount} khách!");
+        
         TableOpened?.Invoke(this, _table);
     }
 
