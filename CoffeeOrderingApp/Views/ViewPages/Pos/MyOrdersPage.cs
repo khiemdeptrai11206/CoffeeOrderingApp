@@ -2,9 +2,9 @@ using System.Windows.Forms;
 
 namespace CoffeeOrderingApp.Views.POS;
 
-public partial class MyOrderPage : Form
+public partial class MyOrdersPage : Form
 {
-    public MyOrderPage()
+    public MyOrdersPage()
     {
         InitializeComponent();
         _topBar.TablesClicked += (_, _) => Close();
