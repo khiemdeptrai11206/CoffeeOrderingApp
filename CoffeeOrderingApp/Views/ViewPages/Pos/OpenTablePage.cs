@@ -1,19 +1,19 @@
 using System;
 using System.Windows.Forms;
-using CoffeeOrderingApp.Models;
+using CoffeeOrderingApp.Models.DTO;
 using CoffeeOrderingApp.Views.ViewInterfaces;
 
 namespace CoffeeOrderingApp.Views.POS;
 
 public partial class OpenTablePage : Form, IOpenTableView
 {
-    private string _tableId = string.Empty;
+    private int _tableId;
 
     public event EventHandler? BackClicked;
     public event EventHandler? ConfirmClicked;
     public event EventHandler<int>? GuestCountChanged;
 
-    public string TableId => _tableId;
+    public int TableId => _tableId;
     public int GuestCount => int.TryParse(_lblGuestCount.Text, out int count) ? count : 1;
     public string Note => _txtNote.Text;
 
@@ -23,17 +23,17 @@ public partial class OpenTablePage : Form, IOpenTableView
         WireEvents();
     }
 
-    public OpenTablePage(TableModel table) : this()
+    public OpenTablePage(TableDto table) : this()
     {
         SetTable(table);
     }
 
-    public void SetTable(TableModel table)
+    public void SetTable(TableDto table)
     {
         _tableId = table.Id;
-        _lblTableName.Text = $"Bàn {table.Id}";
-        _lblSub.Text = $"Bàn {table.Id} · Mời anh/chị chọn số người";
-        Text = $"CoffeeOrderingApp - Mở bàn {table.Id}";
+        _lblTableName.Text = $"Bàn {table.Name}";
+        _lblSub.Text = $"Bàn {table.Name} · Mời anh/chị chọn số người";
+        Text = $"CoffeeOrderingApp - Mở bàn {table.Name}";
         SetGuestCount(table.GuestCount > 0 ? table.GuestCount : 2);
     }
 
