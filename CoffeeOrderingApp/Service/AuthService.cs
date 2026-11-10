@@ -135,5 +135,10 @@ public class AuthService
             return (false, $"Lỗi cập nhật mật khẩu: {e.Message}");
         }
     }
-        
+
+    public (bool Success, string Message) logout()
+    {
+        CoffeeOrderingApp.Utils.UserSession.logout();
+        return (true, "Đăng xuất thành công.");
+    }
 }

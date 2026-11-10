@@ -289,7 +289,7 @@ public partial class LoginPage : Form, ILoginView
 
         tablesPresenter.LogoutRequested += (s, e) =>
         {
-            tablesPage.Hide();
+            tablesPage.Close();
             this.Show();
         };
 
