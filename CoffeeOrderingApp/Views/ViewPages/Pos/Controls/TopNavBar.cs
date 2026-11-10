@@ -7,6 +7,8 @@ namespace CoffeeOrderingApp.Views.POS;
 public class TopNavBar : RetroControl
 {
     public event EventHandler? LogoutClicked;
+    public event EventHandler? TablesClicked;
+    public event EventHandler? HistoryClicked;
 
     private readonly Font _brandFont = Ui.Body(14F, FontStyle.Bold);
     private readonly Font _navFont = Ui.Body(11F);
@@ -14,8 +16,9 @@ public class TopNavBar : RetroControl
     private readonly Font _roleFont = Ui.Body(8F);
     private readonly Font _initialsFont = Ui.Body(10F, FontStyle.Bold);
 
-    private RectangleF _logoutRect, _historyRect;
-    private bool _hoverLogout, _hoverHistory;
+    private RectangleF _logoutRect, _tablesRect, _historyRect;
+    private bool _hoverLogout, _hoverTables, _hoverHistory;
+    private bool _historySelected;
 
     private string _brand = "CoffeeOrderingApp";
     private string _userName = "Anh Nam";
@@ -39,6 +42,16 @@ public class TopNavBar : RetroControl
 
     [DefaultValue("AN")]
     public string UserInitials { get => _initials; set { _initials = value; Invalidate(); } }
+
+    [DefaultValue(false)]
+    public bool HistorySelected
+    {
+        get => _historySelected; 
+        set { 
+            _historySelected = value; 
+            Invalidate();
+        }
+    }
 
     protected override void OnPaint(PaintEventArgs e)
     {
@@ -106,12 +119,15 @@ public class TopNavBar : RetroControl
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
-        bool l = _logoutRect.Contains(e.Location), hi = _historyRect.Contains(e.Location);
-        if (l != _hoverLogout || hi != _hoverHistory)
+        bool logout = LogoutClicked is not null && _logoutRect.Contains(e.Location);
+        bool tables = TablesClicked is not null && _tablesRect.Contains(e.Location);
+        bool history = HistoryClicked is not null && _historyRect.Contains(e.Location);
+        if (logout != _hoverLogout || tables != _hoverTables || history != _hoverHistory)
         {
-            _hoverLogout = l;
-            _hoverHistory = hi;
-            Cursor = l || hi ? Cursors.Hand : Cursors.Default;
+            _hoverLogout = logout;
+            _hoverTables = tables;
+            _hoverHistory = history;
+            Cursor = logout || tables || history ? Cursors.Hand : Cursors.Default;
             Invalidate();
         }
     }
@@ -127,8 +143,14 @@ public class TopNavBar : RetroControl
     protected override void OnMouseClick(MouseEventArgs e)
     {
         base.OnMouseClick(e);
-        if (e.Button == MouseButtons.Left && _logoutRect.Contains(e.Location))
+
+        if (e.Button != MouseButtons.Left)
+            return;
+
+        if (_logoutRect.Contains(e.Location))
             LogoutClicked?.Invoke(this, EventArgs.Empty);
+        else if (_historyRect.Contains(e.Location))
+            HistoryClicked?.Invoke(this, EventArgs.Empty);
     }
 
     protected override void Dispose(bool disposing)

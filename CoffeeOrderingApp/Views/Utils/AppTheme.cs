@@ -24,6 +24,28 @@ public static class AppTheme
         public static readonly Color Success = Color.FromArgb(63, 130, 80);
         public static readonly Color Danger = Color.FromArgb(190, 65, 65);
         public static readonly Color Warning = Color.FromArgb(220, 160, 60);
+        
+        // Bảng màu Saigon Sidewalk
+        public static readonly Color TealPrimary = Color.FromArgb(31, 111, 107);   // #1F6F6B
+        public static readonly Color TealLightBg = Color.FromArgb(220, 238, 233); // #DCEEE9
+        public static readonly Color RedAccent = Color.FromArgb(200, 69, 45);     // #C8452D
+        public static readonly Color CreamBg = Color.FromArgb(245, 240, 228);       // #F5F0E4
+        public static readonly Color SurfacePaper = Color.FromArgb(255, 252, 245);   // #FFFCF5
+        public static readonly Color InkBorder = Color.FromArgb(27, 27, 27);         // #1B1B1B
+        public static readonly Color TextMuted = Color.FromArgb(129, 118, 110);
+        public static readonly Color GreenStatusBg = Color.FromArgb(220, 242, 230);
+        public static readonly Color GreenStatusText = Color.FromArgb(38, 130, 80);
+        public static readonly Color TealHover = Color.FromArgb(42, 125, 120);
+        public static readonly Color TealPressed = Color.FromArgb(24, 91, 87);
+        public static readonly Color RoleBadgeBackground = Color.FromArgb(220, 235, 230);
+        public static readonly Color TipBackground = Color.FromArgb(231, 216, 184);
+        public static readonly Color TipText = Color.FromArgb(105, 95, 85);
+        
+        // Fonts
+        public static readonly Font _titleFont = new("Georgia", 25F, FontStyle.Bold);
+        public static readonly Font _cardHeaderFont = new("Georgia", 18F, FontStyle.Bold);
+        public static readonly Font _labelFont = new("Segoe UI", 9.5F, FontStyle.Bold);
+        public static readonly Font _subFont = new("Segoe UI", 9F, FontStyle.Regular);
     }
 
     public static class Typography
@@ -92,6 +114,15 @@ public static class AppTheme
                 FontStyle.Regular,
                 unit
             );
+        }
+        public static Font Display(float size)
+        {
+            return new Font("Georgia", size, FontStyle.Bold);
+        }
+
+        public static Font Emoji(float size)
+        {
+            return new Font("Segoe UI Emoji", size);
         }
     }
 

@@ -310,6 +310,15 @@ public partial class LoginPage : Form, ILoginView
                 openTablePage.Close();
                 tablesPresenter.RefreshTables();
                 tablesPage.Show();
+                
+                using var orderPage = new CoffeeOrderingApp.Views.POS.OrderPage();
+                var orderPresenter =
+                    new CoffeeOrderingApp.Presenters.POS.OrderPresenter(
+                        orderPage, updatedTable);
+
+                orderPresenter.BackRequested += (_, _) => orderPage.Close();
+
+                orderPage.ShowDialog(tablesPage);
             };
 
             openTablePage.FormClosed += (cs, ce) =>

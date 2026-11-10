@@ -24,6 +24,7 @@ public partial class TablesPage : Form, ITablesView
 
         floorCanvas.TableClicked += (s, data) => TableSelected?.Invoke(this, data);
         topBar.LogoutClicked += (s, e) => LogoutClicked?.Invoke(this, EventArgs.Empty);
+        topBar.HistoryClicked += (_, _) => MyOrdersPage.ShowFrom(this, topBar);
 
         Disposed += (_, _) =>
         {
