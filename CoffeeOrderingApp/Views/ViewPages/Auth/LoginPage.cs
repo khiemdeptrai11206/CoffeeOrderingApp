@@ -308,7 +308,7 @@ public partial class LoginPage : Form, ILoginView
             openTablePresenter.TableOpened += (ts, updatedTable) =>
             {
                 openTablePage.Close();
-                tablesPresenter.MarkTableOccupied(updatedTable.Id, updatedTable.GuestCount);
+                tablesPresenter.RefreshTables();
                 tablesPage.Show();
             };
 

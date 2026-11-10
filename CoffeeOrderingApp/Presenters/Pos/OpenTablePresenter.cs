@@ -1,4 +1,5 @@
-using CoffeeOrderingApp.Models;
+using AppQuanLyQuanCaPhe.Service;
+using CoffeeOrderingApp.Models.DTO;
 using CoffeeOrderingApp.Views.ViewInterfaces;
 
 namespace CoffeeOrderingApp.Presenters.POS;
@@ -6,15 +7,17 @@ namespace CoffeeOrderingApp.Presenters.POS;
 public class OpenTablePresenter
 {
     private readonly IOpenTableView _view;
-    private readonly TableModel _table;
+    private readonly TableDto _table;
+    private readonly TableService _tableService;
 
     public event EventHandler? BackRequested;
-    public event EventHandler<TableModel>? TableOpened;
+    public event EventHandler<TableDto>? TableOpened;
 
-    public OpenTablePresenter(IOpenTableView view, TableModel table)
+    public OpenTablePresenter(IOpenTableView view, TableDto table)
     {
         _view = view ?? throw new ArgumentNullException(nameof(view));
         _table = table ?? throw new ArgumentNullException(nameof(table));
+        _tableService = new TableService();
 
         _view.BackClicked += OnBackClicked;
         _view.ConfirmClicked += OnConfirmClicked;
@@ -33,12 +36,22 @@ public class OpenTablePresenter
 
     private void OnConfirmClicked(object? sender, EventArgs e)
     {
-        _table.Status = TableStatus.Occupied;
-        _table.GuestCount = _view.GuestCount;
-        _table.OccupiedAt = DateTime.Now;
+        try
+        {
+            var (success, message) = _tableService.OpenTable(_table.Id, _view.GuestCount, _view.Note);
 
-        _view.ShowMessage($"Mở bàn {_table.Id} thành công cho {_view.GuestCount} khách!");
-        TableOpened?.Invoke(this, _table);
+            _view.ShowMessage(message);
+
+            if (!success) return;
+
+            _table.IsOccupied = true;
+            _table.GuestCount = _view.GuestCount;
+            TableOpened?.Invoke(this, _table);
+        }
+        catch (Exception ex)
+        {
+            _view.ShowMessage($"Không mở được bàn: {ex.Message}");
+        }
     }
 
     private void OnBackClicked(object? sender, EventArgs e)

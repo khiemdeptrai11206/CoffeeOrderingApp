@@ -2,7 +2,7 @@ using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
-using CoffeeOrderingApp.Models;
+using CoffeeOrderingApp.Models.DTO;
 using CoffeeOrderingApp.Views.ViewInterfaces;
 
 namespace CoffeeOrderingApp.Views.POS;
@@ -36,13 +36,14 @@ public partial class OpenTablePage : Form, IOpenTableView
     private Button _btnConfirm = null!;
     private Button _btnBack = null!;
 
-    private string _tableId = "";
+    private int _tableId;
+    private string _tableName = "";
 
     public event EventHandler? BackClicked;
     public event EventHandler? ConfirmClicked;
     public event EventHandler<int>? GuestCountChanged;
 
-    public string TableId => _tableId;
+    public int TableId => _tableId;
 
     public int GuestCount =>
         int.TryParse(_lblGuestCount?.Text, out int count) ? count : 1;
@@ -61,17 +62,18 @@ public partial class OpenTablePage : Form, IOpenTableView
         BuildLayout();
     }
 
-    public OpenTablePage(TableModel table) : this()
+    public OpenTablePage(TableDto table) : this()
     {
         SetTable(table);
     }
 
-    public void SetTable(TableModel table)
+    public void SetTable(TableDto table)
     {
         _tableId = table.Id;
-        _lblTableName.Text = $"Bàn {table.Id}";
-        _lblSub.Text = $"Bàn {table.Id} · Mời anh/chị chọn số người";
-        Text = $"CoffeeOrderingApp - Mở bàn {table.Id}";
+        _tableName = table.Name;
+        _lblTableName.Text = $"Bàn {table.Name}";
+        _lblSub.Text = $"Bàn {table.Name} · Mời anh/chị chọn số người";
+        Text = $"CoffeeOrderingApp - Mở bàn {table.Name}";
         SetGuestCount(Math.Max(1, table.GuestCount > 0 ? table.GuestCount : 2));
     }
 
@@ -181,7 +183,7 @@ public partial class OpenTablePage : Form, IOpenTableView
 
         _lblSub = new Label
         {
-            Text = $"Bàn {_tableId} · Mời anh/chị chọn số người",
+            Text = $"Bàn {_tableName} · Mời anh/chị chọn số người",
             Font = _subFont,
             ForeColor = TextMuted,
             BackColor = Color.Transparent,
@@ -345,7 +347,7 @@ public partial class OpenTablePage : Form, IOpenTableView
 
         _lblTableName = new Label
         {
-            Text = string.IsNullOrEmpty(_tableId) ? "Bàn" : $"Bàn {_tableId}",
+            Text = string.IsNullOrEmpty(_tableName) ? "Bàn" : $"Bàn {_tableName}",
             Font = _cardHeaderFont,
             ForeColor = InkBorder,
             BackColor = Color.Transparent,
