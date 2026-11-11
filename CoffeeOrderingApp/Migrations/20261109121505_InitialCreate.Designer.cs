@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace CoffeeOrderingApp.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261105143613_InitialCreate")]
+    [Migration("20261109121505_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -69,11 +69,12 @@ namespace CoffeeOrderingApp.Migrations
                     b.Property<double>("PositionY")
                         .HasColumnType("REAL");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
+                    b.Property<string>("Shape")
+                        .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Type")
+                    b.Property<string>("Status")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");

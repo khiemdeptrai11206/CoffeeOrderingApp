@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using AppQuanLyQuanCaPhe.Models.Entities;
-using CoffeeOrderingApp.Models;
+using CoffeeOrderingApp.Models.DTO;
 using CoffeeOrderingApp.Views.ViewInterfaces;
 
 namespace CoffeeOrderingApp.Presenters.POS;
@@ -10,7 +10,7 @@ namespace CoffeeOrderingApp.Presenters.POS;
 public class OrderPresenter
 {
     private readonly IOrderView _view;
-    private readonly TableModel _table;
+    private readonly TableDto _table;
     
     private readonly List<Category> _categories = new();
     private readonly List<Product> _allProducts = new();
@@ -21,7 +21,7 @@ public class OrderPresenter
 
     public event EventHandler? BackRequested;
 
-    public OrderPresenter(IOrderView view, TableModel table)
+    public OrderPresenter(IOrderView view, TableDto table)
     {
         _view = view ?? throw new ArgumentNullException(nameof(view));
         _table = table ?? throw new ArgumentNullException(nameof(table));
@@ -141,13 +141,13 @@ public class OrderPresenter
         }
 
         decimal total = _cartItems.Sum(i => i.UnitPrice * i.Quantity);
-        _view.ShowMessage($"Đã xác nhận đơn hàng cho Bàn {_table.Id}!\nTổng tiền: {total:N0}đ");
+        _view.ShowMessage($"Đã xác nhận đơn hàng cho Bàn {_table.Name}!\nTổng tiền: {total:N0}đ");
     }
 
     private void UpdateCartView()
     {
         decimal subTotal = _cartItems.Sum(i => i.UnitPrice * i.Quantity);
-        _view.SetTableInfo(_table.Id, _cartItems.Sum(i => i.Quantity));
+        _view.SetTableInfo(_table.Name, _cartItems.Sum(i => i.Quantity));
         _view.DisplayCart(_cartItems, subTotal, subTotal);
     }
 }

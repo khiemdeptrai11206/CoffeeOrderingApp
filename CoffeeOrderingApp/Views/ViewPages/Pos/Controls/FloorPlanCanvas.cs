@@ -2,7 +2,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Windows.Forms;
-using CoffeeOrderingApp.Models;
+using CoffeeOrderingApp.Models.DTO;
 
 namespace CoffeeOrderingApp.Views.POS;
 
@@ -14,13 +14,13 @@ public class FloorPlanCanvas : RetroControl
 
     private readonly record struct Metrics(float W, float H, float Sx, float Sy, float S);
 
-    private IReadOnlyList<TableLayoutData> _tables = Array.Empty<TableLayoutData>();
-    private TableLayoutData? _hover, _pressed;
+    private IReadOnlyList<TableDto> _tables = Array.Empty<TableDto>();
+    private TableDto? _hover, _pressed;
     private readonly Dictionary<(string, int, FontStyle), Font> _fonts = new();
     private Bitmap? _checker;
     private int _checkerSize;
 
-    public event EventHandler<TableLayoutData>? TableClicked;
+    public event EventHandler<TableDto>? TableClicked;
 
     public FloorPlanCanvas()
     {
@@ -28,7 +28,7 @@ public class FloorPlanCanvas : RetroControl
         MinimumSize = new Size(480, 260);
     }
 
-    public void SetTables(IReadOnlyList<TableLayoutData> tables)
+    public void SetTables(IReadOnlyList<TableDto> tables)
     {
         _tables = tables;
         _hover = _pressed = null;
@@ -45,17 +45,17 @@ public class FloorPlanCanvas : RetroControl
         return new Metrics(w, h, sx, sy, Math.Min(sx, sy));
     }
 
-    private static RectangleF FaceRect(TableLayoutData t, Metrics m)
+    private static RectangleF FaceRect(TableDto t, Metrics m)
     {
         (float w, float h) = t.Shape switch
         {
-            "round" => (94f, 94f),
-            "long" => (174f, 76f),
+            "tròn" => (94f, 94f),
+            "hcn" => (174f, 76f),
             _ => (129f, 86f)
         };
         w *= m.S;
         h *= m.S;
-        float cx = t.Center.X * m.Sx, cy = t.Center.Y * m.Sy;
+        float cx = (float)t.PositionX * m.Sx, cy = (float)t.PositionY * m.Sy;
         return new RectangleF(cx - w / 2f, cy - h / 2f, w, h);
     }
 
@@ -288,10 +288,10 @@ public class FloorPlanCanvas : RetroControl
         Icons.Draw(g, IconKind.ArrowRight, new RectangleF(r.X + (r.Width - icon) / 2f, top + textH + gap, icon, icon), Ui.Ink, 1.9f);
     }
 
-    private void DrawTable(Graphics g, TableLayoutData t, Metrics m)
+    private void DrawTable(Graphics g, TableDto t, Metrics m)
     {
         float s = m.S, sh = 5f * s, bw = Math.Max(2f, 2.5f * s);
-        bool round = t.Shape == "round";
+        bool round = t.Shape == "tròn";
         var face0 = FaceRect(t, m);
 
         bool isHover = ReferenceEquals(t, _hover);
@@ -332,8 +332,8 @@ public class FloorPlanCanvas : RetroControl
         var subFont = F(Ui.BodyFamily, subPx, FontStyle.Regular);
         float idH = 21f * s, subH = subPx * 1.25f, gap = 5f * s;
         float top = cy - (idH + gap + subH) / 2f;
-        string sub = t.IsOccupied ? $"{t.Guests} khách" : "Còn trống nha";
-        Ui.Text(g, t.Id, idFont, Color.White, new RectangleF(face.X, top, face.Width, idH), StringAlignment.Center);
+        string sub = t.IsOccupied ? $"{t.GuestCount} khách" : "Còn trống nha";
+        Ui.Text(g, t.Name, idFont, Color.White, new RectangleF(face.X, top, face.Width, idH), StringAlignment.Center);
         Ui.Text(g, sub, subFont, Color.FromArgb(204, 255, 255, 255), new RectangleF(face.X, top + idH + gap, face.Width, subH), StringAlignment.Center);
 
         if (t.IsOccupied) DrawClockBadge(g, t, face, s);
@@ -350,7 +350,7 @@ public class FloorPlanCanvas : RetroControl
         g.DrawPath(pen, p2);
     }
 
-    private void DrawClockBadge(Graphics g, TableLayoutData t, RectangleF face, float s)
+    private void DrawClockBadge(Graphics g, TableDto t, RectangleF face, float s)
     {
         var r = new RectangleF(face.Right - 27f * s, face.Top - 16f * s, 42f * s, 21f * s);
         Ui.Box(g, r, Ui.Paper, Math.Max(1f, 1.24f * s), 2.5f * s);
@@ -365,7 +365,7 @@ public class FloorPlanCanvas : RetroControl
 
     // --- mouse
 
-    private TableLayoutData? HitTest(Point p)
+    private TableDto? HitTest(Point p)
     {
         var m = GetMetrics();
         for (int i = _tables.Count - 1; i >= 0; i--)

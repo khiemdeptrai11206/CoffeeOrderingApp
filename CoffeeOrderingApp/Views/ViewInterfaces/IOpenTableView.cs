@@ -1,11 +1,11 @@
-using CoffeeOrderingApp.Models;
+using CoffeeOrderingApp.Models.DTO;
 
 namespace CoffeeOrderingApp.Views.ViewInterfaces;
 
 public interface IOpenTableView
 {
     
-    string TableId { get; }
+    int TableId { get; }
     int GuestCount { get; }
     string Note { get; }
     
@@ -14,7 +14,7 @@ public interface IOpenTableView
 
     event EventHandler<int>? GuestCountChanged;
     
-    void SetTable(TableModel table);
+    void SetTable(TableDto table);
     void SetGuestCount(int count);
     void ShowMessage(string message);
 }

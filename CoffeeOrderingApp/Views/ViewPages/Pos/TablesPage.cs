@@ -1,11 +1,11 @@
-using CoffeeOrderingApp.Models;
+using CoffeeOrderingApp.Models.DTO;
 using CoffeeOrderingApp.Views.ViewInterfaces;
 
 namespace CoffeeOrderingApp.Views.POS;
 
 public partial class TablesPage : Form, ITablesView
 {
-    public event EventHandler<TableLayoutData>? TableSelected;
+    public event EventHandler<TableDto>? TableSelected;
     public event EventHandler? LogoutClicked;
 
     private readonly List<Font> _ownedFonts = new();
@@ -55,7 +55,7 @@ public partial class TablesPage : Form, ITablesView
         });
     }
 
-    public void DisplayTables(List<TableLayoutData> tables)
+    public void DisplayTables(List<TableDto> tables)
     {
         floorCanvas.SetTables(tables);
 

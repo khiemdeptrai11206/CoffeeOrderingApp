@@ -289,7 +289,7 @@ public partial class LoginPage : Form, ILoginView
 
         tablesPresenter.LogoutRequested += (s, e) =>
         {
-            tablesPage.Hide();
+            tablesPage.Close();
             this.Show();
         };
 
@@ -308,7 +308,7 @@ public partial class LoginPage : Form, ILoginView
             openTablePresenter.TableOpened += (ts, updatedTable) =>
             {
                 openTablePage.Close();
-                tablesPresenter.MarkTableOccupied(updatedTable.Id, updatedTable.GuestCount);
+                tablesPresenter.RefreshTables();
                 tablesPage.Show();
                 
                 using var orderPage = new CoffeeOrderingApp.Views.POS.OrderPage();

@@ -1,12 +1,12 @@
-using CoffeeOrderingApp.Models;
+using CoffeeOrderingApp.Models.DTO;
 
 namespace CoffeeOrderingApp.Views.ViewInterfaces;
 
 public interface ITablesView
 {
-    event EventHandler<TableLayoutData>? TableSelected;
+    event EventHandler<TableDto>? TableSelected;
     event EventHandler? LogoutClicked;
 
-    void DisplayTables(List<TableLayoutData> tables);
+    void DisplayTables(List<TableDto> tables);
     void ShowTableOccupied(string message);
 }
