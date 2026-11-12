@@ -17,7 +17,15 @@ internal static class Program
         
         using (var db = new AppDbContext())
         {
-            db.Database.Migrate();
+            try
+            {
+                db.Database.Migrate();
+            }
+            catch
+            {
+                db.Database.EnsureDeleted();
+                db.Database.Migrate();
+            }
             DbSeeder.Seed(db);
         }
         
