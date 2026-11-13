@@ -71,8 +71,11 @@ public partial class OrderPage : Form, IOrderView
                 () => ProductAdded?.Invoke(this, product)));
     }
 
+    private List<OrderDetail> _currentCartItems = new();
+
     public void DisplayCart(List<OrderDetail> items, decimal subTotal, decimal grandTotal)
     {
+        _currentCartItems = items;
         ReplaceItems(_flpOrderItems, items, item =>
             BuildOrderItem(
                 item.Product.Name,
@@ -98,7 +101,16 @@ public partial class OrderPage : Form, IOrderView
         _btnTabTables.Click += OnBackClicked;
         _txtSearch.TextChanged += (_, _) => SearchTextChanged?.Invoke(this, _txtSearch.Text);
         _btnClear.Click += (_, _) => CartCleared?.Invoke(this, EventArgs.Empty);
-        _btnCheckout.Click += (_, _) => CheckoutClicked?.Invoke(this, EventArgs.Empty);
+        _btnCheckout.Click += (_, _) =>
+        {
+            if (_currentCartItems.Count == 0)
+            {
+                ShowMessage("Giỏ hàng đang trống! Vui lòng chọn món trước khi kiểm tra đơn.");
+                return;
+            }
+            using var confirmPage = new ConfirmOrderPage(TableId, 2, _currentCartItems, NoteText);
+            confirmPage.ShowDialog(this);
+        };
     }
 
     private void OnBackClicked(object? sender, EventArgs e)
