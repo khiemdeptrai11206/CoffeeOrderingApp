@@ -74,8 +74,8 @@ public class TopNavBar : RetroControl
 
         // --- Nav ---
         float x = bx + brandW + 66 * k;
-        var tablesRect = DrawNav(g, "Sơ đồ bàn", IconKind.Grid, x, h, true, false);
-        _historyRect = DrawNav(g, "Lịch sử đơn", IconKind.Receipt, tablesRect.Right + 8 * k, h, false, _hoverHistory);
+        _tablesRect = DrawNav(g, "Sơ đồ bàn", IconKind.Grid, x, h, !_historySelected, _hoverTables);
+        _historyRect = DrawNav(g, "Lịch sử đơn", IconKind.Receipt, _tablesRect.Right + 8 * k, h, _historySelected, _hoverHistory);
 
         // --- User box ---
         float right = W - 28 * k, btn = 40 * k;
@@ -135,7 +135,7 @@ public class TopNavBar : RetroControl
     protected override void OnMouseLeave(EventArgs e)
     {
         base.OnMouseLeave(e);
-        _hoverLogout = _hoverHistory = false;
+        _hoverLogout = _hoverTables = _hoverHistory = false;
         Cursor = Cursors.Default;
         Invalidate();
     }
@@ -147,10 +147,12 @@ public class TopNavBar : RetroControl
         if (e.Button != MouseButtons.Left)
             return;
 
-        if (_logoutRect.Contains(e.Location))
-            LogoutClicked?.Invoke(this, EventArgs.Empty);
+        if (_tablesRect.Contains(e.Location))
+            TablesClicked?.Invoke(this, EventArgs.Empty);
         else if (_historyRect.Contains(e.Location))
             HistoryClicked?.Invoke(this, EventArgs.Empty);
+        else if (_logoutRect.Contains(e.Location))
+            LogoutClicked?.Invoke(this, EventArgs.Empty);
     }
 
     protected override void Dispose(bool disposing)

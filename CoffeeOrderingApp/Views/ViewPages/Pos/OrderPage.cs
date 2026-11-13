@@ -8,7 +8,10 @@ using System.ComponentModel;
 
 namespace CoffeeOrderingApp.Views.POS;
 
-public partial class OrderPage : Form, IOrderView
+/// <summary>
+/// Trang gọi món - UserControl được host trong MainLayoutForm.contentPanel
+/// </summary>
+public partial class OrderPage : UserControl, IOrderView
 {
     private static readonly CultureInfo VietnameseCulture = CultureInfo.GetCultureInfo("vi-VN");
     private string _tableId = string.Empty;
@@ -22,6 +25,9 @@ public partial class OrderPage : Form, IOrderView
     public event EventHandler<OrderDetail>? QuantityDecreased;
     public event EventHandler? CartCleared;
     public event EventHandler? CheckoutClicked;
+
+    /// <summary>Người dùng xác nhận kiểm tra đơn (điều hướng sang trang xác nhận).</summary>
+    public event EventHandler? CheckoutRequested;
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public string TableId
@@ -73,6 +79,9 @@ public partial class OrderPage : Form, IOrderView
 
     private List<OrderDetail> _currentCartItems = new();
 
+    /// <summary>Danh sách món hiện tại trong giỏ (dùng để chuyển sang trang xác nhận).</summary>
+    public IReadOnlyList<OrderDetail> CartItems => _currentCartItems;
+
     public void DisplayCart(List<OrderDetail> items, decimal subTotal, decimal grandTotal)
     {
         _currentCartItems = items;
@@ -98,7 +107,6 @@ public partial class OrderPage : Form, IOrderView
     private void WireEvents()
     {
         _btnBack.Click += OnBackClicked;
-        _btnTabTables.Click += OnBackClicked;
         _txtSearch.TextChanged += (_, _) => SearchTextChanged?.Invoke(this, _txtSearch.Text);
         _btnClear.Click += (_, _) => CartCleared?.Invoke(this, EventArgs.Empty);
         _btnCheckout.Click += (_, _) =>
@@ -108,8 +116,10 @@ public partial class OrderPage : Form, IOrderView
                 ShowMessage("Giỏ hàng đang trống! Vui lòng chọn món trước khi kiểm tra đơn.");
                 return;
             }
-            using var confirmPage = new ConfirmOrderPage(TableId, 2, _currentCartItems, NoteText);
-            confirmPage.ShowDialog(this);
+
+            // Báo cho presenter (nếu có) và cho shell (MainLayoutForm) chuyển trang
+            CheckoutClicked?.Invoke(this, EventArgs.Empty);
+            CheckoutRequested?.Invoke(this, EventArgs.Empty);
         };
     }
 

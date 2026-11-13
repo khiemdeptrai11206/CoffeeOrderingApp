@@ -283,64 +283,8 @@ public partial class LoginPage : Form, ILoginView
     public void NavigateToMain(string userRole)
     {
         this.Hide();
-
-        var tablesPage = new CoffeeOrderingApp.Views.POS.TablesPage();
-        var tablesPresenter = new CoffeeOrderingApp.Presenters.POS.TablesPresenter(tablesPage);
-
-        tablesPresenter.LogoutRequested += (s, e) =>
-        {
-            tablesPage.Close();
-            this.Show();
-        };
-
-        tablesPresenter.OpenTableRequested += (s, table) =>
-        {
-            tablesPage.Hide();
-            var openTablePage = new CoffeeOrderingApp.Views.POS.OpenTablePage(table);
-            var openTablePresenter = new CoffeeOrderingApp.Presenters.POS.OpenTablePresenter(openTablePage, table);
-
-            openTablePresenter.BackRequested += (bs, be) =>
-            {
-                openTablePage.Close();
-                tablesPage.Show();
-            };
-
-            openTablePresenter.TableOpened += (ts, updatedTable) =>
-            {
-                openTablePage.Close();
-                tablesPresenter.RefreshTables();
-                tablesPage.Show();
-                
-                using var orderPage = new CoffeeOrderingApp.Views.POS.OrderPage();
-                var orderPresenter =
-                    new CoffeeOrderingApp.Presenters.POS.OrderPresenter(
-                        orderPage, updatedTable);
-
-                orderPresenter.BackRequested += (_, _) => orderPage.Close();
-
-                orderPage.ShowDialog(tablesPage);
-            };
-
-            openTablePage.FormClosed += (cs, ce) =>
-            {
-                if (!tablesPage.IsDisposed && !tablesPage.Visible)
-                {
-                    tablesPage.Show();
-                }
-            };
-
-            openTablePage.Show();
-        };
-
-        tablesPage.FormClosed += (s, e) =>
-        {
-            if (!this.Visible)
-            {
-                Application.Exit();
-            }
-        };
-
-        tablesPage.Show();
+        var mainLayout = new CoffeeOrderingApp.Views.POS.MainLayoutForm();
+        mainLayout.Show();
     }
 
     public void OpenForgotPasswordPage()

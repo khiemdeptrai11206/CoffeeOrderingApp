@@ -9,7 +9,6 @@ namespace CoffeeOrderingApp.Views.POS;
 public partial class MyOrdersPage
 {
     private readonly List<Font> _fonts = new();
-    private TopNavBar _topBar = null!;
     private const int HeaderHeight = 46;
     private const int RowHeight = 53;
 
@@ -30,24 +29,9 @@ public partial class MyOrdersPage
     private void InitializeComponent()
     {
         SuspendLayout();
-        Text = "CoffeeOrderingApp - Đơn của tôi";
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(1280, 800);
-        MinimumSize = new Size(880, 620);
-        StartPosition = FormStartPosition.CenterParent;
-        WindowState = FormWindowState.Maximized;
         BackColor = Ui.Page;
-
-        _topBar = new TopNavBar
-        {
-            Dock = DockStyle.Top,
-            Height = 82,
-            HistorySelected = true,
-            UserName = "Nguyễn Ngọc Mai",
-            UserRole = "Thành viên Bạc",
-            UserInitials = "NM"
-        };
 
         var content = new Panel
         {
@@ -80,7 +64,6 @@ public partial class MyOrdersPage
 
         content.Controls.Add(layout);
         Controls.Add(content);
-        Controls.Add(_topBar);
 
         ResumeLayout(true);
     }
