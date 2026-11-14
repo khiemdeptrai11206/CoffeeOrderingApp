@@ -1,6 +1,7 @@
 using AppQuanLyQuanCaPhe.Data;
 using CoffeeOrderingApp;
 using CoffeeOrderingApp.Presenters;
+using CoffeeOrderingApp.Views.ViewPages.Auth;
 using Microsoft.EntityFrameworkCore;
 
 namespace AppQuanLyQuanCaPhe;

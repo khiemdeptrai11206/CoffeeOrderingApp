@@ -6,21 +6,17 @@ using CoffeeOrderingApp.Presenters;
 using CoffeeOrderingApp.Utils;
 using AppQuanLyQuanCaPhe.Service;
 
-namespace CoffeeOrderingApp;
+namespace CoffeeOrderingApp.Views.ViewPages.Auth;
 
-public partial class LoginPage : Form, ILoginView
+public partial class LoginPage : AuthPageBase, ILoginView
 {
-    // Components
-    private readonly AppBrandPanel _brandPanel;
     private readonly AppTextField _phoneField;
     private readonly AppTextField _passwordField;
     private readonly AppRoleSelector _roleSelector;
     private readonly AppButton _loginButton;
     private readonly CheckBox _rememberCheckBox;
 
-    // Implementation of ILoginView Properties
     public string Phone => _phoneField.GetValue();
-
     public string Password => _passwordField.GetValue();
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -32,7 +28,6 @@ public partial class LoginPage : Form, ILoginView
 
     public bool RememberMe => _rememberCheckBox.Checked;
 
-    // Implementation of ILoginView Events
     public event EventHandler? LoginClicked;
     public event Action<string>? RoleChanged;
     public event EventHandler? ForgotPasswordClicked;
@@ -40,22 +35,18 @@ public partial class LoginPage : Form, ILoginView
 
     public LoginPage()
     {
-        InitializeComponent();
+        Text = "CoffeeOrderingApp - Đăng nhập";
 
-        // Khởi tạo Components
-        _brandPanel = new AppBrandPanel();
-
-        _phoneField = new AppTextField(
-            "Số điện thoại",
-            "Nhập số điện thoại"
-        );
+        _phoneField = new AppTextField("Số điện thoại", "Nhập số điện thoại")
+        {
+            Location = new Point(0, 0)
+        };
         _phoneField.SetValue("0900000002");
 
-        _passwordField = new AppTextField(
-            "Mật khẩu",
-            "Nhập mật khẩu",
-            true
-        );
+        _passwordField = new AppTextField("Mật khẩu", "Nhập mật khẩu", true)
+        {
+            Location = new Point(0, 0)
+        };
         _passwordField.SetValue("Staff@123");
 
         _roleSelector = new AppRoleSelector();
@@ -75,78 +66,14 @@ public partial class LoginPage : Form, ILoginView
             Checked = true
         };
 
-        InitializeView();
+        BuildLayout();
     }
 
-    private void InitializeView()
+    private void BuildLayout()
     {
-        Text = "CoffeeOrderingApp - Đăng nhập";
-        WindowState = FormWindowState.Maximized;
-        BackColor = AppTheme.Colors.Surface;
-        Font = AppTheme.Typography.Regular(10);
-        FormBorderStyle = FormBorderStyle.None;
-        CreateLayout();
-    }
-
-    private void CreateLayout()
-    {
-        TableLayoutPanel mainLayout = new TableLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            ColumnCount = 2,
-            RowCount = 1,
-            Margin = Padding.Empty,
-            Padding = Padding.Empty,
-            BackColor = AppTheme.Colors.Surface
-        };
-
-        mainLayout.ColumnStyles.Add(
-            new ColumnStyle(SizeType.Percent, 48)
-        );
-
-        mainLayout.ColumnStyles.Add(
-            new ColumnStyle(SizeType.Percent, 52)
-        );
-
-        mainLayout.RowStyles.Add(
-            new RowStyle(SizeType.Percent, 100)
-        );
-
-        Controls.Add(mainLayout);
-
-        // Bên trái (Brand Panel)
-        _brandPanel.Margin = Padding.Empty;
-        mainLayout.Controls.Add(_brandPanel, 0, 0);
-
-        // Bên phải (Right Panel chứa form đăng nhập)
-        Panel rightPanel = new Panel
-        {
-            Dock = DockStyle.Fill,
-            Margin = Padding.Empty,
-            BackColor = AppTheme.Colors.Surface
-        };
-
-        mainLayout.Controls.Add(rightPanel, 1, 0);
-
-        CreateLoginContent(rightPanel);
-    }
-
-    private void CreateLoginContent(Panel parent)
-    {
-        int contentWidth = AppTheme.Sizes.ContentWidth;
-
-        Panel loginPanel = new Panel
-        {
-            Width = contentWidth,
-            BackColor = AppTheme.Colors.Surface
-        };
-
-        parent.Controls.Add(loginPanel);
-
         int y = 0;
 
-        // 1. Tiêu đề - Thống nhất lề trái chung với ô nhập và nút
-        Label title = new Label
+        var title = new Label
         {
             Text = "Chào mừng trở lại",
             Font = AppTheme.Typography.SemiBold(AppTheme.Typography.Title),
@@ -154,12 +81,10 @@ public partial class LoginPage : Form, ILoginView
             AutoSize = true,
             Location = new Point(0, y)
         };
-        loginPanel.Controls.Add(title);
-
+        ContentPanel.Controls.Add(title);
         y = title.Bottom + 8;
 
-        // 2. Dòng phụ - Thống nhất lề trái chung với ô nhập và nút
-        Label subtitle = new Label
+        var subtitle = new Label
         {
             Text = "Đăng nhập để tiếp tục với CoffeeOrderingApp",
             Font = AppTheme.Typography.Regular(AppTheme.Typography.Small),
@@ -167,33 +92,25 @@ public partial class LoginPage : Form, ILoginView
             AutoSize = true,
             Location = new Point(0, y)
         };
-        loginPanel.Controls.Add(subtitle);
-
+        ContentPanel.Controls.Add(subtitle);
         y = subtitle.Bottom + 30;
 
-        // 3. Tab chọn vai trò - Thống nhất lề trái chung
         _roleSelector.Location = new Point(0, y);
-        loginPanel.Controls.Add(_roleSelector);
-
+        ContentPanel.Controls.Add(_roleSelector);
         y = _roleSelector.Bottom + 24;
 
-        // 4. Số điện thoại (Nhãn + Ô nhập) - Thống nhất lề trái chung
         _phoneField.Location = new Point(0, y);
-        loginPanel.Controls.Add(_phoneField);
-
+        ContentPanel.Controls.Add(_phoneField);
         y = _phoneField.Bottom + 20;
 
-        // 5. Mật khẩu (Nhãn + Ô nhập) - Thống nhất lề trái chung
         _passwordField.Location = new Point(0, y);
-        loginPanel.Controls.Add(_passwordField);
-
+        ContentPanel.Controls.Add(_passwordField);
         y = _passwordField.Bottom + 20;
 
-        // 6. Ghi nhớ đăng nhập (lề trái x = 0) và Quên mật khẩu (canh phải)
         _rememberCheckBox.Location = new Point(0, y);
-        loginPanel.Controls.Add(_rememberCheckBox);
+        ContentPanel.Controls.Add(_rememberCheckBox);
 
-        LinkLabel forgotPassword = new LinkLabel
+        var forgotPassword = new LinkLabel
         {
             Text = "Quên mật khẩu?",
             Font = AppTheme.Typography.Regular(9),
@@ -202,23 +119,19 @@ public partial class LoginPage : Form, ILoginView
             AutoSize = true
         };
         forgotPassword.Click += (s, e) => ForgotPasswordClicked?.Invoke(this, EventArgs.Empty);
-        loginPanel.Controls.Add(forgotPassword);
-
+        ContentPanel.Controls.Add(forgotPassword);
         forgotPassword.Location = new Point(
-            contentWidth - forgotPassword.Width,
+            ContentPanel.Width - forgotPassword.Width,
             y + (_rememberCheckBox.Height - forgotPassword.Height) / 2
         );
 
         y += Math.Max(_rememberCheckBox.Height, forgotPassword.Height) + 26;
 
-        // 7. Nút đăng nhập - Thống nhất lề trái chung
         _loginButton.Location = new Point(0, y);
-        loginPanel.Controls.Add(_loginButton);
-
+        ContentPanel.Controls.Add(_loginButton);
         y = _loginButton.Bottom + 24;
 
-        // 8. Đăng ký tài khoản (căn giữa)
-        Label registerLabel = new Label
+        var registerLabel = new Label
         {
             Text = "Chưa có tài khoản?",
             Font = AppTheme.Typography.Regular(9),
@@ -226,7 +139,7 @@ public partial class LoginPage : Form, ILoginView
             AutoSize = true
         };
 
-        LinkLabel registerLink = new LinkLabel
+        var registerLink = new LinkLabel
         {
             Text = "Đăng ký ngay",
             Font = AppTheme.Typography.SemiBold(9),
@@ -236,41 +149,19 @@ public partial class LoginPage : Form, ILoginView
         };
         registerLink.Click += (s, e) => RegisterClicked?.Invoke(this, EventArgs.Empty);
 
-        loginPanel.Controls.Add(registerLabel);
-        loginPanel.Controls.Add(registerLink);
+        ContentPanel.Controls.Add(registerLabel);
+        ContentPanel.Controls.Add(registerLink);
 
         int registerRowWidth = registerLabel.Width + 6 + registerLink.Width;
-        int registerX = (contentWidth - registerRowWidth) / 2;
-
+        int registerX = (ContentPanel.Width - registerRowWidth) / 2;
         registerLabel.Location = new Point(registerX, y);
         registerLink.Location = new Point(
             registerLabel.Right + 6,
             y + (registerLabel.Height - registerLink.Height) / 2
         );
 
-        loginPanel.Height = registerLabel.Bottom + 16;
-
-        // Căn giữa khối đăng nhập theo cả hai chiều
-        void CenterPanel(object? sender, EventArgs e)
-        {
-            int left = Math.Max(0, (parent.ClientSize.Width - loginPanel.Width) / 2);
-            int top = Math.Max(0, (parent.ClientSize.Height - loginPanel.Height) / 2);
-            loginPanel.Location = new Point(left, top);
-        }
-
-        parent.Resize += CenterPanel;
-        CenterPanel(null, EventArgs.Empty);
-    }
-
-    // Implementation of ILoginView UI Methods
-    public void ShowErrorMessage(string message)
-    {
-        MessageBox.Show(message, "Thông báo lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-    }
-
-    public void ShowSuccessMessage(string message)
-    {
-        MessageBox.Show(message, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        ContentPanel.Size = new Size(AppTheme.Sizes.ContentWidth, registerLabel.Bottom + 16);
+        CenterContent();
     }
 
     public void SetLoading(bool isLoading)
@@ -282,7 +173,7 @@ public partial class LoginPage : Form, ILoginView
 
     public void NavigateToMain(string userRole)
     {
-        this.Hide();
+        Hide();
         var mainLayout = new CoffeeOrderingApp.Views.POS.MainLayoutForm();
         mainLayout.Show();
     }

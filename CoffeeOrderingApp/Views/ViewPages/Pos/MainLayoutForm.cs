@@ -3,6 +3,7 @@ using System.Linq;
 using System.Windows.Forms;
 using CoffeeOrderingApp.Models.DTO;
 using CoffeeOrderingApp.Utils;
+using CoffeeOrderingApp.Views.ViewPages.Auth;
 using AppEnum = CoffeeOrderingApp.Utils.Enum;
 
 namespace CoffeeOrderingApp.Views.POS;
