@@ -26,6 +26,18 @@
       <Compile Update="Views\ViewPages\Auth\RegisterPage.cs">
         <SubType>Form</SubType>
       </Compile>
+<<<<<<< Updated upstream
+=======
+      <Compile Update="Views\ViewPages\Pos\OrderPage.cs">
+        <SubType>Form</SubType>
+      </Compile>
+      <Compile Update="Views\ViewPages\Pos\MyOrdersPage.cs">
+        <SubType>Form</SubType>
+      </Compile>
+      <Compile Update="Views\ViewPages\Pos\TableDetailPage.cs">
+        <SubType>Form</SubType>
+      </Compile>
+>>>>>>> Stashed changes
     </ItemGroup>
 
     <ItemGroup>
