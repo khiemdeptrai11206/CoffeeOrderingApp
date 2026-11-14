@@ -9,10 +9,15 @@ using CoffeeOrderingApp.Models.DTO;
 using CoffeeOrderingApp.Utils;
 using Microsoft.EntityFrameworkCore;
 using Enum = CoffeeOrderingApp.Utils.Enum;
+using static CoffeeOrderingApp.Utils.AppTheme.Colors;
 
 namespace CoffeeOrderingApp.Views.POS;
 
-public partial class ConfirmOrderPage : Form
+/// <summary>
+/// Trang xác nhận đơn hàng - UserControl được host trong MainLayoutForm.contentPanel
+/// (dùng chung TopNavBar với các trang khác).
+/// </summary>
+public partial class ConfirmOrderPage : UserControl
 {
     private static readonly CultureInfo ViCulture = CultureInfo.GetCultureInfo("vi-VN");
 
@@ -20,6 +25,15 @@ public partial class ConfirmOrderPage : Form
     private readonly TableDto? _selectedTable;
     private readonly List<OrderDetail>? _passedCartItems;
     private readonly string? _orderNote;
+
+    /// <summary>Người dùng bấm quay lại (nút ← hoặc "Quay lại chỉnh sửa").</summary>
+    public event EventHandler? BackRequested;
+
+    /// <summary>Người dùng bấm "Thêm món khác".</summary>
+    public event EventHandler? AddMoreRequested;
+
+    /// <summary>Người dùng bấm "Lưu và gửi pha chế".</summary>
+    public event EventHandler? OrderSubmitted;
 
     public ConfirmOrderPage(
         TableDto? table = null,
@@ -48,19 +62,10 @@ public partial class ConfirmOrderPage : Form
 
     private void WireEvents()
     {
-        _btnBack.Click += (_, _) => Close();
-        _btnBackToEdit.Click += (_, _) => Close();
-        _lnkAddMore.LinkClicked += (_, _) => Close();
-        _btnSaveAndSend.Click += (_, _) =>
-        {
-            MessageBox.Show(
-                this,
-                "Đơn hàng đã được lưu và gửi tới quầy pha chế thành công!",
-                "Thông báo",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
-            Close();
-        };
+        _btnBack.Click += (_, _) => BackRequested?.Invoke(this, EventArgs.Empty);
+        _btnBackToEdit.Click += (_, _) => BackRequested?.Invoke(this, EventArgs.Empty);
+        _lnkAddMore.LinkClicked += (_, _) => AddMoreRequested?.Invoke(this, EventArgs.Empty);
+        _btnSaveAndSend.Click += (_, _) => OrderSubmitted?.Invoke(this, EventArgs.Empty);
     }
 
     private void LoadDataFromDatabase()
@@ -71,18 +76,6 @@ public partial class ConfirmOrderPage : Form
         var currentUser = UserSession.CurrentUser
             ?? db.Users.AsNoTracking().FirstOrDefault(u => u.Role == Enum.UserRole.Staff)
             ?? db.Users.AsNoTracking().FirstOrDefault();
-
-        if (currentUser != null)
-        {
-            _lblUserName.Text = currentUser.Name;
-            _lblAvatar.Text = GetInitials(currentUser.Name);
-            _lblRoleBadge.Text = currentUser.Role switch
-            {
-                Enum.UserRole.Manager => "Quản lý",
-                Enum.UserRole.Staff => "Nhân viên",
-                _ => "Thành viên"
-            };
-        }
 
         // 2. Tìm đơn hàng trong DB nếu có orderId
         var orderQuery = db.Orders
@@ -118,11 +111,11 @@ public partial class ConfirmOrderPage : Form
             : db.Tables.AsNoTracking().FirstOrDefault();
 
         string tableName = !string.IsNullOrEmpty(_selectedTable?.Name)
-            ? _selectedTable.Name
+            ? _selectedTable!.Name
             : (dbTable?.Name ?? "B01");
 
         int guestCount = (_selectedTable?.GuestCount > 0)
-            ? _selectedTable.GuestCount
+            ? _selectedTable!.GuestCount
             : (dbTable?.Capacity ?? 2);
 
         string staffName = currentUser?.Name ?? "Nhân viên";
@@ -139,7 +132,7 @@ public partial class ConfirmOrderPage : Form
 
             itemsToDisplay = _passedCartItems.Select(item =>
             {
-                if (productsInDb.TryGetValue(item.ProductId, out var p))
+                if (item.Product == null && productsInDb.TryGetValue(item.ProductId, out var p))
                 {
                     item.Product = p;
                 }
@@ -202,10 +195,14 @@ public partial class ConfirmOrderPage : Form
         _lblItemCount.Text = $"{totalItems} món";
 
         _flpItems.SuspendLayout();
-        _flpItems.Controls.Clear();
+        while (_flpItems.Controls.Count > 0)
+        {
+            _flpItems.Controls[0].Dispose();
+        }
 
         decimal grandTotal = 0m;
         int index = 1;
+        int rowWidth = GetItemRowWidth();
 
         foreach (var item in details)
         {
@@ -221,9 +218,23 @@ public partial class ConfirmOrderPage : Form
                 productName,
                 subNote,
                 item.Quantity,
-                FormatMoney(lineTotal));
+                FormatMoney(lineTotal),
+                rowWidth);
 
             _flpItems.Controls.Add(row);
+        }
+
+        if (details.Count == 0)
+        {
+            _flpItems.Controls.Add(new Label
+            {
+                Text = "Chưa có món nào trong đơn.",
+                Font = OwnFont(AppTheme.Typography.Regular(10F)),
+                ForeColor = TextMuted,
+                BackColor = SurfacePaper,
+                AutoSize = true,
+                Margin = new Padding(4, 24, 0, 0)
+            });
         }
 
         _flpItems.ResumeLayout(true);
@@ -251,15 +262,4 @@ public partial class ConfirmOrderPage : Form
 
     private static string FormatMoney(decimal value) =>
         $"{value.ToString("N0", ViCulture)}đ";
-
-    private static string GetInitials(string name)
-    {
-        var words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        return words.Length switch
-        {
-            0 => "NV",
-            1 => words[0][..Math.Min(2, words[0].Length)].ToUpper(ViCulture),
-            _ => $"{words[0][0]}{words[^1][0]}".ToUpper(ViCulture)
-        };
-    }
 }

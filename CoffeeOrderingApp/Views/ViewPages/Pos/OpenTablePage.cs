@@ -5,7 +5,10 @@ using CoffeeOrderingApp.Views.ViewInterfaces;
 
 namespace CoffeeOrderingApp.Views.POS;
 
-public partial class OpenTablePage : Form, IOpenTableView
+/// <summary>
+/// Trang mở bàn - UserControl được host trong MainLayoutForm.contentPanel
+/// </summary>
+public partial class OpenTablePage : UserControl, IOpenTableView
 {
     private int _tableId;
 
@@ -33,7 +36,6 @@ public partial class OpenTablePage : Form, IOpenTableView
         _tableId = table.Id;
         _lblTableName.Text = $"Bàn {table.Name}";
         _lblSub.Text = $"Bàn {table.Name} · Mời anh/chị chọn số người";
-        Text = $"CoffeeOrderingApp - Mở bàn {table.Name}";
         SetGuestCount(table.GuestCount > 0 ? table.GuestCount : 2);
     }
 
@@ -51,7 +53,6 @@ public partial class OpenTablePage : Form, IOpenTableView
     private void WireEvents()
     {
         _btnBack.Click += OnBackClicked;
-        _btnClosePage.Click += OnBackClicked;
         _btnConfirm.Click += (_, _) => ConfirmClicked?.Invoke(this, EventArgs.Empty);
         _btnMinus.Click += (_, _) => GuestCountChanged?.Invoke(this, GuestCount - 1);
         _btnPlus.Click += (_, _) => GuestCountChanged?.Invoke(this, GuestCount + 1);

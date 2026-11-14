@@ -16,7 +16,6 @@ public partial class OrderPage
     private FlowLayoutPanel _flpCategories = null!;
     private FlowLayoutPanel _flpProducts = null!;
     private TextBox _txtSearch = null!;
-    private Button _btnTabTables = null!;
 
     // Header controls
     private Button _btnBack = null!;
@@ -57,23 +56,11 @@ public partial class OrderPage
         }
     }
 
-    /// <summary>
-    /// Required method for Designer support - do not modify
-    /// the contents of this method with the code editor.
-    /// </summary>
     private void InitializeComponent()
     {
         SuspendLayout();
-
-        ClientSize = new Size(1280, 800);
-        MinimumSize = new Size(1100, 700);
-
         DoubleBuffered = true;
-        StartPosition = FormStartPosition.CenterScreen;
-        WindowState = FormWindowState.Maximized;
-
-        Text = "CoffeeOrderingApp";
-
+        Dock = DockStyle.Fill;
         ResumeLayout(false);
     }
 
@@ -83,7 +70,7 @@ public partial class OrderPage
         {
             Dock = DockStyle.Fill,
             ColumnCount = 2,
-            RowCount = 2,
+            RowCount = 1,
             Margin = Padding.Empty,
             Padding = Padding.Empty,
             BackColor = AppTheme.Colors.CreamBg
@@ -91,12 +78,7 @@ public partial class OrderPage
 
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 70F));
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30F));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 78F));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-
-        var topBar = BuildTopBar();
-        root.Controls.Add(topBar, 0, 0);
-        root.SetColumnSpan(topBar, 2);
 
         _pnlLeftContent = new Panel
         {
@@ -106,7 +88,7 @@ public partial class OrderPage
         };
 
         BuildLeftContent();
-        root.Controls.Add(_pnlLeftContent, 0, 1);
+        root.Controls.Add(_pnlLeftContent, 0, 0);
 
         _pnlRightSidebar = new Panel
         {
@@ -127,7 +109,7 @@ public partial class OrderPage
         _pnlRightSidebar.Controls.Add(verticalLine);
         verticalLine.BringToFront();
 
-        root.Controls.Add(_pnlRightSidebar, 1, 1);
+        root.Controls.Add(_pnlRightSidebar, 1, 0);
 
         Controls.Add(root);
     }
@@ -686,42 +668,5 @@ public partial class OrderPage
         return pnl;
 
         void ResizeRow(object? sender, EventArgs e) => PositionRow();
-    }
-
-    // TOP BAR
-    private Control BuildTopBar()
-    {
-        var topBar = new Panel { Dock = DockStyle.Fill, BackColor = AppTheme.Colors.SurfacePaper };
-        var line = new Panel { Dock = DockStyle.Bottom, Height = 2, BackColor = AppTheme.Colors.InkBorder };
-
-        var pnlLogo = new Panel { Size = new Size(50, 50), Location = new Point(34, 16), BackColor = AppTheme.Colors.TealPrimary };
-        pnlLogo.Paint += (s, e) =>
-        {
-            using var pen = new Pen(AppTheme.Colors.InkBorder, 1.5f);
-            e.Graphics.DrawRectangle(pen, 0, 0, pnlLogo.Width - 1, pnlLogo.Height - 1);
-            TextRenderer.DrawText(e.Graphics, "☕", ThemeFont(12F), pnlLogo.ClientRectangle, AppTheme.Colors.Surface, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
-        };
-
-        var lblBrand = new Label { Text = "CoffeeOrderingApp", Font = ThemeFont(AppTheme.Typography.Medium, bold: true), ForeColor = AppTheme.Colors.TealPrimary, AutoSize = true, Location = new Point(95, 29) };
-
-        _btnTabTables = new Button { Text = "⊞  Sơ đồ bàn", Font = ThemeFont(9.5F, bold: true), ForeColor = AppTheme.Colors.RedAccent, BackColor = Color.Transparent, FlatStyle = FlatStyle.Flat, Location = new Point(320, 18), Size = new Size(130, 48), Cursor = Cursors.Hand };
-        _btnTabTables.FlatAppearance.BorderSize = 0;
-        var redTabIndicator = new Panel { Location = new Point(328, 76), Size = new Size(110, 4), BackColor = AppTheme.Colors.RedAccent };
-
-        var btnTabHistory = new Button { Text = "📋  Đơn của tôi", Font = ThemeFont(9.5F), ForeColor = AppTheme.Colors.TextMuted, FlatStyle = FlatStyle.Flat, Location = new Point(460, 18), Size = new Size(145, 48), Cursor = Cursors.Hand };
-        btnTabHistory.FlatAppearance.BorderSize = 0;
-
-        var pnlUser = new Panel { Dock = DockStyle.Right, Width = 300, BackColor = Color.Transparent };
-        var avatarCircle = new Label { Text = "NM", Font = ThemeFont(8.5F, bold: true), ForeColor = AppTheme.Colors.TealPrimary, BackColor = AppTheme.Colors.TealLightBg, Size = new Size(44, 44), Location = new Point(10, 17), TextAlign = ContentAlignment.MiddleCenter };
-        avatarCircle.Paint += (s, e) => { using var pen = new Pen(AppTheme.Colors.InkBorder, 1.5f); e.Graphics.DrawEllipse(pen, 1, 1, avatarCircle.Width - 3, avatarCircle.Height - 3); };
-        var lblUser = new Label { Text = "Nguyễn Ngọc Mai", Font = ThemeFont(8.5F, bold: true), ForeColor = AppTheme.Colors.InkBorder, Location = new Point(66, 17), AutoSize = true };
-        var lblRoleBadge = new Label { Text = "Thành viên Bạc", Font = ThemeFont(7.5F), ForeColor = AppTheme.Colors.TealPrimary, BackColor = AppTheme.Colors.TealLightBg, Size = new Size(90, 18), Location = new Point(66, 39), TextAlign = ContentAlignment.MiddleCenter };
-        var btnLogout = new Button { Text = "➔", Font = ThemeFont(10F, bold: true), Size = new Size(36, 36), Location = new Point(250, 22), FlatStyle = FlatStyle.Flat, BackColor = AppTheme.Colors.SurfacePaper, Cursor = Cursors.Hand };
-        btnLogout.FlatAppearance.BorderColor = AppTheme.Colors.InkBorder;
-
-        pnlUser.Controls.AddRange(new Control[] { avatarCircle, lblUser, lblRoleBadge, btnLogout });
-        topBar.Controls.AddRange(new Control[] { pnlLogo, lblBrand, _btnTabTables, redTabIndicator, btnTabHistory, pnlUser, line });
-
-        return topBar;
     }
 }

@@ -13,14 +13,14 @@ namespace CoffeeOrderingApp.Views.POS;
 partial class ConfirmOrderPage
 {
     private IContainer? components = null;
-    private Panel _pnlWrapper = null!;
+
     private Button _btnBack = null!;
     private Button _btnSaveAndSend = null!;
     private Button _btnBackToEdit = null!;
     private LinkLabel _lnkAddMore = null!;
     private FlowLayoutPanel _flpItems = null!;
 
-    // Các nhãn hiển thị dữ liệu động
+    // Cac nhan hien thi du lieu dong
     private Label _lblItemCount = null!;
     private Label _lblTableValue = null!;
     private Label _lblGuestValue = null!;
@@ -28,26 +28,22 @@ partial class ConfirmOrderPage
     private Label _lblTimeValue = null!;
     private Label _lblTotalValue = null!;
 
-    // TopBar User Controls
-    private Label _lblAvatar = null!;
-    private Label _lblUserName = null!;
-    private Label _lblRoleBadge = null!;
-
     private readonly List<Font> _ownedFonts = new();
     private static readonly Color DeleteSoftBg = Color.FromArgb(248, 218, 212);
 
     private void InitializeComponent()
     {
         SuspendLayout();
-        ClientSize = new Size(1280, 800);
-        MinimumSize = new Size(1100, 700);
-        StartPosition = FormStartPosition.CenterScreen;
-        WindowState = FormWindowState.Maximized;
-        Text = "CoffeeOrderingApp - Xác nhận đơn hàng";
+
+        AutoScaleMode = AutoScaleMode.Dpi;
         BackColor = CreamBg;
         DoubleBuffered = true;
+        Dock = DockStyle.Fill;
+        Name = "ConfirmOrderPage";
+        Size = new Size(1280, 724);
 
         BuildLayout();
+
         ResumeLayout(true);
     }
 
@@ -59,7 +55,6 @@ partial class ConfirmOrderPage
 
     protected override void Dispose(bool disposing)
     {
-        base.Dispose(disposing);
         if (disposing)
         {
             components?.Dispose();
@@ -67,60 +62,66 @@ partial class ConfirmOrderPage
                 font.Dispose();
             _ownedFonts.Clear();
         }
+        base.Dispose(disposing);
     }
 
+    // ==================== LAYOUT ====================
     private void BuildLayout()
     {
-        var root = new TableLayoutPanel
+        var pnlMain = new Panel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = CreamBg,
+            AutoScroll = true,
+            Padding = new Padding(28, 16, 28, 20)
+        };
+
+        var tblRoot = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
             ColumnCount = 1,
             RowCount = 2,
+            BackColor = Color.Transparent,
             Margin = Padding.Empty,
-            Padding = Padding.Empty,
-            BackColor = CreamBg
+            Padding = Padding.Empty
         };
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 78F));
-        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        Controls.Add(root);
+        tblRoot.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        tblRoot.RowStyles.Add(new RowStyle(SizeType.Absolute, 84F));
+        tblRoot.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
-        root.Controls.Add(BuildTopBar(), 0, 0);
+        tblRoot.Controls.Add(BuildPageHeader(), 0, 0);
 
-        var pnlMainContent = new Panel
+        var tblBody = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
-            BackColor = CreamBg,
-            AutoScroll = true
+            ColumnCount = 2,
+            RowCount = 1,
+            BackColor = Color.Transparent,
+            Margin = Padding.Empty,
+            Padding = Padding.Empty
         };
+        tblBody.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        tblBody.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 386F));
+        tblBody.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
-        _pnlWrapper = new Panel
-        {
-            Size = new Size(1140, 620),
-            BackColor = Color.Transparent
-        };
+        var pnlDetailsCard = CreateRetroCard();
+        pnlDetailsCard.Dock = DockStyle.Fill;
+        pnlDetailsCard.Margin = new Padding(0, 0, 16, 12);
+        pnlDetailsCard.Padding = new Padding(24, 14, 32, 16);
+        BuildOrderDetailsCard(pnlDetailsCard);
 
-        var pnlHeader = BuildPageHeader();
-        pnlHeader.Location = new Point(0, 0);
+        var pnlSummaryCard = CreateRetroCard();
+        pnlSummaryCard.Dock = DockStyle.Fill;
+        pnlSummaryCard.Margin = new Padding(0, 0, 12, 12);
+        pnlSummaryCard.Padding = new Padding(22, 14, 28, 18);
+        BuildOrderSummaryCard(pnlSummaryCard);
 
-        var pnlLeftCard = BuildOrderDetailsCard();
-        pnlLeftCard.Location = new Point(0, 95);
+        tblBody.Controls.Add(pnlDetailsCard, 0, 0);
+        tblBody.Controls.Add(pnlSummaryCard, 1, 0);
 
-        var pnlRightCard = BuildOrderSummaryCard();
-        pnlRightCard.Location = new Point(780, 95);
-
-        _pnlWrapper.Controls.AddRange(new Control[] { pnlHeader, pnlLeftCard, pnlRightCard });
-        pnlMainContent.Controls.Add(_pnlWrapper);
-
-        pnlMainContent.Resize += (_, _) => CenterWrapper(pnlMainContent);
-        CenterWrapper(pnlMainContent);
-
-        root.Controls.Add(pnlMainContent, 0, 1);
-    }
-
-    private void CenterWrapper(Panel parent)
-    {
-        int x = Math.Max(30, (parent.ClientSize.Width - _pnlWrapper.Width) / 2);
-        _pnlWrapper.Location = new Point(x, 30);
+        tblRoot.Controls.Add(tblBody, 0, 1);
+        pnlMain.Controls.Add(tblRoot);
+        Controls.Add(pnlMain);
     }
 
     // ==================== HEADER ====================
@@ -128,34 +129,36 @@ partial class ConfirmOrderPage
     {
         var pnl = new Panel
         {
-            Size = new Size(760, 80),
-            BackColor = Color.Transparent
+            Dock = DockStyle.Fill,
+            BackColor = Color.Transparent,
+            Margin = Padding.Empty
         };
 
         var pnlBackContainer = new Panel
         {
-            Size = new Size(46, 46),
+            Size = new Size(48, 48),
             Location = new Point(0, 12),
             BackColor = Color.Transparent
         };
 
         var pnlBackShadow = new Panel
         {
-            Size = new Size(42, 42),
+            Size = new Size(44, 44),
             Location = new Point(4, 4),
             BackColor = InkBorder
         };
 
         _btnBack = new Button
         {
-            Text = "←",
+            Text = "\u2190",
             Font = OwnFont(AppTheme.Typography.SemiBold(13F)),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
-            Size = new Size(42, 42),
+            Size = new Size(44, 44),
             Location = new Point(0, 0),
             FlatStyle = FlatStyle.Flat,
-            Cursor = Cursors.Hand
+            Cursor = Cursors.Hand,
+            UseVisualStyleBackColor = false
         };
         _btnBack.FlatAppearance.BorderColor = InkBorder;
         _btnBack.FlatAppearance.BorderSize = 2;
@@ -166,91 +169,148 @@ partial class ConfirmOrderPage
 
         var lblTitle = new Label
         {
-            Text = "Xác nhận đơn hàng",
+            Text = "Xac nhan don hang",
             Font = OwnFont(AppTheme.Typography.Display(24F)),
             ForeColor = InkBorder,
             BackColor = Color.Transparent,
             AutoSize = true,
-            Location = new Point(58, 2)
+            Location = new Point(62, 2)
         };
 
         var lblSub = new Label
         {
-            Text = "Kiểm tra lại trước khi gửi món",
+            Text = "Kiem tra lai truoc khi gui mon",
             Font = OwnFont(AppTheme.Typography.Regular(9.5F)),
             ForeColor = TextMuted,
             BackColor = Color.Transparent,
             AutoSize = true,
-            Location = new Point(62, 48)
+            Location = new Point(66, 50)
         };
 
         pnl.Controls.AddRange(new Control[] { pnlBackContainer, lblTitle, lblSub });
         return pnl;
     }
 
-    // ==================== LEFT CARD: CHI TIẾT MÓN ====================
-    private Panel BuildOrderDetailsCard()
+    // ==================== LEFT CARD: CHI TIET MON ====================
+    private void BuildOrderDetailsCard(Panel card)
     {
-        var card = CreateRetroCard(new Size(756, 360));
+        var layout = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 3,
+            BackColor = SurfacePaper,
+            Margin = Padding.Empty,
+            Padding = Padding.Empty
+        };
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
+
+        var pnlHeader = new Panel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = SurfacePaper,
+            Margin = Padding.Empty
+        };
+
+        var dividerTop = CreateDashedLine(0, 0, 100);
+        dividerTop.Dock = DockStyle.Bottom;
+        dividerTop.Height = 2;
 
         var lblHeader = new Label
         {
-            Text = "Chi tiết món",
-            Font = OwnFont(AppTheme.Typography.Display(14.5F)),
+            Text = "Chi tiet mon",
+            Font = OwnFont(AppTheme.Typography.Display(15F)),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
             AutoSize = true,
-            Location = new Point(28, 24)
+            Location = new Point(0, 4)
         };
 
         _lblItemCount = new Label
         {
-            Text = "0 món",
-            Font = OwnFont(AppTheme.Typography.Regular(9.5F)),
+            Text = "0 mon",
+            Font = OwnFont(AppTheme.Typography.Regular(10F)),
             ForeColor = TextMuted,
             BackColor = SurfacePaper,
-            Size = new Size(100, 22),
-            Location = new Point(622, 28),
-            TextAlign = ContentAlignment.MiddleRight
+            Size = new Size(120, 24),
+            TextAlign = ContentAlignment.MiddleRight,
+            Location = new Point(0, 14)
         };
 
-        var topDivider = CreateDashedLine(28, 66, 694);
+        pnlHeader.Controls.Add(dividerTop);
+        pnlHeader.Controls.Add(lblHeader);
+        pnlHeader.Controls.Add(_lblItemCount);
+        pnlHeader.Resize += (_, _) =>
+            _lblItemCount.Left = Math.Max(0, pnlHeader.ClientSize.Width - _lblItemCount.Width);
 
         _flpItems = new FlowLayoutPanel
         {
-            Location = new Point(28, 72),
-            Size = new Size(694, 210),
+            Dock = DockStyle.Fill,
             FlowDirection = FlowDirection.TopDown,
             WrapContents = false,
             AutoScroll = true,
             BackColor = SurfacePaper,
             Margin = Padding.Empty,
-            Padding = Padding.Empty
+            Padding = new Padding(0, 4, 0, 0)
+        };
+        _flpItems.SizeChanged += (_, _) => ResizeItemRows();
+
+        var pnlAddMore = new Panel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = SurfacePaper,
+            Margin = Padding.Empty
         };
 
         _lnkAddMore = new LinkLabel
         {
-            Text = "+   Thêm món khác",
-            Font = OwnFont(AppTheme.Typography.SemiBold(9.5F)),
+            Text = "+   Them mon khac",
+            Font = OwnFont(AppTheme.Typography.SemiBold(10F)),
             LinkColor = TealPrimary,
             ActiveLinkColor = TealHover,
             VisitedLinkColor = TealPrimary,
             LinkBehavior = LinkBehavior.NeverUnderline,
             BackColor = SurfacePaper,
             AutoSize = true,
-            Location = new Point(30, 302),
+            Location = new Point(2, 10),
             Cursor = Cursors.Hand
         };
+        pnlAddMore.Controls.Add(_lnkAddMore);
 
-        card.Controls.AddRange(new Control[] { lblHeader, _lblItemCount, topDivider, _flpItems, _lnkAddMore });
-        return card;
+        layout.Controls.Add(pnlHeader, 0, 0);
+        layout.Controls.Add(_flpItems, 0, 1);
+        layout.Controls.Add(pnlAddMore, 0, 2);
+
+        card.Controls.Add(layout);
     }
 
-    public Panel BuildOrderItemRow(int index, string name, string note, int quantity, string totalPrice, int width = 694)
+    private int GetItemRowWidth()
+    {
+        int width = _flpItems.ClientSize.Width
+            - SystemInformation.VerticalScrollBarWidth
+            - _flpItems.Padding.Horizontal
+            - 4;
+        return Math.Max(360, width);
+    }
+
+    private void ResizeItemRows()
+    {
+        if (_flpItems.IsDisposed) return;
+
+        int width = GetItemRowWidth();
+        foreach (Control row in _flpItems.Controls)
+            row.Width = width;
+    }
+
+    public Panel BuildOrderItemRow(
+        int index, string name, string note, int quantity, string totalPrice, int width = 640)
     {
         var row = new Panel
         {
-            Size = new Size(width, 96),
+            Size = new Size(width, 92),
             BackColor = SurfacePaper,
             Margin = Padding.Empty
         };
@@ -258,7 +318,7 @@ partial class ConfirmOrderPage
         var badge = new Panel
         {
             Size = new Size(32, 32),
-            Location = new Point(2, 28),
+            Location = new Point(2, 26),
             BackColor = Color.Transparent
         };
         var badgeFont = OwnFont(AppTheme.Typography.SemiBold(9.5F));
@@ -284,21 +344,25 @@ partial class ConfirmOrderPage
         var lblName = new Label
         {
             Text = name,
-            Font = OwnFont(AppTheme.Typography.SemiBold(10F)),
+            Font = OwnFont(AppTheme.Typography.SemiBold(10.5F)),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
-            AutoSize = true,
-            Location = new Point(46, 22)
+            AutoSize = false,
+            Height = 22,
+            AutoEllipsis = true,
+            Location = new Point(46, 20)
         };
 
         var lblNote = new Label
         {
             Text = note,
-            Font = OwnFont(AppTheme.Typography.Regular(8.5F)),
+            Font = OwnFont(AppTheme.Typography.Regular(9F)),
             ForeColor = TextMuted,
             BackColor = SurfacePaper,
-            AutoSize = true,
-            Location = new Point(46, 46)
+            AutoSize = false,
+            Height = 20,
+            AutoEllipsis = true,
+            Location = new Point(46, 44)
         };
 
         var lblQty = new Label
@@ -307,32 +371,51 @@ partial class ConfirmOrderPage
             Font = OwnFont(AppTheme.Typography.SemiBold(9.5F)),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
-            AutoSize = true,
-            Location = new Point(458, 34)
+            Size = new Size(40, 22),
+            TextAlign = ContentAlignment.MiddleRight,
+            Location = new Point(0, 32)
         };
 
         var lblPrice = new Label
         {
             Text = totalPrice,
-            Font = OwnFont(AppTheme.Typography.SemiBold(10F)),
+            Font = OwnFont(AppTheme.Typography.SemiBold(10.5F)),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
-            AutoSize = true,
-            Location = new Point(512, 34)
+            Size = new Size(104, 22),
+            TextAlign = ContentAlignment.MiddleRight,
+            Location = new Point(0, 32)
         };
 
         var btnEdit = CreateIconActionButton(TealLightBg, TealPrimary, isEditIcon: true);
-        btnEdit.Location = new Point(width - 80, 25);
-
         var btnDelete = CreateIconActionButton(DeleteSoftBg, RedAccent, isEditIcon: false);
-        btnDelete.Location = new Point(width - 38, 25);
 
-        var bottomDivider = CreateDashedLine(0, 92, width);
+        var bottomDivider = CreateDashedLine(0, 90, width);
 
         row.Controls.AddRange(new Control[]
         {
             badge, lblName, lblNote, lblQty, lblPrice, btnEdit, btnDelete, bottomDivider
         });
+
+        void LayoutRow()
+        {
+            int w = row.Width;
+
+            btnDelete.Location = new Point(Math.Max(0, w - 40), 26);
+            btnEdit.Location = new Point(Math.Max(0, w - 82), 26);
+
+            lblPrice.Location = new Point(Math.Max(0, w - 198), 32);
+            lblQty.Location = new Point(Math.Max(0, w - 242), 32);
+
+            int textWidth = Math.Max(60, w - 300);
+            lblName.Width = textWidth;
+            lblNote.Width = textWidth;
+
+            bottomDivider.Width = Math.Max(1, w - 1);
+        }
+
+        row.Resize += (_, _) => LayoutRow();
+        LayoutRow();
 
         return row;
     }
@@ -389,144 +472,205 @@ partial class ConfirmOrderPage
         return btn;
     }
 
-    // ==================== RIGHT CARD: TÓM TẮT ĐƠN ====================
-    private Panel BuildOrderSummaryCard()
+    // ==================== RIGHT CARD: TOM TAT DON ====================
+    private void BuildOrderSummaryCard(Panel card)
     {
-        var card = CreateRetroCard(new Size(342, 460));
+        var tbl = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 11,
+            BackColor = SurfacePaper,
+            Margin = Padding.Empty,
+            Padding = Padding.Empty
+        };
+        tbl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 50F));
+        tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
+        tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
+        tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
+        tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
+        tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
+        tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 62F));
+        tbl.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 62F));
+        tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 12F));
+        tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 54F));
 
+        var pnlHeader = new Panel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = SurfacePaper,
+            Margin = Padding.Empty
+        };
         var lblHeader = new Label
         {
-            Text = "Tóm tắt đơn",
-            Font = OwnFont(AppTheme.Typography.Display(14.5F)),
+            Text = "Tom tat don",
+            Font = OwnFont(AppTheme.Typography.Display(15F)),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
             AutoSize = true,
-            Location = new Point(26, 24)
+            Location = new Point(0, 4)
         };
-        card.Controls.Add(lblHeader);
+        pnlHeader.Controls.Add(lblHeader);
+        tbl.Controls.Add(pnlHeader, 0, 0);
 
-        _lblTableValue = AddSummaryRow(card, "Bàn phục vụ", "-", 74);
-        _lblGuestValue = AddSummaryRow(card, "Số khách", "-", 112);
-        _lblStaffValue = AddSummaryRow(card, "Nhân viên", "-", 150);
-        _lblTimeValue = AddSummaryRow(card, "Thời gian", "-", 188);
+        _lblTableValue = AddSummaryRow(tbl, "Ban phuc vu", 1);
+        _lblGuestValue = AddSummaryRow(tbl, "So khach", 2);
+        _lblStaffValue = AddSummaryRow(tbl, "Nhan vien", 3);
+        _lblTimeValue = AddSummaryRow(tbl, "Thoi gian", 4);
 
-        var divider = CreateDashedLine(26, 232, 284);
-        card.Controls.Add(divider);
+        var divider = CreateDashedLine(0, 12, 100);
+        divider.Dock = DockStyle.Fill;
+        divider.Height = 2;
+        tbl.Controls.Add(divider, 0, 5);
 
+        var pnlTotal = new Panel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = SurfacePaper,
+            Margin = Padding.Empty
+        };
         var lblTotalLabel = new Label
         {
-            Text = "Tổng cộng",
-            Font = OwnFont(AppTheme.Typography.Regular(10.5F)),
+            Text = "Tong cong",
+            Font = OwnFont(AppTheme.Typography.Regular(11.5F)),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
             AutoSize = true,
-            Location = new Point(26, 258)
+            Location = new Point(0, 20)
         };
-
         _lblTotalValue = new Label
         {
-            Text = "0đ",
-            Font = OwnFont(AppTheme.Typography.SemiBold(18F)),
+            Text = "0d",
+            Font = OwnFont(AppTheme.Typography.SemiBold(19F)),
             ForeColor = TealPrimary,
             BackColor = SurfacePaper,
-            Size = new Size(175, 36),
-            Location = new Point(135, 250),
-            TextAlign = ContentAlignment.MiddleRight
+            Size = new Size(190, 40),
+            TextAlign = ContentAlignment.MiddleRight,
+            Location = new Point(0, 12)
         };
-
-        var pnlSaveShadow = new Panel
-        {
-            Location = new Point(30, 319),
-            Size = new Size(280, 52),
-            BackColor = InkBorder
-        };
+        pnlTotal.Controls.Add(lblTotalLabel);
+        pnlTotal.Controls.Add(_lblTotalValue);
+        pnlTotal.Resize += (_, _) =>
+            _lblTotalValue.Left = Math.Max(0, pnlTotal.ClientSize.Width - _lblTotalValue.Width);
+        tbl.Controls.Add(pnlTotal, 0, 6);
 
         _btnSaveAndSend = new Button
         {
-            Text = "✓   Lưu và gửi pha chế",
-            Font = OwnFont(AppTheme.Typography.SemiBold(10F)),
+            Text = "\u2713   Luu va gui pha che",
+            Font = OwnFont(AppTheme.Typography.SemiBold(10.5F)),
             ForeColor = Surface,
             BackColor = TealPrimary,
-            Location = new Point(26, 315),
-            Size = new Size(280, 52),
             FlatStyle = FlatStyle.Flat,
             UseVisualStyleBackColor = false,
-            Cursor = Cursors.Hand
+            Cursor = Cursors.Hand,
+            Margin = Padding.Empty
         };
         _btnSaveAndSend.FlatAppearance.BorderColor = InkBorder;
         _btnSaveAndSend.FlatAppearance.BorderSize = 2;
         _btnSaveAndSend.FlatAppearance.MouseOverBackColor = TealHover;
         _btnSaveAndSend.FlatAppearance.MouseDownBackColor = TealPressed;
-
-        var pnlBackEditShadow = new Panel
-        {
-            Location = new Point(30, 383),
-            Size = new Size(280, 48),
-            BackColor = InkBorder
-        };
+        tbl.Controls.Add(CreateRaisedButtonHost(_btnSaveAndSend), 0, 8);
 
         _btnBackToEdit = new Button
         {
-            Text = "Quay lại chỉnh sửa",
+            Text = "Quay lai chinh sua",
             Font = OwnFont(AppTheme.Typography.SemiBold(10F)),
             ForeColor = TealPrimary,
             BackColor = SurfacePaper,
-            Location = new Point(26, 379),
-            Size = new Size(280, 48),
             FlatStyle = FlatStyle.Flat,
             UseVisualStyleBackColor = false,
-            Cursor = Cursors.Hand
+            Cursor = Cursors.Hand,
+            Margin = Padding.Empty
         };
         _btnBackToEdit.FlatAppearance.BorderColor = InkBorder;
         _btnBackToEdit.FlatAppearance.BorderSize = 2;
+        _btnBackToEdit.FlatAppearance.MouseOverBackColor = TealLightBg;
+        tbl.Controls.Add(CreateRaisedButtonHost(_btnBackToEdit), 0, 10);
 
-        card.Controls.AddRange(new Control[]
-        {
-            lblTotalLabel, _lblTotalValue,
-            pnlSaveShadow, _btnSaveAndSend,
-            pnlBackEditShadow, _btnBackToEdit
-        });
-
-        _btnSaveAndSend.BringToFront();
-        _btnBackToEdit.BringToFront();
-
-        return card;
+        card.Controls.Add(tbl);
     }
 
-    private Label AddSummaryRow(Panel parent, string labelText, string initialValue, int y)
+    private Label AddSummaryRow(TableLayoutPanel parent, string labelText, int row)
     {
+        var pnl = new Panel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = SurfacePaper,
+            Margin = Padding.Empty
+        };
+
         var lblLeft = new Label
         {
             Text = labelText,
-            Font = OwnFont(AppTheme.Typography.Regular(9.5F)),
+            Font = OwnFont(AppTheme.Typography.Regular(10F)),
             ForeColor = TextMuted,
             BackColor = SurfacePaper,
             AutoSize = true,
-            Location = new Point(26, y)
+            Location = new Point(0, 8)
         };
 
         var lblRight = new Label
         {
-            Text = initialValue,
-            Font = OwnFont(AppTheme.Typography.SemiBold(9.5F)),
+            Text = "-",
+            Font = OwnFont(AppTheme.Typography.SemiBold(10F)),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
-            Size = new Size(160, 22),
-            Location = new Point(150, y),
-            TextAlign = ContentAlignment.MiddleRight
+            Size = new Size(150, 24),
+            TextAlign = ContentAlignment.MiddleRight,
+            Location = new Point(0, 6)
         };
 
-        parent.Controls.Add(lblLeft);
-        parent.Controls.Add(lblRight);
+        pnl.Controls.Add(lblLeft);
+        pnl.Controls.Add(lblRight);
+        pnl.Resize += (_, _) =>
+            lblRight.Left = Math.Max(0, pnl.ClientSize.Width - lblRight.Width);
+
+        parent.Controls.Add(pnl, 0, row);
         return lblRight;
     }
 
+    private Panel CreateRaisedButtonHost(Button button)
+    {
+        var host = new Panel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = Color.Transparent,
+            Margin = Padding.Empty
+        };
+
+        var shadow = new Panel
+        {
+            BackColor = InkBorder,
+            Location = new Point(4, 4),
+            Size = new Size(10, 10)
+        };
+
+        button.Location = Point.Empty;
+        host.Controls.Add(shadow);
+        host.Controls.Add(button);
+
+        void LayoutHost()
+        {
+            int w = Math.Max(1, host.ClientSize.Width - 4);
+            int h = Math.Max(1, host.ClientSize.Height - 4);
+            button.Size = new Size(w, h);
+            shadow.Size = new Size(w, h);
+            shadow.Location = new Point(4, 4);
+        }
+
+        host.Resize += (_, _) => LayoutHost();
+        LayoutHost();
+
+        return host;
+    }
+
     // ==================== RETRO HELPERS ====================
-    private Panel CreateRetroCard(Size size)
+    private Panel CreateRetroCard()
     {
         var card = new Panel
         {
-            Size = size,
             BackColor = Color.Transparent
         };
 
@@ -576,127 +720,5 @@ partial class ConfirmOrderPage
         path.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
         path.CloseFigure();
         return path;
-    }
-
-    // ==================== TOP BAR ====================
-    private Control BuildTopBar()
-    {
-        var topBar = new Panel { Dock = DockStyle.Fill, BackColor = SurfacePaper };
-        var line = new Panel { Dock = DockStyle.Bottom, Height = 2, BackColor = InkBorder };
-
-        var pnlLogo = new Panel { Size = new Size(46, 46), Location = new Point(34, 16), BackColor = TealPrimary };
-        var logoFont = OwnFont(AppTheme.Typography.Emoji(12F));
-        pnlLogo.Paint += (_, e) =>
-        {
-            using var pen = new Pen(InkBorder, 1.5f);
-            e.Graphics.DrawRectangle(pen, 0, 0, pnlLogo.Width - 1, pnlLogo.Height - 1);
-            TextRenderer.DrawText(
-                e.Graphics,
-                "☕",
-                logoFont,
-                pnlLogo.ClientRectangle,
-                Surface,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
-        };
-
-        var lblBrand = new Label
-        {
-            Text = "CoffeeOrderingApp",
-            Font = OwnFont(AppTheme.Typography.SemiBold(11F)),
-            ForeColor = TealPrimary,
-            BackColor = Color.Transparent,
-            AutoSize = true,
-            Location = new Point(92, 28)
-        };
-
-        var btnTabTables = new Button
-        {
-            Text = "⊞  Sơ đồ bàn",
-            Font = OwnFont(AppTheme.Typography.SemiBold(9.5F)),
-            ForeColor = RedAccent,
-            BackColor = Color.Transparent,
-            FlatStyle = FlatStyle.Flat,
-            Location = new Point(320, 16),
-            Size = new Size(130, 48),
-            Cursor = Cursors.Hand
-        };
-        btnTabTables.FlatAppearance.BorderSize = 0;
-
-        var redTabIndicator = new Panel
-        {
-            Location = new Point(325, 72),
-            Size = new Size(125, 4),
-            BackColor = RedAccent
-        };
-
-        var btnTabHistory = new Button
-        {
-            Text = "📋  Đơn của tôi",
-            Font = OwnFont(AppTheme.Typography.Regular(9.5F)),
-            ForeColor = TextMuted,
-            BackColor = Color.Transparent,
-            FlatStyle = FlatStyle.Flat,
-            Location = new Point(465, 16),
-            Size = new Size(145, 48),
-            Cursor = Cursors.Hand
-        };
-        btnTabHistory.FlatAppearance.BorderSize = 0;
-
-        var pnlUser = new Panel { Dock = DockStyle.Right, Width = 300, BackColor = Color.Transparent };
-
-        _lblAvatar = new Label
-        {
-            Text = "NV",
-            Font = OwnFont(AppTheme.Typography.SemiBold(8.5F)),
-            ForeColor = TealPrimary,
-            BackColor = TealLightBg,
-            Size = new Size(42, 42),
-            Location = new Point(10, 17),
-            TextAlign = ContentAlignment.MiddleCenter
-        };
-        _lblAvatar.Paint += (_, e) =>
-        {
-            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            using var pen = new Pen(InkBorder, 1.5f);
-            e.Graphics.DrawEllipse(pen, 1, 1, _lblAvatar.Width - 3, _lblAvatar.Height - 3);
-        };
-
-        _lblUserName = new Label
-        {
-            Text = "Nhân viên",
-            Font = OwnFont(AppTheme.Typography.SemiBold(8.5F)),
-            ForeColor = InkBorder,
-            BackColor = Color.Transparent,
-            Location = new Point(62, 16),
-            AutoSize = true
-        };
-
-        _lblRoleBadge = new Label
-        {
-            Text = "Nhân viên",
-            Font = OwnFont(AppTheme.Typography.Regular(7.5F)),
-            ForeColor = TealPrimary,
-            BackColor = RoleBadgeBackground,
-            Size = new Size(90, 18),
-            Location = new Point(62, 38),
-            TextAlign = ContentAlignment.MiddleCenter
-        };
-
-        var btnLogout = new Button
-        {
-            Text = "➔",
-            Font = OwnFont(AppTheme.Typography.SemiBold(10F)),
-            Size = new Size(36, 36),
-            Location = new Point(245, 20),
-            FlatStyle = FlatStyle.Flat,
-            BackColor = SurfacePaper,
-            Cursor = Cursors.Hand
-        };
-        btnLogout.FlatAppearance.BorderColor = InkBorder;
-
-        pnlUser.Controls.AddRange(new Control[] { _lblAvatar, _lblUserName, _lblRoleBadge, btnLogout });
-        topBar.Controls.AddRange(new Control[] { pnlLogo, lblBrand, btnTabTables, redTabIndicator, btnTabHistory, pnlUser, line });
-
-        return topBar;
     }
 }

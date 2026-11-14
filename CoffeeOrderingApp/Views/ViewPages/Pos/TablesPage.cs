@@ -1,9 +1,10 @@
 using CoffeeOrderingApp.Models.DTO;
+using CoffeeOrderingApp.Utils;
 using CoffeeOrderingApp.Views.ViewInterfaces;
 
 namespace CoffeeOrderingApp.Views.POS;
 
-public partial class TablesPage : Form, ITablesView
+public partial class TablesPage : UserControl, ITablesView
 {
     public event EventHandler<TableDto>? TableSelected;
     public event EventHandler? LogoutClicked;
@@ -13,18 +14,12 @@ public partial class TablesPage : Form, ITablesView
     public TablesPage()
     {
         InitializeComponent();
-
-        Text = "CoffeeOrderingApp - Sơ đồ bàn";
-        StartPosition = FormStartPosition.CenterScreen;
-        WindowState = FormWindowState.Maximized;
         DoubleBuffered = true;
 
         ApplyFonts();
         SetupTabs();
 
         floorCanvas.TableClicked += (s, data) => TableSelected?.Invoke(this, data);
-        topBar.LogoutClicked += (s, e) => LogoutClicked?.Invoke(this, EventArgs.Empty);
-        topBar.HistoryClicked += (_, _) => MyOrdersPage.ShowFrom(this, topBar);
 
         Disposed += (_, _) =>
         {
