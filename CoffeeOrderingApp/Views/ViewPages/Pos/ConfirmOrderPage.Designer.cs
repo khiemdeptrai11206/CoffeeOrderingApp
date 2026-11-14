@@ -349,6 +349,7 @@ partial class ConfirmOrderPage
             BackColor = SurfacePaper,
             AutoSize = false,
             Height = 22,
+            TextAlign = ContentAlignment.MiddleLeft,
             AutoEllipsis = true,
             Location = new Point(46, 20)
         };
@@ -361,6 +362,7 @@ partial class ConfirmOrderPage
             BackColor = SurfacePaper,
             AutoSize = false,
             Height = 20,
+            TextAlign = ContentAlignment.MiddleLeft,
             AutoEllipsis = true,
             Location = new Point(46, 44)
         };
@@ -525,20 +527,26 @@ partial class ConfirmOrderPage
         divider.Height = 2;
         tbl.Controls.Add(divider, 0, 5);
 
-        var pnlTotal = new Panel
+        var pnlTotal = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
             BackColor = SurfacePaper,
-            Margin = Padding.Empty
+            Margin = Padding.Empty,
+            ColumnCount = 2,
+            RowCount = 1
         };
+        pnlTotal.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40F));
+        pnlTotal.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60F));
+        pnlTotal.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         var lblTotalLabel = new Label
         {
             Text = "Tong cong",
             Font = OwnFont(AppTheme.Typography.Regular(11.5F)),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
-            AutoSize = true,
-            Location = new Point(0, 20)
+            Dock = DockStyle.Fill,
+            Margin = Padding.Empty,
+            TextAlign = ContentAlignment.MiddleLeft
         };
         _lblTotalValue = new Label
         {
@@ -546,14 +554,13 @@ partial class ConfirmOrderPage
             Font = OwnFont(AppTheme.Typography.SemiBold(19F)),
             ForeColor = TealPrimary,
             BackColor = SurfacePaper,
-            Size = new Size(190, 40),
+            Dock = DockStyle.Fill,
+            Margin = Padding.Empty,
+            AutoEllipsis = true,
             TextAlign = ContentAlignment.MiddleRight,
-            Location = new Point(0, 12)
         };
-        pnlTotal.Controls.Add(lblTotalLabel);
-        pnlTotal.Controls.Add(_lblTotalValue);
-        pnlTotal.Resize += (_, _) =>
-            _lblTotalValue.Left = Math.Max(0, pnlTotal.ClientSize.Width - _lblTotalValue.Width);
+        pnlTotal.Controls.Add(lblTotalLabel, 0, 0);
+        pnlTotal.Controls.Add(_lblTotalValue, 1, 0);
         tbl.Controls.Add(pnlTotal, 0, 6);
 
         _btnSaveAndSend = new Button
@@ -594,12 +601,17 @@ partial class ConfirmOrderPage
 
     private Label AddSummaryRow(TableLayoutPanel parent, string labelText, int row)
     {
-        var pnl = new Panel
+        var pnl = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
             BackColor = SurfacePaper,
-            Margin = Padding.Empty
+            Margin = Padding.Empty,
+            ColumnCount = 2,
+            RowCount = 1
         };
+        pnl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
+        pnl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55F));
+        pnl.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
         var lblLeft = new Label
         {
@@ -607,8 +619,10 @@ partial class ConfirmOrderPage
             Font = OwnFont(AppTheme.Typography.Regular(10F)),
             ForeColor = TextMuted,
             BackColor = SurfacePaper,
-            AutoSize = true,
-            Location = new Point(0, 8)
+            Dock = DockStyle.Fill,
+            Margin = Padding.Empty,
+            TextAlign = ContentAlignment.MiddleLeft,
+            AutoEllipsis = true
         };
 
         var lblRight = new Label
@@ -617,15 +631,14 @@ partial class ConfirmOrderPage
             Font = OwnFont(AppTheme.Typography.SemiBold(10F)),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
-            Size = new Size(150, 24),
+            Dock = DockStyle.Fill,
+            Margin = Padding.Empty,
+            AutoEllipsis = true,
             TextAlign = ContentAlignment.MiddleRight,
-            Location = new Point(0, 6)
         };
 
-        pnl.Controls.Add(lblLeft);
-        pnl.Controls.Add(lblRight);
-        pnl.Resize += (_, _) =>
-            lblRight.Left = Math.Max(0, pnl.ClientSize.Width - lblRight.Width);
+        pnl.Controls.Add(lblLeft, 0, 0);
+        pnl.Controls.Add(lblRight, 1, 0);
 
         parent.Controls.Add(pnl, 0, row);
         return lblRight;
@@ -648,8 +661,10 @@ partial class ConfirmOrderPage
         };
 
         button.Location = Point.Empty;
+        button.TextAlign = ContentAlignment.MiddleCenter;
         host.Controls.Add(shadow);
         host.Controls.Add(button);
+        button.BringToFront();
 
         void LayoutHost()
         {

@@ -14,6 +14,9 @@ namespace CoffeeOrderingApp.Views.POS;
 public partial class MainLayoutForm : Form
 {
     private readonly List<Font> _ownedFonts = new();
+    private bool _isLoggingOut;
+
+    public event EventHandler? LoggedOut;
 
     // Giữ reference presenter của trang bàn để có thể Refresh
     private Presenters.POS.TablesPresenter? _tablesPresenter;
@@ -28,7 +31,11 @@ public partial class MainLayoutForm : Form
         // Mặc định hiển thị trang Sơ đồ bàn
         ShowTablesPage();
 
-        FormClosed += (_, _) => Application.Exit();
+        FormClosed += (_, _) =>
+        {
+            if (!_isLoggingOut)
+                Application.Exit();
+        };
 
         Disposed += (_, _) =>
         {
@@ -158,6 +165,7 @@ public partial class MainLayoutForm : Form
 
     private void OnLogout()
     {
+        // 1. Xóa session người dùng
         var authService = new AppQuanLyQuanCaPhe.Service.AuthService();
         var (success, message) = authService.logout();
         if (!success)
@@ -165,16 +173,10 @@ public partial class MainLayoutForm : Form
             MessageBox.Show(this, message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
-        // Quay về màn hình đăng nhập
-        Hide();
-        foreach (Form f in Application.OpenForms)
-        {
-            if (f is LoginPage loginPage)
-            {
-                loginPage.Show();
-                break;
-            }
-        }
+
+        // Quay lại LoginPage ban đầu, nơi đã được gắn LoginPresenter.
+        _isLoggingOut = true;
+        LoggedOut?.Invoke(this, EventArgs.Empty);
         Close();
     }
 
