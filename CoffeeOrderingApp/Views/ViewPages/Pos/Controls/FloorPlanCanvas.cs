@@ -15,7 +15,6 @@ public class FloorPlanCanvas : RetroControl
     private readonly record struct Metrics(float W, float H, float Sx, float Sy, float S);
 
     private IReadOnlyList<TableDto> _tables = Array.Empty<TableDto>();
-    private TableDto? _hover, _pressed;
     private readonly Dictionary<(string, int, FontStyle), Font> _fonts = new();
     private Bitmap? _checker;
     private int _checkerSize;
@@ -31,8 +30,6 @@ public class FloorPlanCanvas : RetroControl
     public void SetTables(IReadOnlyList<TableDto> tables)
     {
         _tables = tables;
-        _hover = _pressed = null;
-        Invalidate();
     }
 
     // --- layout ---
@@ -293,13 +290,9 @@ public class FloorPlanCanvas : RetroControl
         float s = m.S, sh = 5f * s, bw = Math.Max(2f, 2.5f * s);
         bool round = t.Shape == "tròn";
         var face0 = FaceRect(t, m);
-
-        bool isHover = ReferenceEquals(t, _hover);
-        float d = isHover && ReferenceEquals(t, _pressed) ? 5f * s : isHover ? 2.5f * s : 0f;
         var face = face0;
-        face.Offset(d, d);
 
-        // bóng cứng (cố định), thân bàn dịch chuyển khi nhấn
+        // bàn luôn vẽ tại vị trí gốc (không dịch chuyển hover/nhấn)
         var shadow = face0;
         shadow.Offset(sh, sh);
         using (var ink = new SolidBrush(Ui.Ink))
@@ -381,20 +374,13 @@ public class FloorPlanCanvas : RetroControl
     {
         base.OnMouseMove(e);
         var t = HitTest(e.Location);
-        if (!ReferenceEquals(t, _hover))
-        {
-            _hover = t;
-            Cursor = t != null ? Cursors.Hand : Cursors.Default;
-            Invalidate();
-        }
+        Cursor = t != null ? Cursors.Hand : Cursors.Default;
     }
 
     protected override void OnMouseLeave(EventArgs e)
     {
         base.OnMouseLeave(e);
-        _hover = _pressed = null;
         Cursor = Cursors.Default;
-        Invalidate();
     }
 
     protected override void OnMouseDown(MouseEventArgs e)
@@ -402,19 +388,15 @@ public class FloorPlanCanvas : RetroControl
         base.OnMouseDown(e);
         if (e.Button == MouseButtons.Left)
         {
-            _pressed = _hover;
-            Invalidate();
+            var table = HitTest(e.Location);
+            if (table != null)
+                TableClicked?.Invoke(this, table);
         }
     }
 
     protected override void OnMouseUp(MouseEventArgs e)
     {
         base.OnMouseUp(e);
-        var pressed = _pressed;
-        _pressed = null;
-        Invalidate();
-        if (e.Button == MouseButtons.Left && pressed != null && ReferenceEquals(pressed, HitTest(e.Location)))
-            TableClicked?.Invoke(this, pressed);
     }
 
     protected override void Dispose(bool disposing)

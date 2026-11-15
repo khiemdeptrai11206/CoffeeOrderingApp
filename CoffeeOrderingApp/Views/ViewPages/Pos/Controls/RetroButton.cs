@@ -6,7 +6,6 @@ namespace CoffeeOrderingApp.Views.POS;
 
 public class RetroButton : RetroControl
 {
-    private bool _hover, _pressed;
     private IconKind _icon = IconKind.None;
 
     public RetroButton()
@@ -35,10 +34,9 @@ public class RetroButton : RetroControl
         g.Clear(BackColor);
 
         float k = K, shadow = 4 * k, border = 2 * k;
-        float d = _pressed ? shadow : _hover ? k : 0f;
+        float d = 0f;
         var body = new RectangleF(d, d, Width - shadow, Height - shadow);
 
-        // bóng cố định, thân nút dịch chuyển khi hover/nhấn
         Ui.Fill(g, new RectangleF(shadow, shadow, Width - shadow, Height - shadow), Ui.Ink, 3 * k);
         Ui.Box(g, body, Ui.Page, border, 0, 3 * k);
 
@@ -53,36 +51,5 @@ public class RetroButton : RetroControl
             Icons.Draw(g, Icon, new RectangleF(x, body.Y + (body.Height - iconSize) / 2f, iconSize, iconSize), Ui.Ink, 1.9f);
         }
         Ui.Text(g, Text, Font, Ui.Ink, new RectangleF(x + iconSize + gap, body.Y, textW + 6 * k, body.Height));
-    }
-
-    protected override void OnMouseEnter(EventArgs e)
-    {
-        base.OnMouseEnter(e);
-        _hover = true;
-        Invalidate();
-    }
-
-    protected override void OnMouseLeave(EventArgs e)
-    {
-        base.OnMouseLeave(e);
-        _hover = _pressed = false;
-        Invalidate();
-    }
-
-    protected override void OnMouseDown(MouseEventArgs e)
-    {
-        base.OnMouseDown(e);
-        if (e.Button == MouseButtons.Left)
-        {
-            _pressed = true;
-            Invalidate();
-        }
-    }
-
-    protected override void OnMouseUp(MouseEventArgs e)
-    {
-        base.OnMouseUp(e);
-        _pressed = false;
-        Invalidate();
     }
 }

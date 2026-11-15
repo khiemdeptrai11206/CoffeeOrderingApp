@@ -17,7 +17,6 @@ public class TopNavBar : RetroControl
     private readonly Font _initialsFont = Ui.Body(10F, FontStyle.Bold);
 
     private RectangleF _logoutRect, _tablesRect, _historyRect;
-    private bool _hoverLogout, _hoverTables, _hoverHistory;
     private bool _historySelected;
 
     private string _brand = "CoffeeOrderingApp";
@@ -74,13 +73,12 @@ public class TopNavBar : RetroControl
 
         // --- Nav ---
         float x = bx + brandW + 66 * k;
-        _tablesRect = DrawNav(g, "Sơ đồ bàn", IconKind.Grid, x, h, !_historySelected, _hoverTables);
-        _historyRect = DrawNav(g, "Lịch sử đơn", IconKind.Receipt, _tablesRect.Right + 8 * k, h, _historySelected, _hoverHistory);
+        _tablesRect = DrawNav(g, "Sơ đồ bàn", IconKind.Grid, x, h, !_historySelected, false);
+        _historyRect = DrawNav(g, "Lịch sử đơn", IconKind.Receipt, _tablesRect.Right + 8 * k, h, _historySelected, false);
 
         // --- User box ---
         float right = W - 28 * k, btn = 40 * k;
         _logoutRect = new RectangleF(right - btn, (h - btn) / 2f, btn, btn);
-        if (_hoverLogout) Ui.Fill(g, _logoutRect, Ui.TealSoft, 6 * k);
         Icons.Draw(g, IconKind.Logout, RectangleF.Inflate(_logoutRect, -9 * k, -9 * k), Color.FromArgb(70, 64, 60), 1.8f);
 
         float nameW = Ui.Measure(g, _userName, _nameFont);
@@ -122,22 +120,13 @@ public class TopNavBar : RetroControl
         bool logout = LogoutClicked is not null && _logoutRect.Contains(e.Location);
         bool tables = TablesClicked is not null && _tablesRect.Contains(e.Location);
         bool history = HistoryClicked is not null && _historyRect.Contains(e.Location);
-        if (logout != _hoverLogout || tables != _hoverTables || history != _hoverHistory)
-        {
-            _hoverLogout = logout;
-            _hoverTables = tables;
-            _hoverHistory = history;
-            Cursor = logout || tables || history ? Cursors.Hand : Cursors.Default;
-            Invalidate();
-        }
+        Cursor = logout || tables || history ? Cursors.Hand : Cursors.Default;
     }
 
     protected override void OnMouseLeave(EventArgs e)
     {
         base.OnMouseLeave(e);
-        _hoverLogout = _hoverTables = _hoverHistory = false;
         Cursor = Cursors.Default;
-        Invalidate();
     }
 
     protected override void OnMouseClick(MouseEventArgs e)
