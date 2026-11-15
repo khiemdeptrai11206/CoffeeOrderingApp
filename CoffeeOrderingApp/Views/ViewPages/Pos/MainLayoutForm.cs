@@ -165,14 +165,7 @@ public partial class MainLayoutForm : Form
 
     private void OnLogout()
     {
-        // 1. Xóa session người dùng
-        var authService = new AppQuanLyQuanCaPhe.Service.AuthService();
-        var (success, message) = authService.logout();
-        if (!success)
-        {
-            MessageBox.Show(this, message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            return;
-        }
+        UserSession.logout();
 
         // Quay lại LoginPage ban đầu, nơi đã được gắn LoginPresenter.
         _isLoggingOut = true;

@@ -48,7 +48,7 @@ public partial class LoginPage : AuthPageBase, ILoginView
             Location = new Point(0, 0)
         };
         _passwordField.SetValue("Staff@123");
-
+        
         _roleSelector = new AppRoleSelector();
         _roleSelector.SelectRole("Nhân viên");
         _roleSelector.RoleChanged += role => RoleChanged?.Invoke(role);
@@ -175,7 +175,21 @@ public partial class LoginPage : AuthPageBase, ILoginView
     {
         Hide();
         var mainLayout = new CoffeeOrderingApp.Views.POS.MainLayoutForm();
+        mainLayout.LoggedOut += (_, _) =>
+        {
+            ResetForm();
+            Show();
+            Activate();
+        };
         mainLayout.Show();
+    }
+
+    private void ResetForm()
+    {
+        _phoneField.Clear();
+        _passwordField.Clear();
+        _rememberCheckBox.Checked = false;
+        SetLoading(false);
     }
 
     public void OpenForgotPasswordPage()

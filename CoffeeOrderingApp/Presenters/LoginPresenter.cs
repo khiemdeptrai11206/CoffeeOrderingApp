@@ -34,13 +34,6 @@ public class LoginPresenter
         string phone = _view.Phone?.Trim() ?? string.Empty;
         string password = _view.Password?.Trim() ?? string.Empty;
 
-        // Nếu để trống (nhấn ĐĂNG NHẬP trực tiếp), tự động chuyển nhanh vào TablesPage
-        if (string.IsNullOrWhiteSpace(phone) && string.IsNullOrWhiteSpace(password))
-        {
-            _view.NavigateToMain(_view.SelectedRole);
-            return;
-        }
-
         if (string.IsNullOrWhiteSpace(phone))
         {
             _view.ShowErrorMessage("Vui lòng nhập số điện thoại.");
