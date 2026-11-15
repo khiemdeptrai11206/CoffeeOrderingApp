@@ -29,7 +29,7 @@ public class LoginPresenter
         // Có thể áp dụng validation riêng hoặc cấu hình theo role
     }
 
-    private void OnLoginClicked(object? sender, EventArgs e)
+    public void OnLoginClicked(object? sender, EventArgs e)
     {
         string phone = _view.Phone?.Trim() ?? string.Empty;
         string password = _view.Password?.Trim() ?? string.Empty;

@@ -56,6 +56,8 @@ namespace CoffeeOrderingApp.Views.POS
             this.MinimumSize = new System.Drawing.Size(1100, 700);
             this.Name = "MainLayoutForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
+            this.ControlBox = false;
+            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.Text = "CoffeeOrderingApp";
             this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.DoubleBuffered = true;
