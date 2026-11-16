@@ -1,6 +1,7 @@
 using AppQuanLyQuanCaPhe.Data;
 using CoffeeOrderingApp;
 using CoffeeOrderingApp.Presenters;
+using CoffeeOrderingApp.Views.ViewPages.Auth;
 using Microsoft.EntityFrameworkCore;
 
 namespace AppQuanLyQuanCaPhe;
@@ -12,23 +13,11 @@ internal static class Program
     {
         ApplicationConfiguration.Initialize();
 
-        LoginPage loginView = new LoginPage();
-        LoginPresenter presenter = new LoginPresenter(loginView);
-        
-        using (var db = new AppDbContext())
+        using (var loginView = new LoginPage())
         {
-            try
-            {
-                db.Database.Migrate();
-            }
-            catch
-            {
-                db.Database.EnsureDeleted();
-                db.Database.Migrate();
-            }
-            DbSeeder.Seed(db);
+            var presenter = new LoginPresenter(loginView);
+
+            Application.Run(loginView);
         }
-        
-        Application.Run(loginView);
     }
 }
