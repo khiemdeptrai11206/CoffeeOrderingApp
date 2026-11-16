@@ -292,6 +292,21 @@ public partial class LoginPage : Form, ILoginView
 
     public void NavigateToMain(string userRole)
     {
+        // Điều hướng theo tài khoản đã xác thực, không theo tab vai trò được chọn.
+        if (UserSession.CurrentUser?.Role == CoffeeOrderingApp.Utils.Enum.UserRole.Manager)
+        {
+            var dashboard = new CoffeeOrderingApp.Views.Admin.DashboardPage();
+            dashboard.LoggedOut += (_, _) =>
+            {
+                ResetLoginForm();
+                Show();
+                Activate();
+            };
+            dashboard.Show();
+            Hide();
+            return;
+        }
+
         var mainLayout = new CoffeeOrderingApp.Views.POS.MainLayoutForm();
         mainLayout.LoggedOut += (_, _) =>
         {
