@@ -268,6 +268,16 @@ public partial class LoginPage : Form, ILoginView
         MessageBox.Show(message, "Thông báo lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 
+    public void ResetLoginForm()
+    {
+        // Xóa dữ liệu cũ trong các ô nhập (giá trị rỗng)
+        _phoneField.SetValue(string.Empty);
+        _passwordField.SetValue(string.Empty);
+        // Bỏ tích ô "Ghi nhớ đăng nhập"
+        _rememberCheckBox.Checked = false;
+        SetLoading(false);
+    }
+
     public void ShowSuccessMessage(string message)
     {
         MessageBox.Show(message, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -282,9 +292,15 @@ public partial class LoginPage : Form, ILoginView
 
     public void NavigateToMain(string userRole)
     {
-        this.Hide();
         var mainLayout = new CoffeeOrderingApp.Views.POS.MainLayoutForm();
+        mainLayout.LoggedOut += (_, _) =>
+        {
+            ResetLoginForm();
+            Show();
+            Activate();
+        };
         mainLayout.Show();
+        Hide();
     }
 
     public void OpenForgotPasswordPage()
