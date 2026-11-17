@@ -29,6 +29,8 @@ public static class AppTheme
         public static readonly Color TealPrimary = Color.FromArgb(31, 111, 107);   // #1F6F6B
         public static readonly Color TealLightBg = Color.FromArgb(220, 238, 233); // #DCEEE9
         public static readonly Color RedAccent = Color.FromArgb(200, 69, 45);     // #C8452D
+        public static readonly Color RedAccentSoft = Color.FromArgb(248, 230, 223); // #F8E6DF
+        public static readonly Color RedAccentSoftPressed = Color.FromArgb(240, 210, 200); // #F0D2C8
         public static readonly Color CreamBg = Color.FromArgb(245, 240, 228);       // #F5F0E4
         public static readonly Color SurfacePaper = Color.FromArgb(255, 252, 245);   // #FFFCF5
         public static readonly Color InkBorder = Color.FromArgb(27, 27, 27);         // #1B1B1B

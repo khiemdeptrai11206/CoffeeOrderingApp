@@ -8,13 +8,10 @@ public static class Ui
 {
     public static readonly Color Teal = Color.FromArgb(31, 111, 107);        // #1f6f6b
     public static readonly Color Red = Color.FromArgb(200, 69, 45);          // #c8452d
-    public static readonly Color Mustard = Color.FromArgb(227, 167, 47);     // #e3a72f
     public static readonly Color Ink = Color.FromArgb(27, 27, 27);           // #1b1b1b
     public static readonly Color Paper = Color.FromArgb(255, 250, 240);      // #fffaf0
     public static readonly Color Page = Color.FromArgb(244, 235, 217);       // #f4ebd9
     public static readonly Color FloorCream = Color.FromArgb(239, 227, 202); // #efe3ca
-    public static readonly Color FloorTealTint = Color.FromArgb(225, 219, 195);
-    public static readonly Color FloorRedTint = Color.FromArgb(237, 218, 193);
     public static readonly Color TabTrack = Color.FromArgb(232, 217, 190);   // #e8d9be
     public static readonly Color TealSoft = Color.FromArgb(215, 231, 223);   // #d7e7df
     public static readonly Color Muted = Color.FromArgb(129, 118, 110);      // #81766e

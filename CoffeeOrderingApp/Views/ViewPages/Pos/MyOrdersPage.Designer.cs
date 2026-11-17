@@ -134,14 +134,22 @@ public partial class MyOrdersPage
             e.Graphics.DrawLine(pen, 22, 22, 27, 27);
         };
 
-        var filter = new RetroButton
+        var filter = new Button
         {
             Text = "Lọc đơn hàng",
             Size = new Size(154, 51),
-            Margin = Padding.Empty
+            Margin = Padding.Empty,
+            Font = Own(Ui.Body(10.5F, FontStyle.Bold)),
+            BackColor = Ui.Page,
+            ForeColor = Ui.Ink,
+            FlatStyle = FlatStyle.Flat,
+            Cursor = Cursors.Hand,
+            UseVisualStyleBackColor = false
         };
-        var filterFont = filter.Font;
-        filter.Disposed += (_, _) => filterFont.Dispose();
+        filter.FlatAppearance.BorderSize = 2;
+        filter.FlatAppearance.BorderColor = Ui.Ink;
+        filter.FlatAppearance.MouseOverBackColor = Ui.Page;
+        filter.FlatAppearance.MouseDownBackColor = Ui.Page;
         filters.Controls.AddRange(new Control[] { periodBox, searchBox, filter });
         return filters;
     }

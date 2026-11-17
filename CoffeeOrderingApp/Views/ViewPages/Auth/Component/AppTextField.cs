@@ -1,5 +1,4 @@
 using CoffeeOrderingApp.Utils;
-using System.Drawing.Drawing2D;
 
 namespace CoffeeOrderingApp.Component;
 
@@ -9,7 +8,6 @@ public class AppTextField : UserControl
     private readonly Label _label;
     private readonly Panel _inputPanel;
     private readonly TextBox _textBox;
-    private bool _isFocused;
 
     public AppTextField(
         string label,
@@ -40,19 +38,8 @@ public class AppTextField : UserControl
             Location = new Point(0, labelHeight + labelInputGap),
             Size = new Size(Width, inputHeight),
             BackColor = AppTheme.Colors.Surface,
-            BorderStyle = BorderStyle.None,
+            BorderStyle = BorderStyle.FixedSingle,
             Cursor = Cursors.IBeam
-        };
-
-        // Vẽ đường viền tinh tế, đổi màu khi focus
-        _inputPanel.Paint += (s, e) =>
-        {
-            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            Color borderColor = _isFocused ? AppTheme.Colors.Primary : AppTheme.Colors.Border;
-            float borderWidth = _isFocused ? 1.5f : 1f;
-
-            using var pen = new Pen(borderColor, borderWidth);
-            e.Graphics.DrawRectangle(pen, 0, 0, _inputPanel.Width - 1, _inputPanel.Height - 1);
         };
 
         const int hPadding = 20;
@@ -72,18 +59,6 @@ public class AppTextField : UserControl
         _textBox.TextChanged += (s, e) => ValueChanged?.Invoke(this, EventArgs.Empty);
 
         _inputPanel.Click += (s, e) => _textBox.Focus();
-
-        _textBox.GotFocus += (s, e) =>
-        {
-            _isFocused = true;
-            _inputPanel.Invalidate();
-        };
-
-        _textBox.LostFocus += (s, e) =>
-        {
-            _isFocused = false;
-            _inputPanel.Invalidate();
-        };
 
         _inputPanel.Controls.Add(_textBox);
         Controls.Add(_label);
