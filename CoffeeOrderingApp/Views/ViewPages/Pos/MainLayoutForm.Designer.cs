@@ -26,7 +26,7 @@ namespace CoffeeOrderingApp.Views.POS
             // 
             // topBar
             // 
-            this.topBar.BackColor = System.Drawing.Color.FromArgb(255, 250, 240);
+            this.topBar.BackColor = System.Drawing.Color.FromArgb(255, 252, 245);
             this.topBar.Dock = System.Windows.Forms.DockStyle.Top;
             this.topBar.Location = new System.Drawing.Point(0, 0);
             this.topBar.Name = "topBar";

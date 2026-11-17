@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using AppQuanLyQuanCaPhe.Views.ViewInterfaces;
 using CoffeeOrderingApp.Component;
 using CoffeeOrderingApp.Models;
@@ -12,24 +11,12 @@ public partial class LoginPage : AuthPageBase, ILoginView
 {
     private readonly AppTextField _phoneField;
     private readonly AppTextField _passwordField;
-    private readonly AppRoleSelector _roleSelector;
     private readonly AppButton _loginButton;
-    private readonly CheckBox _rememberCheckBox;
 
     public string Phone => _phoneField.GetValue();
     public string Password => _passwordField.GetValue();
 
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public string SelectedRole
-    {
-        get => _roleSelector.SelectedRole;
-        set => _roleSelector.SelectRole(value);
-    }
-
-    public bool RememberMe => _rememberCheckBox.Checked;
-
     public event EventHandler? LoginClicked;
-    public event Action<string>? RoleChanged;
     public event EventHandler? ForgotPasswordClicked;
     public event EventHandler? RegisterClicked;
 
@@ -48,29 +35,17 @@ public partial class LoginPage : AuthPageBase, ILoginView
             Location = new Point(0, 0)
         };
         _passwordField.SetValue("Staff@123");
-        
-        _roleSelector = new AppRoleSelector();
-        _roleSelector.SelectRole("Nhân viên");
-        _roleSelector.RoleChanged += role => RoleChanged?.Invoke(role);
 
         _loginButton = new AppButton("ĐĂNG NHẬP");
         _loginButton.Click += (s, e) => LoginClicked?.Invoke(this, EventArgs.Empty);
-
-        _rememberCheckBox = new CheckBox
-        {
-            Text = "Ghi nhớ đăng nhập",
-            Font = AppTheme.Typography.Regular(9),
-            ForeColor = AppTheme.Colors.TextSecondary,
-            AutoSize = true,
-            Cursor = Cursors.Hand,
-            Checked = true
-        };
 
         BuildLayout();
     }
 
     private void BuildLayout()
     {
+        ContentPanel.Width = AppTheme.Sizes.ContentWidth;
+
         int y = 0;
 
         var title = new Label
@@ -95,10 +70,6 @@ public partial class LoginPage : AuthPageBase, ILoginView
         ContentPanel.Controls.Add(subtitle);
         y = subtitle.Bottom + 30;
 
-        _roleSelector.Location = new Point(0, y);
-        ContentPanel.Controls.Add(_roleSelector);
-        y = _roleSelector.Bottom + 24;
-
         _phoneField.Location = new Point(0, y);
         ContentPanel.Controls.Add(_phoneField);
         y = _phoneField.Bottom + 20;
@@ -106,9 +77,6 @@ public partial class LoginPage : AuthPageBase, ILoginView
         _passwordField.Location = new Point(0, y);
         ContentPanel.Controls.Add(_passwordField);
         y = _passwordField.Bottom + 20;
-
-        _rememberCheckBox.Location = new Point(0, y);
-        ContentPanel.Controls.Add(_rememberCheckBox);
 
         var forgotPassword = new LinkLabel
         {
@@ -120,12 +88,9 @@ public partial class LoginPage : AuthPageBase, ILoginView
         };
         forgotPassword.Click += (s, e) => ForgotPasswordClicked?.Invoke(this, EventArgs.Empty);
         ContentPanel.Controls.Add(forgotPassword);
-        forgotPassword.Location = new Point(
-            ContentPanel.Width - forgotPassword.Width,
-            y + (_rememberCheckBox.Height - forgotPassword.Height) / 2
-        );
+        forgotPassword.Location = new Point(ContentPanel.Width - forgotPassword.Width, y);
 
-        y += Math.Max(_rememberCheckBox.Height, forgotPassword.Height) + 26;
+        y = forgotPassword.Bottom + 26;
 
         _loginButton.Location = new Point(0, y);
         ContentPanel.Controls.Add(_loginButton);
@@ -171,7 +136,7 @@ public partial class LoginPage : AuthPageBase, ILoginView
         Cursor = isLoading ? Cursors.WaitCursor : Cursors.Default;
     }
 
-    public void NavigateToMain(string userRole)
+    public void NavigateToMain()
     {
         Hide();
         var mainLayout = new CoffeeOrderingApp.Views.POS.MainLayoutForm();
@@ -188,7 +153,6 @@ public partial class LoginPage : AuthPageBase, ILoginView
     {
         _phoneField.Clear();
         _passwordField.Clear();
-        _rememberCheckBox.Checked = false;
         SetLoading(false);
     }
 

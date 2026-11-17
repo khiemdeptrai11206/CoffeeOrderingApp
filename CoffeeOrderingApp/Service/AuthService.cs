@@ -7,8 +7,7 @@ namespace AppQuanLyQuanCaPhe.Service;
 
 public class AuthService
 {
-    public (bool Success, string Message, User? User) Authenticate(string phone, string password,
-        string selectedRoleText)
+    public (bool Success, string Message, User? User) Authenticate(string phone, string password)
     {
         using var db = new AppDbContext();
 
@@ -27,13 +26,6 @@ public class AuthService
         {
             return (false, "Tài khoản chưa được kích hoạt", null);
         }
-
-        Enum.UserRole userRole = selectedRoleText switch
-        {
-            "Quản lý" => Enum.UserRole.Manager,
-            "Nhân viên" => Enum.UserRole.Staff,
-            _ => Enum.UserRole.Customer,
-        };
 
         bool isPasswordValid = BCrypt.Net.BCrypt.Verify(password, user.PasswordHash);
         if (!isPasswordValid)

@@ -11,15 +11,11 @@
     <ItemGroup>
       <Folder Include="Migrations\" />
       <Folder Include="Presenters\" />
-      <Folder Include="Resources\" />
-      <Folder Include="Resource\" />
-      <Folder Include="Views\Controls\" />
-      <Folder Include="Views\ViewPages\Admin\" />
-      <Folder Include="Views\ViewPages\Orders\" />
     </ItemGroup>
 
     <ItemGroup>
       <EmbeddedResource Include="Resource\brandPicture.png" />
+      <EmbeddedResource Include="Resource\floorPlan.png" />
     </ItemGroup>
 
     <ItemGroup>
