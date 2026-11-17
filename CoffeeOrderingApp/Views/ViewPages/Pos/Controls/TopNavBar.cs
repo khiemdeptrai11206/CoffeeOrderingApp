@@ -1,22 +1,26 @@
 using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
+using CoffeeOrderingApp.Utils;
 
 namespace CoffeeOrderingApp.Views.POS;
 
-public class TopNavBar : RetroControl
+public class TopNavBar : UserControl
 {
     public event EventHandler? LogoutClicked;
     public event EventHandler? TablesClicked;
     public event EventHandler? HistoryClicked;
 
-    private readonly Font _brandFont = Ui.Body(14F, FontStyle.Bold);
-    private readonly Font _navFont = Ui.Body(11F);
-    private readonly Font _nameFont = Ui.Body(10.5F, FontStyle.Bold);
-    private readonly Font _roleFont = Ui.Body(8F);
-    private readonly Font _initialsFont = Ui.Body(10F, FontStyle.Bold);
+    private readonly List<Font> _ownedFonts = new();
 
-    private RectangleF _logoutRect, _tablesRect, _historyRect;
+    private readonly Label _brandLabel;
+    private readonly Label _tablesLabel;
+    private readonly Label _historyLabel;
+    private readonly Label _nameLabel;
+    private readonly Label _roleLabel;
+    private readonly Label _avatarLabel;
+    private readonly Button _logoutButton;
+
     private bool _historySelected;
 
     private string _brand = "CoffeeOrderingApp";
@@ -27,133 +31,285 @@ public class TopNavBar : RetroControl
     public TopNavBar()
     {
         Height = 76;
-        BackColor = Ui.Paper;
+        BackColor = AppTheme.Colors.SurfacePaper;
+        DoubleBuffered = true;
+
+        var logoLabel = new Label
+        {
+            Text = "☕",
+            Size = new Size(44, 44),
+            BackColor = AppTheme.Colors.TealPrimary,
+            ForeColor = AppTheme.Colors.SurfacePaper,
+            Font = AppTheme.Typography.Emoji(16F),
+            TextAlign = ContentAlignment.MiddleCenter,
+            Margin = new Padding(0, 0, 14, 0)
+        };
+
+        _brandLabel = new Label
+        {
+            Text = _brand,
+            AutoSize = true,
+            Font = AppTheme.Typography.SemiBold(14F),
+            ForeColor = AppTheme.Colors.TealPrimary,
+            BackColor = Color.Transparent,
+            TextAlign = ContentAlignment.MiddleLeft,
+            Anchor = AnchorStyles.Left,
+            Margin = Padding.Empty
+        };
+
+        var brand = new TableLayoutPanel
+        {
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            ColumnCount = 2,
+            RowCount = 1,
+            Anchor = AnchorStyles.Left,
+            Margin = Padding.Empty,
+            BackColor = Color.Transparent
+        };
+        brand.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        brand.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        brand.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        brand.Controls.Add(logoLabel, 0, 0);
+        brand.Controls.Add(_brandLabel, 1, 0);
+
+        _tablesLabel = CreateTabLabel("▦  Sơ đồ bàn");
+        _historyLabel = CreateTabLabel("▤  Lịch sử đơn");
+
+        _tablesLabel.Click += (_, _) => TablesClicked?.Invoke(this, EventArgs.Empty);
+        _historyLabel.Click += (_, _) => HistoryClicked?.Invoke(this, EventArgs.Empty);
+
+        _tablesLabel.MouseEnter += (_, _) => SetNavHover(tables: true);
+        _tablesLabel.MouseLeave += (_, _) => ApplyNavStyle();
+        _historyLabel.MouseEnter += (_, _) => SetNavHover(tables: false);
+        _historyLabel.MouseLeave += (_, _) => ApplyNavStyle();
+
+        var nav = new FlowLayoutPanel
+        {
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            FlowDirection = FlowDirection.LeftToRight,
+            WrapContents = false,
+            Anchor = AnchorStyles.Left,
+            Margin = new Padding(48, 0, 0, 0),
+            Padding = Padding.Empty,
+            BackColor = Color.Transparent
+        };
+        nav.Controls.Add(_tablesLabel);
+        nav.Controls.Add(_historyLabel);
+
+        _avatarLabel = new Label
+        {
+            Text = _initials,
+            Size = new Size(42, 42),
+            BackColor = AppTheme.Colors.TealLightBg,
+            ForeColor = AppTheme.Colors.TealPrimary,
+            Font = AppTheme.Typography.SemiBold(10F),
+            TextAlign = ContentAlignment.MiddleCenter,
+            Anchor = AnchorStyles.None,
+            Margin = new Padding(0, 0, 12, 0)
+        };
+
+        _nameLabel = new Label
+        {
+            Text = _userName,
+            AutoSize = true,
+            Font = AppTheme.Typography.SemiBold(10.5F),
+            ForeColor = AppTheme.Colors.TextPrimary,
+            BackColor = Color.Transparent,
+            Margin = Padding.Empty,
+            Anchor = AnchorStyles.Left
+        };
+
+        _roleLabel = new Label
+        {
+            Text = _userRole,
+            AutoSize = true,
+            Font = AppTheme.Typography.Regular(8F),
+            ForeColor = AppTheme.Colors.TealPrimary,
+            BackColor = AppTheme.Colors.RoleBadgeBackground,
+            Padding = new Padding(8, 2, 8, 2),
+            Margin = new Padding(0, 2, 0, 0),
+            Anchor = AnchorStyles.Left
+        };
+
+        var userText = new TableLayoutPanel
+        {
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            ColumnCount = 1,
+            RowCount = 2,
+            Anchor = AnchorStyles.Left,
+            Margin = new Padding(0, 0, 16, 0),
+            BackColor = Color.Transparent
+        };
+        userText.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        userText.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        userText.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        userText.Controls.Add(_nameLabel, 0, 0);
+        userText.Controls.Add(_roleLabel, 0, 1);
+
+        _logoutButton = new Button
+        {
+            Text = "Đăng xuất",
+            Size = new Size(92, 36),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = AppTheme.Colors.SurfacePaper,
+            ForeColor = AppTheme.Colors.RedAccent,
+            Font = AppTheme.Typography.SemiBold(9.5F),
+            Cursor = Cursors.Hand,
+            TextAlign = ContentAlignment.MiddleCenter,
+            Anchor = AnchorStyles.None,
+            Margin = Padding.Empty,
+            TabStop = false,
+            UseVisualStyleBackColor = false
+        };
+        _logoutButton.FlatAppearance.BorderSize = 1;
+        _logoutButton.FlatAppearance.BorderColor = AppTheme.Colors.RedAccent;
+        _logoutButton.Click += (_, _) => LogoutClicked?.Invoke(this, EventArgs.Empty);
+
+        var userArea = new TableLayoutPanel
+        {
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            ColumnCount = 3,
+            RowCount = 1,
+            Anchor = AnchorStyles.Right,
+            Margin = Padding.Empty,
+            BackColor = Color.Transparent
+        };
+        userArea.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        userArea.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        userArea.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        userArea.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        userArea.Controls.Add(_avatarLabel, 0, 0);
+        userArea.Controls.Add(userText, 1, 0);
+        userArea.Controls.Add(_logoutButton, 2, 0);
+
+        var content = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 3,
+            RowCount = 1,
+            Margin = Padding.Empty,
+            Padding = new Padding(28, 0, 16, 0),
+            BackColor = Color.Transparent
+        };
+        content.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        content.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        content.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        content.Controls.Add(brand, 0, 0);
+        content.Controls.Add(nav, 1, 0);
+        content.Controls.Add(userArea, 2, 0);
+
+        var bottomLine = new Panel
+        {
+            Dock = DockStyle.Fill,
+            Margin = Padding.Empty,
+            BackColor = AppTheme.Colors.Border
+        };
+
+        var root = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 2,
+            Margin = Padding.Empty,
+            Padding = Padding.Empty,
+            BackColor = Color.Transparent
+        };
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 1F));
+        root.Controls.Add(content, 0, 0);
+        root.Controls.Add(bottomLine, 0, 1);
+
+        Controls.Add(root);
+
+        ApplyNavStyle();
     }
 
     [DefaultValue("CoffeeOrderingApp")]
-    public string BrandText { get => _brand; set { _brand = value; Invalidate(); } }
+    public string BrandText
+    {
+        get => _brand;
+        set { _brand = value; _brandLabel.Text = value; }
+    }
 
     [DefaultValue("Anh Nam")]
-    public string UserName { get => _userName; set { _userName = value; Invalidate(); } }
+    public string UserName
+    {
+        get => _userName;
+        set { _userName = value; _nameLabel.Text = value; }
+    }
 
     [DefaultValue("Thu ngân")]
-    public string UserRole { get => _userRole; set { _userRole = value; Invalidate(); } }
+    public string UserRole
+    {
+        get => _userRole;
+        set { _userRole = value; _roleLabel.Text = value; }
+    }
 
     [DefaultValue("AN")]
-    public string UserInitials { get => _initials; set { _initials = value; Invalidate(); } }
+    public string UserInitials
+    {
+        get => _initials;
+        set { _initials = value; _avatarLabel.Text = value; }
+    }
 
     [DefaultValue(false)]
     public bool HistorySelected
     {
-        get => _historySelected; 
-        set { 
-            _historySelected = value; 
-            Invalidate();
-        }
+        get => _historySelected;
+        set { _historySelected = value; ApplyNavStyle(); }
     }
 
-    protected override void OnPaint(PaintEventArgs e)
+    private Label CreateTabLabel(string text)
     {
-        var g = e.Graphics;
-        Ui.Quality(g);
-        g.Clear(Ui.Paper);
-
-        float k = K, W = Width, line = 2 * k, h = Height - line;
-        Ui.Fill(g, new RectangleF(0, h, W, line), Ui.Ink);
-
-        // --- Logo ---
-        float logo = 44 * k;
-        var lr = new RectangleF(28 * k, (h - logo - 3 * k) / 2f, logo, logo);
-        Ui.Box(g, lr, Ui.Teal, 2 * k, 3 * k, 4 * k);
-        Icons.Draw(g, IconKind.Coffee, RectangleF.Inflate(lr, -9 * k, -9 * k), Ui.Paper, 1.9f);
-
-        float bx = lr.Right + 14 * k;
-        float brandW = Ui.Measure(g, _brand, _brandFont);
-        Ui.Text(g, _brand, _brandFont, Ui.Teal, new RectangleF(bx, 0, brandW + 8 * k, h));
-
-        // --- Nav ---
-        float x = bx + brandW + 66 * k;
-        _tablesRect = DrawNav(g, "Sơ đồ bàn", IconKind.Grid, x, h, !_historySelected, false);
-        _historyRect = DrawNav(g, "Lịch sử đơn", IconKind.Receipt, _tablesRect.Right + 8 * k, h, _historySelected, false);
-
-        // --- User box ---
-        float right = W - 28 * k, btn = 40 * k;
-        _logoutRect = new RectangleF(right - btn, (h - btn) / 2f, btn, btn);
-        Icons.Draw(g, IconKind.Logout, RectangleF.Inflate(_logoutRect, -9 * k, -9 * k), Color.FromArgb(70, 64, 60), 1.8f);
-
-        float nameW = Ui.Measure(g, _userName, _nameFont);
-        float roleW = Ui.Measure(g, _userRole, _roleFont) + 16 * k;
-        float blockW = Math.Max(nameW, roleW);
-        float blockX = _logoutRect.X - 16 * k - blockW;
-        float nameH = _nameFont.GetHeight(g);
-        float pillH = _roleFont.GetHeight(g) + 4 * k;
-        float top = (h - (nameH + 2 * k + pillH)) / 2f;
-
-        Ui.Text(g, _userName, _nameFont, Ui.Ink, new RectangleF(blockX, top, blockW + 6 * k, nameH));
-        var pill = new RectangleF(blockX, top + nameH + 2 * k, roleW, pillH);
-        Ui.Fill(g, pill, Ui.TealSoft, pillH / 2f);
-        Ui.Text(g, _userRole, _roleFont, Ui.Teal, pill, StringAlignment.Center);
-
-        float av = 42 * k;
-        var avatar = new RectangleF(blockX - 12 * k - av, (h - av) / 2f, av, av);
-        using (var b = new SolidBrush(Ui.TealSoft)) g.FillEllipse(b, avatar);
-        using (var pen = new Pen(Ui.Ink, 2 * k)) g.DrawEllipse(pen, RectangleF.Inflate(avatar, -k, -k));
-        Ui.Text(g, _initials, _initialsFont, Ui.Teal, avatar, StringAlignment.Center);
-    }
-
-    private RectangleF DrawNav(Graphics g, string text, IconKind icon, float x, float h, bool active, bool hover)
-    {
-        float k = K, padX = 14 * k, iconSize = 20 * k, gap = 8 * k;
-        float textW = Ui.Measure(g, text, _navFont);
-        var r = new RectangleF(x, 0, padX * 2 + iconSize + gap + textW, h);
-        Color c = active ? Ui.Red : hover ? Ui.Ink : Ui.Muted;
-
-        if (active) Ui.Fill(g, new RectangleF(r.X, h - 3 * k, r.Width, 3 * k), Ui.Red);
-        Icons.Draw(g, icon, new RectangleF(r.X + padX, (h - iconSize) / 2f, iconSize, iconSize), c, 1.8f);
-        Ui.Text(g, text, _navFont, c, new RectangleF(r.X + padX + iconSize + gap, 0, textW + 8 * k, h));
-        return r;
-    }
-
-    protected override void OnMouseMove(MouseEventArgs e)
-    {
-        base.OnMouseMove(e);
-        bool logout = LogoutClicked is not null && _logoutRect.Contains(e.Location);
-        bool tables = TablesClicked is not null && _tablesRect.Contains(e.Location);
-        bool history = HistoryClicked is not null && _historyRect.Contains(e.Location);
-        Cursor = logout || tables || history ? Cursors.Hand : Cursors.Default;
-    }
-
-    protected override void OnMouseLeave(EventArgs e)
-    {
-        base.OnMouseLeave(e);
-        Cursor = Cursors.Default;
-    }
-
-    protected override void OnMouseClick(MouseEventArgs e)
-    {
-        base.OnMouseClick(e);
-
-        if (e.Button != MouseButtons.Left)
-            return;
-
-        if (_tablesRect.Contains(e.Location))
-            TablesClicked?.Invoke(this, EventArgs.Empty);
-        else if (_historyRect.Contains(e.Location))
-            HistoryClicked?.Invoke(this, EventArgs.Empty);
-        else if (_logoutRect.Contains(e.Location))
-            LogoutClicked?.Invoke(this, EventArgs.Empty);
-    }
-
-    protected override void Dispose(bool disposing)
-    {
-        if (disposing)
+        return new Label
         {
-            _brandFont.Dispose();
-            _navFont.Dispose();
-            _nameFont.Dispose();
-            _roleFont.Dispose();
-            _initialsFont.Dispose();
-        }
-        base.Dispose(disposing);
+            Text = text,
+            Size = new Size(144, 42),
+            AutoSize = false,
+            BackColor = AppTheme.Colors.SurfacePaper,
+            ForeColor = AppTheme.Colors.TextMuted,
+            Font = AppTheme.Typography.SemiBold(10.5F),
+            Cursor = Cursors.Hand,
+            TextAlign = ContentAlignment.MiddleCenter,
+            UseMnemonic = false,
+            Margin = new Padding(0, 0, 8, 0)
+        };
     }
+
+    private void SetNavHover(bool tables)
+    {
+        if (tables && _historySelected)
+        {
+            _tablesLabel.BackColor = AppTheme.Colors.CreamBg;
+            _tablesLabel.ForeColor = AppTheme.Colors.TextPrimary;
+        }
+        else if (!tables && !_historySelected)
+        {
+            _historyLabel.BackColor = AppTheme.Colors.CreamBg;
+            _historyLabel.ForeColor = AppTheme.Colors.TextPrimary;
+        }
+    }
+
+    private void ApplyNavStyle()
+    {
+        _tablesLabel.BackColor = _historySelected
+            ? AppTheme.Colors.SurfacePaper
+            : AppTheme.Colors.TealLightBg;
+        _tablesLabel.ForeColor = _historySelected
+            ? AppTheme.Colors.TextMuted
+            : AppTheme.Colors.TealPrimary;
+        _historyLabel.BackColor = _historySelected
+            ? AppTheme.Colors.TealLightBg
+            : AppTheme.Colors.SurfacePaper;
+        _historyLabel.ForeColor = _historySelected
+            ? AppTheme.Colors.TealPrimary
+            : AppTheme.Colors.TextMuted;
+    }
+   
 }
