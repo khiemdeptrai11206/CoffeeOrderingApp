@@ -6,6 +6,8 @@ namespace CoffeeOrderingApp.Views.POS;
 public partial class TablesPage : UserControl, ITablesView
 {
     public event EventHandler<TableDto>? TableSelected;
+    public event EventHandler? TransferRequested;
+    public event EventHandler? MergeRequested;
 
     private readonly List<Font> _ownedFonts = new();
 
@@ -17,6 +19,8 @@ public partial class TablesPage : UserControl, ITablesView
         ApplyFonts();
 
         floorCanvas.TableClicked += (s, data) => TableSelected?.Invoke(this, data);
+        btnTransfer.Click += (_, _) => TransferRequested?.Invoke(this, EventArgs.Empty);
+        btnMerge.Click += (_, _) => MergeRequested?.Invoke(this, EventArgs.Empty);
 
         btnFloor1.CheckedChanged += OnFloorChecked;
         btnFloor2.CheckedChanged += OnFloorChecked;

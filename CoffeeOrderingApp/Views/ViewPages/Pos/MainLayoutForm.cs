@@ -55,11 +55,35 @@ public partial class MainLayoutForm : Form
         topBar.HistorySelected = false;
 
         var page = new TablesPage();
+        page.TransferRequested += (_, _) => ShowTransferTablePage();
+        page.MergeRequested += (_, _) => ShowMergeTablesPage();
         var presenter = new Presenters.POS.TablesPresenter(page);
         presenter.OpenTableRequested += (_, table) => ShowOpenTablePage(table);
 
         NavigateTo(page);
         Text = "CoffeeOrderingApp - Sơ đồ bàn";
+    }
+
+    // Trang mẫu chuyển bàn, dùng lại thanh điều hướng của shell.
+    private void ShowTransferTablePage()
+    {
+        topBar.HistorySelected = false;
+        var page = new TransferTablePage();
+        page.BackRequested += (_, _) => ShowTablesPage();
+        NavigateTo(page);
+        Text = "CoffeeOrderingApp - Chuyển bàn";
+    }
+
+    // Gộp bàn đọc dữ liệu thật để xem trước, chưa ghi thay đổi vào database.
+    private void ShowMergeTablesPage()
+    {
+        topBar.HistorySelected = false;
+        var page = new MergeTablesPage();
+        var presenter = new Presenters.POS.MergeTablesPresenter(page, new AppQuanLyQuanCaPhe.Service.MergeTablesService());
+        page.Disposed += (_, _) => presenter.Dispose();
+        page.BackRequested += (_, _) => ShowTablesPage();
+        NavigateTo(page);
+        Text = "CoffeeOrderingApp - Gộp bàn";
     }
 
     // ── Trang Mở bàn ─────────────────────────────────────────────────────────
@@ -134,8 +158,11 @@ public partial class MainLayoutForm : Form
     private void ShowHistoryPage()
     {
         topBar.HistorySelected = true;
-        NavigateTo(new MyOrdersPage());
-        Text = "CoffeeOrderingApp - Lịch sử đơn";
+        var page = new MyOrdersPage();
+        var presenter = new Presenters.POS.MyOrdersPresenter(page, new AppQuanLyQuanCaPhe.Service.MyOrdersService());
+        page.Disposed += (_, _) => presenter.Dispose();
+        NavigateTo(page);
+        Text = "CoffeeOrderingApp - Đơn của tôi";
     }
 
     // ── TopBar wiring ─────────────────────────────────────────────────────────
