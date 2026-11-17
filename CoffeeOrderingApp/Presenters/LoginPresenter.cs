@@ -19,14 +19,8 @@ public class LoginPresenter
     private void SubscribeEvents()
     {
         _view.LoginClicked += OnLoginClicked;
-        _view.RoleChanged += OnRoleChanged;
         _view.ForgotPasswordClicked += OnForgotPasswordClicked;
         _view.RegisterClicked += OnRegisterClicked;
-    }
-
-    private void OnRoleChanged(string role)
-    {
-        // Có thể áp dụng validation riêng hoặc cấu hình theo role
     }
 
     public void OnLoginClicked(object? sender, EventArgs e)
@@ -58,7 +52,7 @@ public class LoginPresenter
 
         try
         {
-            var (success, message, user) = _authService.Authenticate(phone, password, _view.SelectedRole);
+            var (success, message, user) = _authService.Authenticate(phone, password);
 
             if (!success || user == null)
             {
@@ -68,7 +62,7 @@ public class LoginPresenter
 
             UserSession.login(user);
 
-            _view.NavigateToMain(_view.SelectedRole);
+            _view.NavigateToMain();
         }
         catch (Exception ex)
         {

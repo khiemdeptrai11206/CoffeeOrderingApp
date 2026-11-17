@@ -22,15 +22,26 @@ namespace CoffeeOrderingApp.Views.POS
             this.contentPanel = new System.Windows.Forms.Panel();
             this.floorCanvas = new CoffeeOrderingApp.Views.POS.FloorPlanCanvas();
             this.filterPanel = new System.Windows.Forms.Panel();
-            this.legendBox = new CoffeeOrderingApp.Views.POS.LegendBox();
-            this.floorTabs = new CoffeeOrderingApp.Views.POS.FloorTabStrip();
+            this.legendBox = new System.Windows.Forms.Panel();
+            this.lblFreeDot = new System.Windows.Forms.Label();
+            this.lblFreeText = new System.Windows.Forms.Label();
+            this.lblFreeCount = new System.Windows.Forms.Label();
+            this.lblBusyDot = new System.Windows.Forms.Label();
+            this.lblBusyText = new System.Windows.Forms.Label();
+            this.lblBusyCount = new System.Windows.Forms.Label();
+            this.floorTabs = new System.Windows.Forms.FlowLayoutPanel();
+            this.btnFloor1 = new System.Windows.Forms.RadioButton();
+            this.btnFloor2 = new System.Windows.Forms.RadioButton();
+            this.btnFloor3 = new System.Windows.Forms.RadioButton();
             this.headerPanel = new System.Windows.Forms.Panel();
-            this.btnMerge = new CoffeeOrderingApp.Views.POS.RetroButton();
-            this.btnTransfer = new CoffeeOrderingApp.Views.POS.RetroButton();
+            this.btnMerge = new System.Windows.Forms.Button();
+            this.btnTransfer = new System.Windows.Forms.Button();
             this.lblSubtitle = new System.Windows.Forms.Label();
             this.lblTitle = new System.Windows.Forms.Label();
             this.contentPanel.SuspendLayout();
             this.filterPanel.SuspendLayout();
+            this.legendBox.SuspendLayout();
+            this.floorTabs.SuspendLayout();
             this.headerPanel.SuspendLayout();
             this.SuspendLayout();
 
@@ -76,22 +87,171 @@ namespace CoffeeOrderingApp.Views.POS
             // legendBox
             // 
             this.legendBox.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.legendBox.BackColor = System.Drawing.Color.FromArgb(244, 235, 217);
+            this.legendBox.BackColor = System.Drawing.Color.FromArgb(255, 250, 240);
+            this.legendBox.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.legendBox.Controls.Add(this.lblFreeDot);
+            this.legendBox.Controls.Add(this.lblFreeText);
+            this.legendBox.Controls.Add(this.lblFreeCount);
+            this.legendBox.Controls.Add(this.lblBusyDot);
+            this.legendBox.Controls.Add(this.lblBusyText);
+            this.legendBox.Controls.Add(this.lblBusyCount);
             this.legendBox.Location = new System.Drawing.Point(870, 0);
             this.legendBox.Name = "legendBox";
             this.legendBox.Size = new System.Drawing.Size(330, 50);
             this.legendBox.TabIndex = 1;
-            this.legendBox.TabStop = false;
+
+            // 
+            // lblFreeDot
+            // 
+            this.lblFreeDot.AutoSize = true;
+            this.lblFreeDot.Font = Own(Ui.Body(10F));
+            this.lblFreeDot.ForeColor = System.Drawing.Color.FromArgb(31, 111, 107);
+            this.lblFreeDot.Location = new System.Drawing.Point(16, 15);
+            this.lblFreeDot.Name = "lblFreeDot";
+            this.lblFreeDot.Size = new System.Drawing.Size(15, 19);
+            this.lblFreeDot.TabIndex = 0;
+            this.lblFreeDot.Text = "●";
+
+            // 
+            // lblFreeText
+            // 
+            this.lblFreeText.AutoSize = true;
+            this.lblFreeText.Font = Own(Ui.Body(10F));
+            this.lblFreeText.ForeColor = System.Drawing.Color.FromArgb(129, 118, 110);
+            this.lblFreeText.Location = new System.Drawing.Point(34, 16);
+            this.lblFreeText.Name = "lblFreeText";
+            this.lblFreeText.Size = new System.Drawing.Size(66, 19);
+            this.lblFreeText.TabIndex = 1;
+            this.lblFreeText.Text = "Bàn trống";
+
+            // 
+            // lblFreeCount
+            // 
+            this.lblFreeCount.AutoSize = true;
+            this.lblFreeCount.Font = Own(Ui.Body(10.5F, System.Drawing.FontStyle.Bold));
+            this.lblFreeCount.ForeColor = System.Drawing.Color.FromArgb(27, 27, 27);
+            this.lblFreeCount.Location = new System.Drawing.Point(116, 16);
+            this.lblFreeCount.Name = "lblFreeCount";
+            this.lblFreeCount.Size = new System.Drawing.Size(17, 19);
+            this.lblFreeCount.TabIndex = 2;
+            this.lblFreeCount.Text = "0";
+
+            // 
+            // lblBusyDot
+            // 
+            this.lblBusyDot.AutoSize = true;
+            this.lblBusyDot.Font = Own(Ui.Body(10F));
+            this.lblBusyDot.ForeColor = System.Drawing.Color.FromArgb(200, 69, 45);
+            this.lblBusyDot.Location = new System.Drawing.Point(170, 15);
+            this.lblBusyDot.Name = "lblBusyDot";
+            this.lblBusyDot.Size = new System.Drawing.Size(15, 19);
+            this.lblBusyDot.TabIndex = 3;
+            this.lblBusyDot.Text = "●";
+
+            // 
+            // lblBusyText
+            // 
+            this.lblBusyText.AutoSize = true;
+            this.lblBusyText.Font = Own(Ui.Body(10F));
+            this.lblBusyText.ForeColor = System.Drawing.Color.FromArgb(129, 118, 110);
+            this.lblBusyText.Location = new System.Drawing.Point(188, 16);
+            this.lblBusyText.Name = "lblBusyText";
+            this.lblBusyText.Size = new System.Drawing.Size(90, 19);
+            this.lblBusyText.TabIndex = 4;
+            this.lblBusyText.Text = "Đang phục vụ";
+
+            // 
+            // lblBusyCount
+            // 
+            this.lblBusyCount.AutoSize = true;
+            this.lblBusyCount.Font = Own(Ui.Body(10.5F, System.Drawing.FontStyle.Bold));
+            this.lblBusyCount.ForeColor = System.Drawing.Color.FromArgb(27, 27, 27);
+            this.lblBusyCount.Location = new System.Drawing.Point(292, 16);
+            this.lblBusyCount.Name = "lblBusyCount";
+            this.lblBusyCount.Size = new System.Drawing.Size(17, 19);
+            this.lblBusyCount.TabIndex = 5;
+            this.lblBusyCount.Text = "0";
 
             // 
             // floorTabs
             // 
-            this.floorTabs.BackColor = System.Drawing.Color.FromArgb(244, 235, 217);
+            this.floorTabs.AutoSize = true;
+            this.floorTabs.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.floorTabs.BackColor = System.Drawing.Color.FromArgb(232, 217, 190);
+            this.floorTabs.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.floorTabs.Controls.Add(this.btnFloor1);
+            this.floorTabs.Controls.Add(this.btnFloor2);
+            this.floorTabs.Controls.Add(this.btnFloor3);
+            this.floorTabs.FlowDirection = System.Windows.Forms.FlowDirection.LeftToRight;
             this.floorTabs.Location = new System.Drawing.Point(0, 0);
             this.floorTabs.Name = "floorTabs";
-            this.floorTabs.Size = new System.Drawing.Size(520, 50);
+            this.floorTabs.Padding = new System.Windows.Forms.Padding(6);
             this.floorTabs.TabIndex = 0;
-            this.floorTabs.TabStop = false;
+            this.floorTabs.WrapContents = false;
+
+            // 
+            // btnFloor1
+            // 
+            this.btnFloor1.Appearance = System.Windows.Forms.Appearance.Button;
+            this.btnFloor1.BackColor = System.Drawing.Color.FromArgb(232, 217, 190);
+            this.btnFloor1.Checked = true;
+            this.btnFloor1.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnFloor1.FlatAppearance.BorderSize = 0;
+            this.btnFloor1.FlatAppearance.CheckedBackColor = System.Drawing.Color.FromArgb(31, 111, 107);
+            this.btnFloor1.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(232, 217, 190);
+            this.btnFloor1.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(232, 217, 190);
+            this.btnFloor1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnFloor1.Font = Own(Ui.Body(10F));
+            this.btnFloor1.ForeColor = System.Drawing.Color.White;
+            this.btnFloor1.Margin = new System.Windows.Forms.Padding(0, 0, 6, 0);
+            this.btnFloor1.Name = "btnFloor1";
+            this.btnFloor1.Size = new System.Drawing.Size(160, 38);
+            this.btnFloor1.TabIndex = 0;
+            this.btnFloor1.Text = "Tầng 1 · 12 bàn";
+            this.btnFloor1.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.btnFloor1.UseVisualStyleBackColor = false;
+
+            // 
+            // btnFloor2
+            // 
+            this.btnFloor2.Appearance = System.Windows.Forms.Appearance.Button;
+            this.btnFloor2.BackColor = System.Drawing.Color.FromArgb(232, 217, 190);
+            this.btnFloor2.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnFloor2.FlatAppearance.BorderSize = 0;
+            this.btnFloor2.FlatAppearance.CheckedBackColor = System.Drawing.Color.FromArgb(31, 111, 107);
+            this.btnFloor2.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(232, 217, 190);
+            this.btnFloor2.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(232, 217, 190);
+            this.btnFloor2.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnFloor2.Font = Own(Ui.Body(10F));
+            this.btnFloor2.ForeColor = System.Drawing.Color.FromArgb(27, 27, 27);
+            this.btnFloor2.Margin = new System.Windows.Forms.Padding(0, 0, 6, 0);
+            this.btnFloor2.Name = "btnFloor2";
+            this.btnFloor2.Size = new System.Drawing.Size(160, 38);
+            this.btnFloor2.TabIndex = 1;
+            this.btnFloor2.Text = "Tầng 2 · 8 bàn";
+            this.btnFloor2.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.btnFloor2.UseVisualStyleBackColor = false;
+
+            // 
+            // btnFloor3
+            // 
+            this.btnFloor3.Appearance = System.Windows.Forms.Appearance.Button;
+            this.btnFloor3.BackColor = System.Drawing.Color.FromArgb(232, 217, 190);
+            this.btnFloor3.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnFloor3.FlatAppearance.BorderSize = 0;
+            this.btnFloor3.FlatAppearance.CheckedBackColor = System.Drawing.Color.FromArgb(31, 111, 107);
+            this.btnFloor3.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(232, 217, 190);
+            this.btnFloor3.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(232, 217, 190);
+            this.btnFloor3.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnFloor3.Font = Own(Ui.Body(10F));
+            this.btnFloor3.ForeColor = System.Drawing.Color.FromArgb(27, 27, 27);
+            this.btnFloor3.Margin = new System.Windows.Forms.Padding(0);
+            this.btnFloor3.Name = "btnFloor3";
+            this.btnFloor3.Size = new System.Drawing.Size(160, 38);
+            this.btnFloor3.TabIndex = 2;
+            this.btnFloor3.Text = "Sân thượng · 6 bàn";
+            this.btnFloor3.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.btnFloor3.UseVisualStyleBackColor = false;
 
             // 
             // headerPanel
@@ -112,24 +272,40 @@ namespace CoffeeOrderingApp.Views.POS
             // 
             this.btnMerge.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.btnMerge.BackColor = System.Drawing.Color.FromArgb(244, 235, 217);
-            this.btnMerge.Icon = CoffeeOrderingApp.Views.POS.IconKind.Merge;
+            this.btnMerge.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnMerge.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(27, 27, 27);
+            this.btnMerge.FlatAppearance.BorderSize = 2;
+            this.btnMerge.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(244, 235, 217);
+            this.btnMerge.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(244, 235, 217);
+            this.btnMerge.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnMerge.Font = Own(Ui.Body(10.5F, System.Drawing.FontStyle.Bold));
+            this.btnMerge.ForeColor = System.Drawing.Color.FromArgb(27, 27, 27);
             this.btnMerge.Location = new System.Drawing.Point(1064, 2);
             this.btnMerge.Name = "btnMerge";
             this.btnMerge.Size = new System.Drawing.Size(136, 52);
             this.btnMerge.TabIndex = 3;
             this.btnMerge.Text = "Gộp bàn";
+            this.btnMerge.UseVisualStyleBackColor = false;
 
             // 
             // btnTransfer
             // 
             this.btnTransfer.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.btnTransfer.BackColor = System.Drawing.Color.FromArgb(244, 235, 217);
-            this.btnTransfer.Icon = CoffeeOrderingApp.Views.POS.IconKind.Swap;
+            this.btnTransfer.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnTransfer.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(27, 27, 27);
+            this.btnTransfer.FlatAppearance.BorderSize = 2;
+            this.btnTransfer.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(244, 235, 217);
+            this.btnTransfer.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(244, 235, 217);
+            this.btnTransfer.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnTransfer.Font = Own(Ui.Body(10.5F, System.Drawing.FontStyle.Bold));
+            this.btnTransfer.ForeColor = System.Drawing.Color.FromArgb(27, 27, 27);
             this.btnTransfer.Location = new System.Drawing.Point(892, 2);
             this.btnTransfer.Name = "btnTransfer";
             this.btnTransfer.Size = new System.Drawing.Size(160, 52);
             this.btnTransfer.TabIndex = 2;
             this.btnTransfer.Text = "Chuyển bàn";
+            this.btnTransfer.UseVisualStyleBackColor = false;
 
             // 
             // lblSubtitle
@@ -167,6 +343,9 @@ namespace CoffeeOrderingApp.Views.POS
             this.Size = new System.Drawing.Size(1280, 800);
             this.contentPanel.ResumeLayout(false);
             this.filterPanel.ResumeLayout(false);
+            this.legendBox.ResumeLayout(false);
+            this.legendBox.PerformLayout();
+            this.floorTabs.ResumeLayout(false);
             this.headerPanel.ResumeLayout(false);
             this.headerPanel.PerformLayout();
             this.ResumeLayout(false);
@@ -178,11 +357,20 @@ namespace CoffeeOrderingApp.Views.POS
         private System.Windows.Forms.Panel headerPanel;
         private System.Windows.Forms.Label lblTitle;
         private System.Windows.Forms.Label lblSubtitle;
-        private CoffeeOrderingApp.Views.POS.RetroButton btnTransfer;
-        private CoffeeOrderingApp.Views.POS.RetroButton btnMerge;
+        private System.Windows.Forms.Button btnTransfer;
+        private System.Windows.Forms.Button btnMerge;
         private System.Windows.Forms.Panel filterPanel;
-        private CoffeeOrderingApp.Views.POS.FloorTabStrip floorTabs;
-        private CoffeeOrderingApp.Views.POS.LegendBox legendBox;
+        private System.Windows.Forms.FlowLayoutPanel floorTabs;
+        private System.Windows.Forms.RadioButton btnFloor1;
+        private System.Windows.Forms.RadioButton btnFloor2;
+        private System.Windows.Forms.RadioButton btnFloor3;
+        private System.Windows.Forms.Panel legendBox;
+        private System.Windows.Forms.Label lblFreeDot;
+        private System.Windows.Forms.Label lblFreeText;
+        private System.Windows.Forms.Label lblFreeCount;
+        private System.Windows.Forms.Label lblBusyDot;
+        private System.Windows.Forms.Label lblBusyText;
+        private System.Windows.Forms.Label lblBusyCount;
         private CoffeeOrderingApp.Views.POS.FloorPlanCanvas floorCanvas;
     }
 }

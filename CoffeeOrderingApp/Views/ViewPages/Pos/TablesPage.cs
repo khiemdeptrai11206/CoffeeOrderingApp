@@ -6,7 +6,6 @@ namespace CoffeeOrderingApp.Views.POS;
 public partial class TablesPage : UserControl, ITablesView
 {
     public event EventHandler<TableDto>? TableSelected;
-    public event EventHandler? LogoutClicked;
 
     private readonly List<Font> _ownedFonts = new();
 
@@ -16,9 +15,12 @@ public partial class TablesPage : UserControl, ITablesView
         DoubleBuffered = true;
 
         ApplyFonts();
-        SetupTabs();
 
         floorCanvas.TableClicked += (s, data) => TableSelected?.Invoke(this, data);
+
+        btnFloor1.CheckedChanged += OnFloorChecked;
+        btnFloor2.CheckedChanged += OnFloorChecked;
+        btnFloor3.CheckedChanged += OnFloorChecked;
 
         Disposed += (_, _) =>
         {
@@ -39,14 +41,10 @@ public partial class TablesPage : UserControl, ITablesView
         return font;
     }
 
-    private void SetupTabs()
+    private void OnFloorChecked(object? sender, EventArgs e)
     {
-        floorTabs.SetTabs(new[]
-        {
-            ("Tầng 1", "12 bàn"),
-            ("Tầng 2", "8 bàn"),
-            ("Sân thượng", "6 bàn")
-        });
+        foreach (var b in new[] { btnFloor1, btnFloor2, btnFloor3 })
+            b.ForeColor = b.Checked ? Color.White : Ui.Ink;
     }
 
     public void DisplayTables(List<TableDto> tables)
@@ -55,9 +53,8 @@ public partial class TablesPage : UserControl, ITablesView
 
         int occupied = tables.Count(t => t.IsOccupied);
 
-        legendBox.SetCounts(
-            tables.Count - occupied,
-            occupied);
+        lblFreeCount.Text = (tables.Count - occupied).ToString();
+        lblBusyCount.Text = occupied.ToString();
     }
 
     public void ShowTableOccupied(string message)

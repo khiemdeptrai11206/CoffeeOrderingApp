@@ -1,7 +1,6 @@
 using AppQuanLyQuanCaPhe.Views.ViewInterfaces;
 using CoffeeOrderingApp.Component;
 using CoffeeOrderingApp.Utils;
-using System.Drawing.Drawing2D;
 
 namespace CoffeeOrderingApp.Views.ViewPages.Auth;
 

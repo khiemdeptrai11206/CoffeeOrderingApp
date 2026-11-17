@@ -9,11 +9,7 @@ public enum IconKind
     Coffee,
     Grid,
     Receipt,
-    Logout,
-    Swap,
-    Merge,
-    Clock,
-    ArrowRight
+    Logout
 }
 
 public static class Icons
@@ -78,32 +74,6 @@ public static class Icons
                 g.DrawLines(pen, new PointF[] { new(10, 17), new(15, 12), new(10, 7) });
                 g.DrawLine(pen, 15, 12, 3, 12);
                 g.DrawLines(pen, new PointF[] { new(14, 3), new(20, 3), new(20, 21), new(14, 21) });
-                break;
-
-            case IconKind.Swap:
-                g.DrawLines(pen, new PointF[] { new(7, 7), new(19, 7), new(16, 4) });
-                g.DrawLines(pen, new PointF[] { new(17, 17), new(5, 17), new(8, 20) });
-                g.DrawLine(pen, 19, 7, 16, 10);
-                g.DrawLine(pen, 5, 17, 8, 14);
-                break;
-
-            case IconKind.Merge:
-                g.DrawLine(pen, 4, 4, 4, 9);
-                g.DrawBezier(pen, 4, 9, 4, 13, 7, 14, 12, 14);
-                g.DrawLine(pen, 12, 14, 20, 14);
-                g.DrawLines(pen, new PointF[] { new(17, 11), new(20, 14), new(17, 17) });
-                g.DrawLine(pen, 4, 20, 4, 19);
-                g.DrawBezier(pen, 4, 19, 4, 15, 7, 14, 12, 14);
-                break;
-
-            case IconKind.Clock:
-                g.DrawEllipse(pen, 3f, 3f, 18f, 18f);
-                g.DrawLines(pen, new PointF[] { new(12, 7), new(12, 13), new(16, 15) });
-                break;
-
-            case IconKind.ArrowRight:
-                g.DrawLine(pen, 3, 12, 15, 12);
-                g.DrawLines(pen, new PointF[] { new(9, 18), new(15, 12), new(9, 6) });
                 break;
         }
 

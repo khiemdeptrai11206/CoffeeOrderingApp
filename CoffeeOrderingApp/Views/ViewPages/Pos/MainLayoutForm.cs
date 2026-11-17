@@ -2,7 +2,6 @@ using System;
 using System.Windows.Forms;
 using CoffeeOrderingApp.Models.DTO;
 using CoffeeOrderingApp.Utils;
-using CoffeeOrderingApp.Views.ViewPages.Auth;
 using AppEnum = CoffeeOrderingApp.Utils.Enum;
 
 namespace CoffeeOrderingApp.Views.POS;
@@ -13,13 +12,9 @@ namespace CoffeeOrderingApp.Views.POS;
 /// </summary>
 public partial class MainLayoutForm : Form
 {
-    private readonly List<Font> _ownedFonts = new();
     private bool _isLoggingOut;
 
     public event EventHandler? LoggedOut;
-
-    // Giữ reference presenter của trang bàn để có thể Refresh
-    private Presenters.POS.TablesPresenter? _tablesPresenter;
 
     public MainLayoutForm()
     {
@@ -35,12 +30,6 @@ public partial class MainLayoutForm : Form
         {
             if (!_isLoggingOut)
                 Application.Exit();
-        };
-
-        Disposed += (_, _) =>
-        {
-            foreach (var f in _ownedFonts) f.Dispose();
-            _ownedFonts.Clear();
         };
     }
 
@@ -65,17 +54,11 @@ public partial class MainLayoutForm : Form
     {
         topBar.HistorySelected = false;
 
-        var host = new TablesPageHost(this);
-        _tablesPresenter = new Presenters.POS.TablesPresenter(host);
+        var page = new TablesPage();
+        var presenter = new Presenters.POS.TablesPresenter(page);
+        presenter.OpenTableRequested += (_, table) => ShowOpenTablePage(table);
 
-        // Khi người dùng logout từ bên trong (không dùng nữa vì dùng topBar)
-        // nhưng vẫn forward phòng trường hợp
-        _tablesPresenter.LogoutRequested += (_, _) => OnLogout();
-
-        // Khi click vào bàn → mở trang OpenTable
-        _tablesPresenter.OpenTableRequested += (_, table) => ShowOpenTablePage(table);
-
-        NavigateTo(host);
+        NavigateTo(page);
         Text = "CoffeeOrderingApp - Sơ đồ bàn";
     }
 

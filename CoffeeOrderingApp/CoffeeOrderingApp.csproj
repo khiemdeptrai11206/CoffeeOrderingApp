@@ -11,10 +11,6 @@
     <ItemGroup>
       <Folder Include="Migrations\" />
       <Folder Include="Presenters\" />
-      <Folder Include="Resources\" />
-      <Folder Include="Views\Controls\" />
-      <Folder Include="Views\ViewPages\Admin\" />
-      <Folder Include="Views\ViewPages\Orders\" />
     </ItemGroup>
 
     <ItemGroup>

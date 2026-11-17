@@ -11,19 +11,15 @@ public class TablesPresenter
 
     private readonly ITablesView _view;
     private readonly TableService _tableService;
-    private readonly AuthService _authService;
 
     public event EventHandler<TableDto>? OpenTableRequested;
-    public event EventHandler? LogoutRequested;
 
     public TablesPresenter(ITablesView view)
     {
         _view = view ?? throw new ArgumentNullException(nameof(view));
         _tableService = new TableService();
-        _authService = new AuthService();
 
         _view.TableSelected += OnTableSelected;
-        _view.LogoutClicked += OnLogoutClicked;
 
         RefreshTables();
     }
@@ -54,16 +50,5 @@ public class TablesPresenter
         }
 
         OpenTableRequested?.Invoke(this, table);
-    }
-
-    private void OnLogoutClicked(object? sender, EventArgs e)
-    {
-        var(success, message) = _authService.logout();
-        if (!success)
-        {
-            _view.ShowTableOccupied(message);
-            return;
-        }
-        LogoutRequested?.Invoke(this, e);
     }
 }
