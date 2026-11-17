@@ -13,7 +13,6 @@ public class FloorTabStrip : RetroControl
     private readonly Font _titleFont = Ui.Body(10.5F, FontStyle.Bold);
     private readonly Font _subFont = Ui.Body(9F);
     private int _selected;
-    private int _hover = -1;
 
     public FloorTabStrip()
     {
@@ -73,7 +72,7 @@ public class FloorTabStrip : RetroControl
             bool active = i == _selected;
             if (active) Ui.Fill(g, r, Ui.Teal, k);
 
-            Color main = active ? Color.White : i == _hover ? Ui.Ink : Ui.Muted;
+            Color main = active ? Color.White : Ui.Ink;
             Color sub = active ? Color.FromArgb(166, 255, 255, 255) : Color.FromArgb(166, Ui.Muted);
 
             Ui.Text(g, _tabs[i].Title, _titleFont, main, new RectangleF(r.X + padX, r.Y, widths[i].Title + 8 * k, r.Height));
@@ -91,21 +90,13 @@ public class FloorTabStrip : RetroControl
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
-        int i = HitTest(e.Location);
-        if (i != _hover)
-        {
-            _hover = i;
-            Cursor = i >= 0 ? Cursors.Hand : Cursors.Default;
-            Invalidate();
-        }
+        Cursor = HitTest(e.Location) >= 0 ? Cursors.Hand : Cursors.Default;
     }
 
     protected override void OnMouseLeave(EventArgs e)
     {
         base.OnMouseLeave(e);
-        _hover = -1;
         Cursor = Cursors.Default;
-        Invalidate();
     }
 
     protected override void OnMouseClick(MouseEventArgs e)

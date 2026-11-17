@@ -1,5 +1,4 @@
 using CoffeeOrderingApp.Models.DTO;
-using CoffeeOrderingApp.Utils;
 using CoffeeOrderingApp.Views.ViewInterfaces;
 
 namespace CoffeeOrderingApp.Views.POS;

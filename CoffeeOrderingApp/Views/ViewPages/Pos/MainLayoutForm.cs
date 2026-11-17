@@ -1,8 +1,8 @@
-using System.Collections.Generic;
-using System.Linq;
+using System;
 using System.Windows.Forms;
 using CoffeeOrderingApp.Models.DTO;
 using CoffeeOrderingApp.Utils;
+using CoffeeOrderingApp.Views.ViewPages.Auth;
 using AppEnum = CoffeeOrderingApp.Utils.Enum;
 
 namespace CoffeeOrderingApp.Views.POS;
@@ -165,14 +165,7 @@ public partial class MainLayoutForm : Form
 
     private void OnLogout()
     {
-        // 1. Xóa session người dùng
-        var authService = new AppQuanLyQuanCaPhe.Service.AuthService();
-        var (success, message) = authService.logout();
-        if (!success)
-        {
-            MessageBox.Show(this, message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            return;
-        }
+        UserSession.logout();
 
         // Quay lại LoginPage ban đầu, nơi đã được gắn LoginPresenter.
         _isLoggingOut = true;

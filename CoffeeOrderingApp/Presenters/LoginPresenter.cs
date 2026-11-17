@@ -29,17 +29,10 @@ public class LoginPresenter
         // Có thể áp dụng validation riêng hoặc cấu hình theo role
     }
 
-    private void OnLoginClicked(object? sender, EventArgs e)
+    public void OnLoginClicked(object? sender, EventArgs e)
     {
         string phone = _view.Phone?.Trim() ?? string.Empty;
         string password = _view.Password?.Trim() ?? string.Empty;
-
-        // Nếu để trống (nhấn ĐĂNG NHẬP trực tiếp), tự động chuyển nhanh vào TablesPage
-        if (string.IsNullOrWhiteSpace(phone) && string.IsNullOrWhiteSpace(password))
-        {
-            _view.NavigateToMain(_view.SelectedRole);
-            return;
-        }
 
         if (string.IsNullOrWhiteSpace(phone))
         {
