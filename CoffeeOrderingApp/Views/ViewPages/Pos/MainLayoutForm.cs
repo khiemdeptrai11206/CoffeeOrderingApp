@@ -1,15 +1,9 @@
-using System;
-using System.Windows.Forms;
 using CoffeeOrderingApp.Models.DTO;
 using CoffeeOrderingApp.Utils;
 using AppEnum = CoffeeOrderingApp.Utils.Enum;
 
 namespace CoffeeOrderingApp.Views.POS;
 
-/// <summary>
-/// Form shell sau khi đăng nhập: TopNavBar cố định ở trên,
-/// contentPanel phía dưới thay đổi nội dung theo trang.
-/// </summary>
 public partial class MainLayoutForm : Form
 {
     private bool _isLoggingOut;
@@ -23,7 +17,6 @@ public partial class MainLayoutForm : Form
         ApplyUserProfile();
         WireTopBar();
 
-        // Mặc định hiển thị trang Sơ đồ bàn
         ShowTablesPage();
 
         FormClosed += (_, _) =>
@@ -33,8 +26,6 @@ public partial class MainLayoutForm : Form
         };
     }
 
-    // ── Navigation helpers ────────────────────────────────────────────────────
-    /// <summary>Thay nội dung panel bằng UserControl mới, dispose cái cũ.</summary>
     public void NavigateTo(UserControl page)
     {
         contentPanel.SuspendLayout();
@@ -49,7 +40,6 @@ public partial class MainLayoutForm : Form
         contentPanel.ResumeLayout(true);
     }
 
-    // ── Trang Sơ đồ bàn ──────────────────────────────────────────────────────
     private void ShowTablesPage()
     {
         topBar.HistorySelected = false;
@@ -62,7 +52,6 @@ public partial class MainLayoutForm : Form
         Text = "CoffeeOrderingApp - Sơ đồ bàn";
     }
 
-    // ── Trang Mở bàn ─────────────────────────────────────────────────────────
     private void ShowOpenTablePage(TableDto table)
     {
         topBar.HistorySelected = false;
@@ -73,7 +62,6 @@ public partial class MainLayoutForm : Form
 
         presenter.TableOpened += (_, updatedTable) =>
         {
-            // Mở bàn thành công → vào trang gọi món
             ShowOrderPage(updatedTable);
         };
 
@@ -81,7 +69,6 @@ public partial class MainLayoutForm : Form
         Text = $"CoffeeOrderingApp - Mở bàn {table.Name}";
     }
 
-    // ── Trang Gọi món ─────────────────────────────────────────────────────────
     private void ShowOrderPage(TableDto table)
     {
         topBar.HistorySelected = false;
@@ -90,7 +77,6 @@ public partial class MainLayoutForm : Form
 
         presenter.BackRequested += (_, _) => ShowTablesPage();
 
-        // Khi bấm "Kiểm tra đơn" → chuyển sang trang xác nhận (cùng shell, giữ TopNavBar)
         page.CheckoutRequested += (_, _) =>
             ShowConfirmOrderPage(table, page.CartItems.ToList(), page.NoteText);
 
@@ -98,7 +84,6 @@ public partial class MainLayoutForm : Form
         Text = $"CoffeeOrderingApp - Gọi món bàn {table.Name}";
     }
 
-    // ── Trang Xác nhận đơn ───────────────────────────────────────────────────
     private void ShowConfirmOrderPage(
         TableDto table,
         List<AppQuanLyQuanCaPhe.Models.Entities.OrderDetail> cartItems,
@@ -108,13 +93,10 @@ public partial class MainLayoutForm : Form
 
         var page = new ConfirmOrderPage(table, cartItems, note);
 
-        // Quay lại → về trang gọi món của cùng bàn
         page.BackRequested += (_, _) => ShowOrderPage(table);
 
-        // Thêm món khác → về trang gọi món
         page.AddMoreRequested += (_, _) => ShowOrderPage(table);
 
-        // Lưu và gửi pha chế
         page.OrderSubmitted += (_, _) =>
         {
             MessageBox.Show(
@@ -130,15 +112,13 @@ public partial class MainLayoutForm : Form
         Text = $"CoffeeOrderingApp - Xác nhận đơn bàn {table.Name}";
     }
 
-    // ── Trang Lịch sử đơn ────────────────────────────────────────────────────
     private void ShowHistoryPage()
     {
         topBar.HistorySelected = true;
-        NavigateTo(new MyOrdersPage());
+        NavigateTo(new OrderHistoryPage());
         Text = "CoffeeOrderingApp - Lịch sử đơn";
     }
 
-    // ── TopBar wiring ─────────────────────────────────────────────────────────
     private void WireTopBar()
     {
         topBar.TablesClicked  += (_, _) => ShowTablesPage();
@@ -150,7 +130,6 @@ public partial class MainLayoutForm : Form
     {
         UserSession.logout();
 
-        // Quay lại LoginPage ban đầu, nơi đã được gắn LoginPresenter.
         _isLoggingOut = true;
         LoggedOut?.Invoke(this, EventArgs.Empty);
         Close();
@@ -161,7 +140,7 @@ public partial class MainLayoutForm : Form
         var user = UserSession.CurrentUser;
         string name = user?.Name ?? "Nhân viên";
 
-        topBar.UserName     = name;
+        topBar.UserName = name;
         topBar.UserInitials = GetInitials(name);
         topBar.UserRole = user?.Role switch
         {

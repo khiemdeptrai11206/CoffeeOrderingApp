@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace CoffeeOrderingApp.Views.POS;
 
-public partial class MyOrdersPage
+public partial class OrderHistoryPage
 {
     private readonly List<Font> _fonts = new();
     private const int HeaderHeight = 46;

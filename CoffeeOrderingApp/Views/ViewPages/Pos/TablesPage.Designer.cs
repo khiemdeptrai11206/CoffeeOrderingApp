@@ -20,7 +20,7 @@ namespace CoffeeOrderingApp.Views.POS
         private void InitializeComponent()
         {
             this.contentPanel = new System.Windows.Forms.Panel();
-            this.floorCanvas = new CoffeeOrderingApp.Views.POS.FloorPlanCanvas();
+            this.floorCanvas = new CoffeeOrderingApp.Views.POS.FloorPanel();
             this.filterPanel = new System.Windows.Forms.Panel();
             this.legendBox = new System.Windows.Forms.Panel();
             this.lblFreeDot = new System.Windows.Forms.Label();
@@ -371,6 +371,6 @@ namespace CoffeeOrderingApp.Views.POS
         private System.Windows.Forms.Label lblBusyDot;
         private System.Windows.Forms.Label lblBusyText;
         private System.Windows.Forms.Label lblBusyCount;
-        private CoffeeOrderingApp.Views.POS.FloorPlanCanvas floorCanvas;
+        private CoffeeOrderingApp.Views.POS.FloorPanel floorCanvas;
     }
 }

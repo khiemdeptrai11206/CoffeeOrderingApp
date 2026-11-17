@@ -8,21 +8,9 @@ public class DbSeeder
     public static void Seed(AppDbContext db)
     {
         // -------------------------------------------------------------------
-        // Cập nhật Shape cho các bàn cũ nếu đã tồn tại nhưng chưa có Shape
+        // Cập nhật vị trí các bàn cho hợp lý trên mặt bằng quán
         // -------------------------------------------------------------------
-        if (db.Tables.Any(t => t.Shape == null))
-        {
-            foreach (var t in db.Tables.Where(t => t.Shape == null))
-            {
-                t.Shape = t.Capacity switch
-                {
-                    2 => "tròn",
-                    <= 4 => "vuông",
-                    _ => "hcn"
-                };
-            }
-            db.SaveChanges();
-        }
+        SeedOrUpdateTables(db);
 
         if (db.Users.Any()) return;  
 
@@ -48,32 +36,7 @@ public class DbSeeder
         // ===================================================================
         // 2. Khối Không gian & Bàn ghế (Floors & Tables)
         // ===================================================================
-        var f1 = new Floor { Name = "Tầng 1" };
-        var f2 = new Floor { Name = "Tầng 2" };
-        db.Floors.AddRange(f1, f2);
-
-        // Thứ tự các dòng bàn Tầng 1: Quầy pha chế -> Bàn tròn (2 chỗ) -> Bàn vuông (4 chỗ) -> Bàn chữ nhật (6 chỗ)
-        var f1Tables = new List<DiningTable>
-        {
-            new() { Floor = f1, Name = "Quầy pha chế", Status = Enum.TableStatus.Available, Capacity = 0, Shape = "pha chế", PositionX = 400, PositionY = 40 },
-            new() { Floor = f1, Name = "T1-01",        Status = Enum.TableStatus.Available, Capacity = 2, Shape = "tròn",     PositionX = 40,  PositionY = 40 },
-            new() { Floor = f1, Name = "T1-02",        Status = Enum.TableStatus.Available, Capacity = 2, Shape = "tròn",     PositionX = 160, PositionY = 40 },
-            new() { Floor = f1, Name = "T1-03",        Status = Enum.TableStatus.Available, Capacity = 4, Shape = "vuông",    PositionX = 280, PositionY = 40 },
-            new() { Floor = f1, Name = "T1-04",        Status = Enum.TableStatus.Available, Capacity = 4, Shape = "vuông",    PositionX = 40,  PositionY = 160 },
-            new() { Floor = f1, Name = "T1-05",        Status = Enum.TableStatus.Available, Capacity = 6, Shape = "hcn",      PositionX = 160, PositionY = 160 },
-            new() { Floor = f1, Name = "T1-06",        Status = Enum.TableStatus.Available, Capacity = 6, Shape = "hcn",      PositionX = 280, PositionY = 160 }
-        };
-        db.Tables.AddRange(f1Tables);
-
-        // Thứ tự các dòng bàn Tầng 2: Bàn tròn (2 chỗ) -> Bàn vuông (4 chỗ) -> Bàn chữ nhật (6 chỗ)
-        var f2Tables = new List<DiningTable>
-        {
-            new() { Floor = f2, Name = "T2-01", Status = Enum.TableStatus.Available, Capacity = 2, Shape = "tròn",  PositionX = 40,  PositionY = 40 },
-            new() { Floor = f2, Name = "T2-02", Status = Enum.TableStatus.Available, Capacity = 4, Shape = "vuông", PositionX = 160, PositionY = 40 },
-            new() { Floor = f2, Name = "T2-03", Status = Enum.TableStatus.Available, Capacity = 4, Shape = "vuông", PositionX = 40,  PositionY = 160 },
-            new() { Floor = f2, Name = "T2-04", Status = Enum.TableStatus.Available, Capacity = 6, Shape = "hcn",   PositionX = 160, PositionY = 160 }
-        };
-        db.Tables.AddRange(f2Tables);
+        // Đã được xử lý đầy đủ và tối ưu trong SeedOrUpdateTables() ở trên.
 
         // ===================================================================
         // 3. Khối Thực đơn (Menu: Categories, Products, Sizes, Toppings)
@@ -129,6 +92,110 @@ public class DbSeeder
                           StartDate = now.Date, ExpiredDate = now.Date.AddMonths(3), IsActive = true, CreatedAt = now },
             new Voucher { Code = "SALE20K",   DiscountValue = 20000, MinOrderValue = 100000, MaxDiscount = 20000,
                           StartDate = now.Date, ExpiredDate = now.Date.AddMonths(1), IsActive = true, CreatedAt = now });
+
+        db.SaveChanges();
+    }
+
+    /// <summary>
+    /// Đồng bộ hoặc tạo mới danh sách bàn Tầng 1 và Tầng 2 với tọa độ chuẩn, không bị chồng đè.
+    /// </summary>
+    private static void SeedOrUpdateTables(AppDbContext db)
+    {
+        var f1 = db.Floors.FirstOrDefault(f => f.Name == "Tầng 1");
+        if (f1 == null)
+        {
+            f1 = new Floor { Name = "Tầng 1" };
+            db.Floors.Add(f1);
+            db.SaveChanges();
+        }
+
+        var f2 = db.Floors.FirstOrDefault(f => f.Name == "Tầng 2");
+        if (f2 == null)
+        {
+            f2 = new Floor { Name = "Tầng 2" };
+            db.Floors.Add(f2);
+            db.SaveChanges();
+        }
+
+        // Danh sách định nghĩa bàn chuẩn cho Tầng 1 (bố cục thực tế quán cà phê: không cấn quầy bar, phủ đều sảnh)
+        var floor1Definitions = new (string Name, string Shape, int Capacity, double X, double Y)[]
+        {
+            ("Quầy pha chế", "pha chế", 0, 700, 50),
+
+            // ── KHU TRONG NHÀ (Bên trái: bố trí so le ziczac 2 hàng) ───────
+            ("T1-01", "tròn",  2, 90,  150),
+            ("T1-02", "vuông", 4, 90,  320),
+            ("T1-03", "tròn",  2, 90,  490),
+            ("T1-04", "vuông", 4, 270, 230),  // So le giữa T1-01 và T1-02
+            ("T1-05", "hcn",   6, 280, 410),  // So le giữa T1-02 và T1-03
+
+            // ── SẢNH CHÍNH & KHU BÊN PHẢI (Lùi sâu xuống Y >= 320, cách xa quầy bar) ───
+            ("T1-06", "tròn",  2, 520,  320),
+            ("T1-07", "vuông", 4, 740,  320),
+            ("T1-08", "hcn",   6, 630,  480),  // So le ở giữa hàng dưới
+            ("T1-09", "hcn",   6, 1000, 320),  // Phủ không gian bên phải
+            ("T1-10", "tròn",  2, 1160, 440)   // Góc phải gần cửa vào
+        };
+
+        foreach (var def in floor1Definitions)
+        {
+            var table = db.Tables.FirstOrDefault(t => t.FloorId == f1.Id && t.Name == def.Name);
+            if (table != null)
+            {
+                table.Shape = def.Shape;
+                table.Capacity = def.Capacity;
+                table.PositionX = def.X;
+                table.PositionY = def.Y;
+            }
+            else
+            {
+                db.Tables.Add(new DiningTable
+                {
+                    Floor = f1,
+                    Name = def.Name,
+                    Shape = def.Shape,
+                    Capacity = def.Capacity,
+                    PositionX = def.X,
+                    PositionY = def.Y,
+                    Status = Enum.TableStatus.Available
+                });
+            }
+        }
+
+        // Danh sách định nghĩa bàn chuẩn cho Tầng 2
+        var floor2Definitions = new (string Name, string Shape, int Capacity, double X, double Y)[]
+        {
+            ("T2-01", "tròn",  2, 160, 180),
+            ("T2-02", "tròn",  2, 160, 380),
+            ("T2-03", "vuông", 4, 520, 180),
+            ("T2-04", "vuông", 4, 520, 380),
+            ("T2-05", "hcn",   6, 880, 280)
+        };
+
+        foreach (var def in floor2Definitions)
+        {
+            var table = db.Tables.FirstOrDefault(t => t.FloorId == f2.Id && t.Name == def.Name);
+            if (table != null)
+            {
+                table.Shape = def.Shape;
+                table.Capacity = def.Capacity;
+                table.PositionX = def.X;
+                table.PositionY = def.Y;
+            }
+            else
+            {
+                db.Tables.Add(new DiningTable
+                {
+                    Floor = f2,
+                    Name = def.Name,
+                    Shape = def.Shape,
+                    Capacity = def.Capacity,
+                    PositionX = def.X,
+                    PositionY = def.Y,
+                    Status = Enum.TableStatus.Available
+                });
+            }
+        }
 
         db.SaveChanges();
     }
