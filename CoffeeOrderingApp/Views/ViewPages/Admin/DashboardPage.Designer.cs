@@ -124,18 +124,22 @@ public partial class DashboardPage
         // Thanh tài khoản nằm trên vùng nội dung bên phải.
         accountBar.Dock = DockStyle.Top; accountBar.Height = 78; accountBar.BackColor = Color.White;
         accountBar.Padding = new Padding(0, 0, 32, 0); accountBar.Controls.Add(accountInfo);
-        accountInfo.Dock = DockStyle.Right; accountInfo.Width = 310;
+        accountInfo.Dock = DockStyle.Right; accountInfo.Width = 360;
         accountInfo.Controls.AddRange(new Control[] { avatar, accountName, roleBadge, logoutButton });
         avatar.SetBounds(0, 16, 46, 46); avatar.Font = new Font("Segoe UI", 11F, FontStyle.Bold); avatar.Paint += Avatar_Paint;
         accountName.Text = "Nguyễn Minh Anh"; accountName.Font = new Font("Segoe UI", 10F, FontStyle.Bold); accountName.SetBounds(58, 13, 184, 24);
         roleBadge.Text = "Quản lý"; roleBadge.TextAlign = ContentAlignment.MiddleCenter; roleBadge.SetBounds(58, 40, 76, 24);
         roleBadge.BackColor = Color.FromArgb(255, 241, 199); roleBadge.ForeColor = Color.FromArgb(139, 99, 22); roleBadge.Font = new Font("Segoe UI", 9F);
-        logoutButton.Text = string.Empty; logoutButton.SetBounds(266, 19, 42, 40);
-        logoutButton.AccessibleName = "Đăng xuất"; logoutButton.FlatStyle = FlatStyle.Flat; logoutButton.FlatAppearance.BorderSize = 0;
-        logoutButton.ForeColor = Color.FromArgb(96, 113, 117);
+        logoutButton.Text = "Đăng xuất"; logoutButton.SetBounds(266, 21, 92, 36);
+        logoutButton.AccessibleName = "Đăng xuất"; logoutButton.FlatStyle = FlatStyle.Flat; logoutButton.FlatAppearance.BorderSize = 1;
+        logoutButton.BackColor = CoffeeOrderingApp.Utils.AppTheme.Colors.SurfacePaper;
+        logoutButton.ForeColor = CoffeeOrderingApp.Utils.AppTheme.Colors.RedAccent;
+        logoutButton.FlatAppearance.BorderColor = CoffeeOrderingApp.Utils.AppTheme.Colors.RedAccent;
+        logoutButton.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        logoutButton.TextAlign = ContentAlignment.MiddleCenter;
         logoutButton.Cursor = Cursors.Hand; logoutButton.UseVisualStyleBackColor = false;
         logoutButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(220, 238, 233);
-        logoutButton.Paint += LogoutButton_Paint; logoutButton.Click += LogoutButton_Click;
+        logoutButton.Click += LogoutButton_Click;
 
         scrollContent.Dock = DockStyle.Fill; scrollContent.AutoScroll = true; scrollContent.Padding = new Padding(32);
         scrollContent.Controls.Add(contentLayout);

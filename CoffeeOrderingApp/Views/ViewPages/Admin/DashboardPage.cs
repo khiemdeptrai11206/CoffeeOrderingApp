@@ -4,55 +4,54 @@ using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
-using AppQuanLyQuanCaPhe.Service;
+using AppQuanLyQuanCaPhe.Views.ViewInterfaces;
 using CoffeeOrderingApp.Models.DTO;
-using CoffeeOrderingApp.Utils;
 
 namespace CoffeeOrderingApp.Views.Admin;
 
-public partial class DashboardPage : Form
+public partial class DashboardPage : Form, IDashboardView
 {
     private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
     private decimal[] _hourlyRevenue = new decimal[24];
     private string _avatarInitials = "?";
     private bool _isLoggingOut;
+    private bool _viewClosed;
 
     public event EventHandler? LoggedOut;
+    public event EventHandler? LoadRequested;
+    public event EventHandler? LogoutRequested;
+    public event EventHandler? ViewClosed;
 
     public DashboardPage()
     {
         InitializeComponent();
-        ApplyUserProfile();
+        ShowUserProfile("…", "—");
         ResetDashboard();
-        Shown += DashboardPage_Shown;
+        Shown += (_, _) => LoadRequested?.Invoke(this, EventArgs.Empty);
+        Disposed += NotifyViewClosed;
         FormClosed += (_, _) =>
         {
+            NotifyViewClosed(this, EventArgs.Empty);
             if (!_isLoggingOut)
                 Application.Exit();
         };
     }
 
-    private void LogoutButton_Paint(object? sender, PaintEventArgs e)
-    {
-        // Dùng lại đúng biểu tượng Logout của TopNavBar trong màn hình OpenTable.
-        float scale = logoutButton.DeviceDpi / 96f;
-        e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        CoffeeOrderingApp.Views.POS.Icons.Draw(e.Graphics,
-            CoffeeOrderingApp.Views.POS.IconKind.Logout,
-            RectangleF.Inflate(logoutButton.ClientRectangle, -9 * scale, -9 * scale),
-            Color.FromArgb(70, 64, 60), 1.8f);
-    }
-
     private void LogoutButton_Click(object? sender, EventArgs e)
     {
         if (_isLoggingOut) return;
-        var (success, message) = new AuthService().logout();
-        if (!success)
-        {
-            MessageBox.Show(this, message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            return;
-        }
+        LogoutRequested?.Invoke(this, EventArgs.Empty);
+    }
 
+    private void NotifyViewClosed(object? sender, EventArgs e)
+    {
+        if (_viewClosed) return;
+        _viewClosed = true;
+        ViewClosed?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void CompleteLogout()
+    {
         _isLoggingOut = true;
         LoggedOut?.Invoke(this, EventArgs.Empty);
         Close();
@@ -69,18 +68,11 @@ public partial class DashboardPage : Form
             : $"{words[0][0]}{words[^1][0]}".ToUpper(Vietnamese);
     }
 
-    private void ApplyUserProfile()
+    public void ShowUserProfile(string name, string role)
     {
-        var user = UserSession.CurrentUser;
-        accountName.Text = user?.Name ?? "Chưa đăng nhập";
+        accountName.Text = name;
         accountName.AutoEllipsis = true;
-        roleBadge.Text = user?.Role switch
-        {
-            CoffeeOrderingApp.Utils.Enum.UserRole.Manager => "Quản lý",
-            CoffeeOrderingApp.Utils.Enum.UserRole.Staff => "Nhân viên",
-            CoffeeOrderingApp.Utils.Enum.UserRole.Customer => "Khách hàng",
-            _ => "—"
-        };
+        roleBadge.Text = role;
         _avatarInitials = Initials(accountName.Text);
         avatar.Invalidate();
     }
@@ -96,41 +88,37 @@ public partial class DashboardPage : Form
         chartSubtitle.Text = "Đang tải dữ liệu…";
         bestSubtitle.Text = "Đang tải dữ liệu…";
         product1.Visible = product2.Visible = product3.Visible = product4.Visible = false;
+        _hourlyRevenue = new decimal[24];
+        chartPanel.Invalidate();
     }
 
-    private async void DashboardPage_Shown(object? sender, EventArgs e)
+    public void ShowLoading() => ResetDashboard();
+
+    public void ShowLoadError(string message)
     {
-        try
-        {
-            DashboardDto data = await new DashboardService().LoadAsync(DateTime.Now);
-            if (IsDisposed || Disposing) return;
-            ApplyDashboard(data);
-        }
-        catch (Exception)
-        {
-            if (IsDisposed || Disposing) return;
-            revenueHint.Text = ordersHint.Text = "Không tải được dữ liệu";
-            chartSubtitle.Text = bestSubtitle.Text = "Không tải được dữ liệu";
-            MessageBox.Show(this, "Không thể tải tổng quan bán hàng. Vui lòng kiểm tra kết nối database và mở lại trang.",
-                "Lỗi tải dữ liệu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        }
+        revenueHint.Text = ordersHint.Text = "Không tải được dữ liệu";
+        chartSubtitle.Text = bestSubtitle.Text = "Không tải được dữ liệu";
+        ShowErrorMessage(message);
     }
 
-    private void ApplyDashboard(DashboardDto data)
+    public void ShowErrorMessage(string message) => MessageBox.Show(this, message,
+        "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
+    public void ShowDashboard(DashboardDto data, decimal averageOrderValue, decimal? revenueGrowthPercent)
     {
         subtitleLabel.Text = $"Tình hình kinh doanh và tồn kho hôm nay, {data.UpdatedAt:dd/MM/yyyy}";
         revenueValue.Text = Money(data.Revenue);
         ordersValue.Text = $"{data.OrderCount:N0} đơn";
-        ordersHint.Text = "Trung bình " + Money(data.OrderCount == 0 ? 0 : data.Revenue / data.OrderCount) + " / đơn";
+        ordersHint.Text = "Trung bình " + Money(averageOrderValue) + " / đơn";
         revenueHint.Font = new Font("Segoe UI", 8F);
-        if (data.YesterdayRevenue == 0)
+        if (!revenueGrowthPercent.HasValue)
         {
             revenueHint.Text = "Chưa có mốc so sánh hôm qua";
             revenueHint.ForeColor = Color.FromArgb(96, 113, 117);
         }
         else
         {
-            decimal growth = (data.Revenue - data.YesterdayRevenue) / data.YesterdayRevenue * 100;
+            decimal growth = revenueGrowthPercent.Value;
             revenueHint.Text = $"{(growth >= 0 ? "↗" : "↘")} {Math.Abs(growth).ToString("N1", Vietnamese)}% so với cùng giờ hôm qua";
             revenueHint.ForeColor = growth >= 0 ? Color.FromArgb(42, 133, 83) : Color.FromArgb(190, 65, 65);
         }
