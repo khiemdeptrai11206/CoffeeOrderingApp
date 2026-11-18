@@ -1,4 +1,5 @@
 using AppQuanLyQuanCaPhe.Models.Entities;
+using Microsoft.EntityFrameworkCore;
 using Enum = CoffeeOrderingApp.Utils.Enum;
 
 namespace AppQuanLyQuanCaPhe.Data;
@@ -7,6 +8,11 @@ public class DbSeeder
 {
     public static void Seed(AppDbContext db)
     {
+        // -------------------------------------------------------------------
+        // Xóa cột Email trong bảng Users của SQLite nếu còn tồn tại từ DB cũ
+        // -------------------------------------------------------------------
+        DropEmailColumnIfExists(db);
+
         // -------------------------------------------------------------------
         // Cập nhật vị trí các bàn cho hợp lý trên mặt bằng quán
         // -------------------------------------------------------------------
@@ -25,13 +31,13 @@ public class DbSeeder
         // ===================================================================
         var users = new List<User>
         {
-            new() { Name = "Quản lý", Email = "admin@coffee.com", Phone = "0900000001",
+            new() { Name = "Quản lý", Phone = "0900000001",
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword("Admin@123"),
                     Role = Enum.UserRole.Manager, Status = Enum.UserStatus.Active, Points = 0, CreatedAt = now },
-            new() { Name = "Nhân viên A", Email = "staff@coffee.com", Phone = "0900000002",
+            new() { Name = "Nhân viên A", Phone = "0900000002",
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword("Staff@123"),
                     Role = Enum.UserRole.Staff, Status = Enum.UserStatus.Active, Points = 0, CreatedAt = now },
-            new() { Name = "Khách hàng B", Email = "customer@coffee.com", Phone = "0900000003",
+            new() { Name = "Khách hàng B", Phone = "0900000003",
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword("Customer@123"),
                     Role = Enum.UserRole.Customer, Status = Enum.UserStatus.Active, Points = 50, CreatedAt = now },
         };
@@ -284,6 +290,52 @@ public class DbSeeder
         if (changed)
         {
             db.SaveChanges();
+        }
+    }
+
+    /// <summary>
+    /// Xóa cột Email và index IX_Users_Email khỏi bảng Users trong SQLite nếu còn tồn tại.
+    /// </summary>
+    private static void DropEmailColumnIfExists(AppDbContext db)
+    {
+        try
+        {
+            var conn = db.Database.GetDbConnection();
+            bool wasClosed = conn.State != System.Data.ConnectionState.Open;
+            if (wasClosed) conn.Open();
+
+            bool hasEmail = false;
+            using (var cmd = conn.CreateCommand())
+            {
+                cmd.CommandText = "PRAGMA table_info(Users);";
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read())
+                {
+                    var colName = reader["name"]?.ToString();
+                    if (string.Equals(colName, "Email", StringComparison.OrdinalIgnoreCase))
+                    {
+                        hasEmail = true;
+                        break;
+                    }
+                }
+            }
+
+            if (hasEmail)
+            {
+                using var dropIdx = conn.CreateCommand();
+                dropIdx.CommandText = "DROP INDEX IF EXISTS IX_Users_Email;";
+                dropIdx.ExecuteNonQuery();
+
+                using var dropCol = conn.CreateCommand();
+                dropCol.CommandText = "ALTER TABLE Users DROP COLUMN Email;";
+                dropCol.ExecuteNonQuery();
+            }
+
+            if (wasClosed) conn.Close();
+        }
+        catch
+        {
+            // Bỏ qua nếu bảng Users chưa được tạo
         }
     }
 }

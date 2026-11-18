@@ -40,14 +40,16 @@ public class AppDbContext : DbContext
         // -------------------------------------------------------------------
         mb.Entity<User>(entity =>
         {
-            entity.HasIndex(x => x.Email).IsUnique();
+            entity.HasIndex(x => x.Phone).IsUnique();
             entity.Property(x => x.Role).HasConversion<string>();
             entity.Property(x => x.Status).HasConversion<string>();
+            entity.Property(x => x.CreatedAt).HasColumnType("DATETIME");
         });
 
         mb.Entity<PointTransaction>(entity =>
         {
             entity.Property(x => x.TransactionType).HasConversion<string>();
+            entity.Property(x => x.CreatedAt).HasColumnType("DATETIME");
         });
 
         // -------------------------------------------------------------------
@@ -63,6 +65,18 @@ public class AppDbContext : DbContext
         // -------------------------------------------------------------------
         // 3. Cấu hình Thực đơn (Menu)
         // -------------------------------------------------------------------
+        mb.Entity<Category>(entity =>
+        {
+            entity.Property(x => x.CreatedAt).HasColumnType("DATETIME");
+            entity.Property(x => x.UpdatedAt).HasColumnType("DATETIME");
+        });
+
+        mb.Entity<Product>(entity =>
+        {
+            entity.Property(x => x.CreatedAt).HasColumnType("DATETIME");
+            entity.Property(x => x.UpdatedAt).HasColumnType("DATETIME");
+        });
+
         mb.Entity<ProductTopping>(entity =>
         {
             entity.HasKey(x => new { x.ProductId, x.ToppingId });
@@ -74,6 +88,9 @@ public class AppDbContext : DbContext
         mb.Entity<Voucher>(entity =>
         {
             entity.HasIndex(x => x.Code).IsUnique();
+            entity.Property(x => x.StartDate).HasColumnType("DATETIME");
+            entity.Property(x => x.ExpiredDate).HasColumnType("DATETIME");
+            entity.Property(x => x.CreatedAt).HasColumnType("DATETIME");
         });
 
         mb.Entity<Order>(entity =>
@@ -81,6 +98,8 @@ public class AppDbContext : DbContext
             entity.Property(x => x.OrderType).HasConversion<string>();
             entity.Property(x => x.PaymentMethod).HasConversion<string>();
             entity.Property(x => x.Status).HasConversion<string>();
+            entity.Property(x => x.CreatedAt).HasColumnType("DATETIME");
+            entity.Property(x => x.UpdatedAt).HasColumnType("DATETIME");
 
             entity.HasOne(o => o.Staff)
                 .WithMany(u => u.StaffOrders)

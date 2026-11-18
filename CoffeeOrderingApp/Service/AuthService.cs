@@ -51,12 +51,13 @@ public class AuthService
                 return (false, "Số điện thoại đã được đăng ký.");
             }
 
+            string cleanPhone = phone.Trim();
             string passwordHash = BCrypt.Net.BCrypt.HashPassword(password);
 
             var newUser = new User
             {
                 Name = name.Trim(),
-                Phone = phone.Trim(),
+                Phone = cleanPhone,
                 PasswordHash = passwordHash,
                 Role = role,
                 Status = Enum.UserStatus.Active,

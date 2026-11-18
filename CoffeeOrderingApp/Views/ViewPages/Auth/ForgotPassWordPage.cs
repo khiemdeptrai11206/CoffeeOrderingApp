@@ -91,7 +91,7 @@ public partial class ForgotPassWordPage : AuthPageBase, IForgotPasswordView
             Font = AppTheme.Typography.Regular(10),
             Location = new Point(0, y + 10)
         };
-        back.LinkClicked += (_, _) => { if (_step == 1) Close(); else ShowStep(_step - 1); };
+        back.LinkClicked += (_, _) => { if (_step == 1) RequestBackToHost(); else ShowStep(_step - 1); };
         ContentPanel.Controls.Add(back);
 
         ContentPanel.Size = new Size(AppTheme.Sizes.ContentWidth, back.Bottom + 16);
@@ -340,6 +340,6 @@ public partial class ForgotPassWordPage : AuthPageBase, IForgotPasswordView
 
     public void CloseView()
     {
-        Close();
+        RequestBackToHost();
     }
 }
