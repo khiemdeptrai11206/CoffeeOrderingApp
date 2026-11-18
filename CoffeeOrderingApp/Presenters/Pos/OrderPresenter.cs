@@ -21,9 +21,12 @@ public class OrderPresenter
     private string _searchKeyword = "";
 
     public event EventHandler? BackRequested;
-    public event EventHandler<int?>? OrderSavedForCheckout;
 
-    public OrderPresenter(IOrderView view, TableDto table)
+    public OrderPresenter(
+        IOrderView view,
+        TableDto table,
+        List<CartItemDto>? initialCartItems = null,
+        string? initialNote = null)
     {
         _view = view ?? throw new ArgumentNullException(nameof(view));
         _table = table ?? throw new ArgumentNullException(nameof(table));
@@ -39,10 +42,10 @@ public class OrderPresenter
         _view.CartCleared += OnCartCleared;
         _view.CheckoutClicked += OnCheckoutClicked;
 
-        InitData();
+        InitData(initialCartItems, initialNote);
     }
 
-    private void InitData()
+    private void InitData(List<CartItemDto>? initialCartItems, string? initialNote)
     {
         try
         {
@@ -55,14 +58,17 @@ public class OrderPresenter
             _selectedCategoryId = _categories.FirstOrDefault()?.Id ?? 0;
 
             _cartItems.Clear();
-            var (_, note, existingItems) = _orderService.GetCurrentOrderByTable(_table.Id);
-            if (existingItems.Count > 0)
+            if (initialCartItems != null)
             {
-                _cartItems.AddRange(existingItems);
+                _cartItems.AddRange(initialCartItems);
+                if (initialNote != null)
+                {
+                    _view.NoteText = initialNote;
+                }
             }
-            if (!string.IsNullOrWhiteSpace(note))
+            else if (!string.IsNullOrWhiteSpace(_table.Note))
             {
-                _view.NoteText = note;
+                _view.NoteText = _table.Note;
             }
 
             _view.DisplayCategories(_categories, _selectedCategoryId);
@@ -155,27 +161,6 @@ public class OrderPresenter
         if (!_cartItems.Any())
         {
             _view.ShowMessage("Giỏ hàng đang trống! Vui lòng chọn món trước khi kiểm tra đơn.");
-            return;
-        }
-
-        try
-        {
-            var (success, message, orderId) = _orderService.SaveOrderDetails(
-                _table.Id,
-                _cartItems,
-                _view.NoteText);
-
-            if (!success)
-            {
-                _view.ShowMessage(message);
-                return;
-            }
-
-            OrderSavedForCheckout?.Invoke(this, orderId);
-        }
-        catch (Exception ex)
-        {
-            _view.ShowMessage($"Không thể lưu chi tiết đơn hàng: {ex.Message}");
         }
     }
 

@@ -89,16 +89,19 @@ public partial class MainLayoutForm : Form
         NavigateTo(page);
     }
 
-    private void ShowOrderPage(TableDto table)
+    private void ShowOrderPage(
+        TableDto table,
+        List<CartItemDto>? existingCartItems = null,
+        string? existingNote = null)
     {
         topBar.HistorySelected = false;
         var page = new OrderPage();
-        var presenter = new OrderPresenter(page, table);
+        var presenter = new OrderPresenter(page, table, existingCartItems, existingNote);
 
         presenter.BackRequested += (_, _) => ShowTablesPage();
 
-        presenter.OrderSavedForCheckout += (_, orderId) =>
-            ShowConfirmOrderPage(table, page.CartItems.ToList(), page.NoteText, orderId);
+        page.CheckoutRequested += (_, _) =>
+            ShowConfirmOrderPage(table, page.CartItems.ToList(), page.NoteText);
 
         NavigateTo(page);
     }
@@ -120,7 +123,12 @@ public partial class MainLayoutForm : Form
 
         var page = new ConfirmOrderPage(table, orderDetails, note, orderId);
 
-        page.BackRequested += (_, _) => ShowOrderPage(table);
+        page.BackRequested += (_, _) =>
+        {
+            var remainingIds = orderDetails.Select(d => d.ProductId).ToHashSet();
+            var updatedCart = cartItems.Where(c => remainingIds.Contains(c.ProductId)).ToList();
+            ShowOrderPage(table, updatedCart, note);
+        };
 
         page.OrderSubmitted += (_, _) =>
         {

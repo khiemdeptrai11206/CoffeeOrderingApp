@@ -5,6 +5,7 @@ using System.Linq;
 using System.Windows.Forms;
 using AppQuanLyQuanCaPhe.Data;
 using AppQuanLyQuanCaPhe.Models.Entities;
+using AppQuanLyQuanCaPhe.Service;
 using CoffeeOrderingApp.Models.DTO;
 using CoffeeOrderingApp.Utils;
 using Microsoft.EntityFrameworkCore;
@@ -17,10 +18,12 @@ public partial class ConfirmOrderPage : UserControl
 {
     private static readonly CultureInfo ViCulture = CultureInfo.GetCultureInfo("vi-VN");
 
+    private readonly OrderService _orderService = new();
     private readonly int? _orderId;
     private readonly TableDto? _selectedTable;
     private readonly List<OrderDetail>? _passedCartItems;
     private readonly string? _orderNote;
+    private List<OrderDetail> _currentDetails = new();
 
     public event EventHandler? BackRequested;
 
@@ -45,7 +48,53 @@ public partial class ConfirmOrderPage : UserControl
     private void WireEvents()
     {
         _btnBack.Click += (_, _) => BackRequested?.Invoke(this, EventArgs.Empty);
-        _btnSaveAndSend.Click += (_, _) => OrderSubmitted?.Invoke(this, EventArgs.Empty);
+        _btnSaveAndSend.Click += OnSaveAndSendClicked;
+    }
+
+    private void OnSaveAndSendClicked(object? sender, EventArgs e)
+    {
+        if (_currentDetails.Count == 0)
+        {
+            MessageBox.Show(
+                this,
+                "Đơn hàng chưa có món nào! Vui lòng quay lại chọn món.",
+                "Thông báo",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+            return;
+        }
+
+        if (_selectedTable != null && _selectedTable.Id > 0)
+        {
+            var cartDtos = _currentDetails.Select(d => new CartItemDto
+            {
+                ProductId = d.ProductId,
+                ProductName = d.Product?.Name ?? $"Món #{d.ProductId}",
+                UnitPrice = d.UnitPrice,
+                Quantity = d.Quantity
+            }).ToList();
+
+            var (success, message, _) = _orderService.SaveOrderDetails(
+                _selectedTable.Id,
+                _selectedTable.GuestCount,
+                cartDtos,
+                _orderNote);
+
+            if (!success)
+            {
+                MessageBox.Show(
+                    this,
+                    message,
+                    "Lỗi lưu đơn hàng",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                return;
+            }
+
+            _selectedTable.IsOccupied = true;
+        }
+
+        OrderSubmitted?.Invoke(this, EventArgs.Empty);
     }
 
     private void LoadDataFromDatabase()
@@ -165,6 +214,7 @@ public partial class ConfirmOrderPage : UserControl
         List<OrderDetail> details,
         string? note)
     {
+        _currentDetails = details;
         _lblTableValue.Text = tableName;
         _lblGuestValue.Text = $"{guestCount} khách";
         _lblStaffValue.Text = staffName;
@@ -192,13 +242,20 @@ public partial class ConfirmOrderPage : UserControl
 
             string subNote = BuildItemDescription(item, note);
 
+            var currentItem = item;
             var row = BuildOrderItemRow(
                 index++,
                 productName,
                 subNote,
                 item.Quantity,
                 FormatMoney(lineTotal),
-                rowWidth);
+                rowWidth,
+                () =>
+                {
+                    details.Remove(currentItem);
+                    _passedCartItems?.Remove(currentItem);
+                    RenderOrderToUi(tableName, guestCount, staffName, timeText, details, note);
+                });
 
             _flpItems.Controls.Add(row);
         }

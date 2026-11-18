@@ -260,7 +260,7 @@ partial class ConfirmOrderPage
     }
 
     public Panel BuildOrderItemRow(
-        int index, string name, string note, int quantity, string totalPrice, int width = 640)
+        int index, string name, string note, int quantity, string totalPrice, int width = 640, Action? onDelete = null)
     {
         var row = new Panel
         {
@@ -330,6 +330,10 @@ partial class ConfirmOrderPage
         };
 
         var btnDelete = CreateActionButton("Xóa", DeleteSoftBg, RedAccent);
+        if (onDelete != null)
+        {
+            btnDelete.Click += (_, _) => onDelete();
+        }
 
         var bottomDivider = new Panel
         {

@@ -12,4 +12,5 @@ public class TableDto
     public int FloorId { get; set; }
     public int GuestCount { get; set; }     
     public int MinutesOccupied { get; set; } 
+    public string? Note { get; set; }
 }

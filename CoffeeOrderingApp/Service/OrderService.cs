@@ -84,6 +84,7 @@ public class OrderService
 
     public (bool Success, string Message, int? OrderId) SaveOrderDetails(
         int tableId,
+        int guestCount,
         List<CartItemDto> cartItems,
         string? note)
     {
@@ -122,8 +123,8 @@ public class OrderService
             openOrder = new Order
             {
                 StaffId = staff.Id,
-                GuestCount = table.Capacity > 0 ? table.Capacity : 1,
-                Note = note,
+                GuestCount = guestCount > 0 ? guestCount : (table.Capacity > 0 ? table.Capacity : 1),
+                Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim(),
                 OrderType = Enum.OrderType.DineIn,
                 Status = Enum.OrderStatus.Unpaid,
                 CreatedAt = DateTime.Now
@@ -134,10 +135,11 @@ public class OrderService
         }
         else
         {
-            if (!string.IsNullOrWhiteSpace(note))
+            if (guestCount > 0)
             {
-                openOrder.Note = note.Trim();
+                openOrder.GuestCount = guestCount;
             }
+            openOrder.Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
             openOrder.UpdatedAt = DateTime.Now;
 
             if (openOrder.OrderDetails.Count > 0)
