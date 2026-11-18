@@ -10,6 +10,8 @@ public partial class TablesPage : UserControl, ITablesView
 
     public event EventHandler<int>? FloorSelected;
     public event EventHandler<TableDto>? TableSelected;
+    public event EventHandler? TransferRequested;
+    public event EventHandler? MergeRequested;
 
     public TablesPage()
     {
@@ -19,6 +21,8 @@ public partial class TablesPage : UserControl, ITablesView
         ApplyFonts();
 
         floorPanel.TableClicked += (s, data) => TableSelected?.Invoke(this, data);
+        btnTransfer.Click += (_, _) => TransferRequested?.Invoke(this, EventArgs.Empty);
+        btnMerge.Click += (_, _) => MergeRequested?.Invoke(this, EventArgs.Empty);
 
         btnFloor1.CheckedChanged += OnFloorChecked;
         btnFloor2.CheckedChanged += OnFloorChecked;

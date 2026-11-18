@@ -138,7 +138,22 @@ public partial class LoginPage : AuthPageBase, ILoginView
 
     public void NavigateToMain()
     {
-        Hide();
+        if (UserSession.CurrentUser?.Role == CoffeeOrderingApp.Utils.Enum.UserRole.Manager)
+        {
+            var dashboard = new CoffeeOrderingApp.Views.Admin.DashboardPage();
+            var dashboardPresenter = new DashboardPresenter(dashboard, new DashboardService(), new AuthService());
+            dashboard.Disposed += (_, _) => dashboardPresenter.Dispose();
+            dashboard.LoggedOut += (_, _) =>
+            {
+                ResetForm();
+                Show();
+                Activate();
+            };
+            dashboard.Show();
+            Hide();
+            return;
+        }
+
         var mainLayout = new CoffeeOrderingApp.Views.POS.MainLayoutForm();
         mainLayout.LoggedOut += (_, _) =>
         {
@@ -147,6 +162,7 @@ public partial class LoginPage : AuthPageBase, ILoginView
             Activate();
         };
         mainLayout.Show();
+        Hide();
     }
 
     private void ResetForm()

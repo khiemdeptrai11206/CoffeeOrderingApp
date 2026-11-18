@@ -12,6 +12,7 @@ public partial class MainLayoutForm : Form
     private readonly TablesPage _tablesPage;
     private readonly TablesPresenter _tablesPresenter;
     private readonly HistoryPage _historyPage;
+    private readonly MyOrdersPresenter _historyPresenter;
 
     public event EventHandler? LoggedOut;
 
@@ -22,6 +23,7 @@ public partial class MainLayoutForm : Form
         _tablesPage = new TablesPage();
         _tablesPresenter = new TablesPresenter(_tablesPage);
         _historyPage = new HistoryPage();
+        _historyPresenter = new MyOrdersPresenter(_historyPage, new AppQuanLyQuanCaPhe.Service.MyOrdersService());
 
         ApplyUserProfile();
         WireTopBar();
@@ -56,6 +58,7 @@ public partial class MainLayoutForm : Form
 
     private void DisposeCachedPages()
     {
+        _historyPresenter.Dispose();
         if (_tablesPage.Parent == null) _tablesPage.Dispose();
         if (_historyPage.Parent == null) _historyPage.Dispose();
     }
@@ -63,6 +66,8 @@ public partial class MainLayoutForm : Form
     private void WireNavigation()
     {
         _tablesPresenter.OpenTableRequested += (_, table) => ShowOpenTablePage(table);
+        _tablesPage.TransferRequested += (_, _) => ShowTransferTablePage();
+        _tablesPage.MergeRequested += (_, _) => ShowMergeTablesPage();
     }
 
     private void ShowTablesPage()
@@ -71,6 +76,27 @@ public partial class MainLayoutForm : Form
 
         _tablesPresenter.RefreshTables();
         NavigateTo(_tablesPage);
+        Text = "CoffeeOrderingApp - Sơ đồ bàn";
+    }
+
+    private void ShowTransferTablePage()
+    {
+        topBar.HistorySelected = false;
+        var page = new TransferTablePage();
+        page.BackRequested += (_, _) => ShowTablesPage();
+        NavigateTo(page);
+        Text = "CoffeeOrderingApp - Chuyển bàn";
+    }
+
+    private void ShowMergeTablesPage()
+    {
+        topBar.HistorySelected = false;
+        var page = new MergeTablesPage();
+        var presenter = new Presenters.POS.MergeTablesPresenter(page, new AppQuanLyQuanCaPhe.Service.MergeTablesService());
+        page.Disposed += (_, _) => presenter.Dispose();
+        page.BackRequested += (_, _) => ShowTablesPage();
+        NavigateTo(page);
+        Text = "CoffeeOrderingApp - Gộp bàn";
     }
 
     private void ShowOpenTablePage(TableDto table)
@@ -145,11 +171,12 @@ public partial class MainLayoutForm : Form
         Text = $"CoffeeOrderingApp - Xác nhận đơn bàn {table.Name}";
     }
 
-    private void ShowHistoryPage()
+    private async void ShowHistoryPage()
     {
         topBar.HistorySelected = true;
         NavigateTo(_historyPage);
-        Text = "CoffeeOrderingApp - Lịch sử đơn";
+        Text = "CoffeeOrderingApp - Đơn của tôi";
+        await _historyPresenter.LoadAsync();
     }
 
     private void WireTopBar()
