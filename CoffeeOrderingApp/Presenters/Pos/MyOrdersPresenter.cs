@@ -1,0 +1,94 @@
+using AppQuanLyQuanCaPhe.Service;
+using AppQuanLyQuanCaPhe.Views.ViewInterfaces;
+using CoffeeOrderingApp.Models.DTO;
+using CoffeeOrderingApp.Utils;
+
+namespace CoffeeOrderingApp.Presenters.POS;
+
+public sealed class MyOrdersPresenter : IDisposable
+{
+    private readonly IMyOrdersView _view;
+    private readonly MyOrdersService _service;
+    private readonly CancellationTokenSource _lifetime = new();
+    private MyOrdersDto? _data;
+    private bool _isLoading;
+    private bool _disposed;
+
+    public MyOrdersPresenter(IMyOrdersView view, MyOrdersService service)
+    {
+        _view = view ?? throw new ArgumentNullException(nameof(view));
+        _service = service ?? throw new ArgumentNullException(nameof(service));
+        _view.LoadRequested += OnLoadRequested;
+        _view.FilterRequested += OnLoadRequested;
+        _view.ActiveOrderSelected += OnActiveOrderSelected;
+        _view.ViewClosed += OnViewClosed;
+    }
+
+    private async void OnLoadRequested(object? sender, EventArgs e) => await LoadAsync();
+
+    public async Task LoadAsync()
+    {
+        if (_disposed || _isLoading) return;
+        _isLoading = true;
+        try
+        {
+            var user = UserSession.CurrentUser;
+            if (user == null)
+            {
+                _data = null;
+                _view.ShowLoadError("Vui lòng đăng nhập để xem đơn hàng của bạn.");
+                return;
+            }
+            int? selectedId = _view.SelectedActiveOrderId;
+            _view.ShowUserName(user.Name);
+            _view.SetLoading(true);
+            var data = await _service.LoadAsync(user.Id, user.Role,
+                _view.SelectedPeriod, _view.SearchText, DateTime.Now, _lifetime.Token);
+            if (_disposed) return;
+            // Nếu người dùng đã đăng xuất trong lúc tải, không hiển thị dữ liệu cũ.
+            if (UserSession.CurrentUser?.Id != user.Id)
+            {
+                _data = null;
+                _view.ShowLoadError("Phiên đăng nhập đã thay đổi. Vui lòng mở lại trang.");
+                return;
+            }
+            _data = data;
+            _view.ShowOrders(data);
+            _view.ShowActiveOrder(data.ActiveOrders.FirstOrDefault(o => o.Header.Id == selectedId)
+                ?? data.ActiveOrders.FirstOrDefault());
+        }
+        catch (OperationCanceledException) when (_disposed) { }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Trace.TraceError("My orders load failed: {0}", ex);
+            _data = null;
+            if (!_disposed)
+                _view.ShowLoadError("Không thể tải đơn hàng. Vui lòng kiểm tra database và thử lại.");
+        }
+        finally
+        {
+            _isLoading = false;
+            if (!_disposed) _view.SetLoading(false);
+        }
+    }
+
+    private void OnActiveOrderSelected(object? sender, EventArgs e)
+    {
+        if (_disposed || _isLoading || _data == null) return;
+        _view.ShowActiveOrder(_data.ActiveOrders.FirstOrDefault(o => o.Header.Id == _view.SelectedActiveOrderId));
+    }
+
+    private void OnViewClosed(object? sender, EventArgs e) => Dispose();
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        _view.LoadRequested -= OnLoadRequested;
+        _view.FilterRequested -= OnLoadRequested;
+        _view.ActiveOrderSelected -= OnActiveOrderSelected;
+        _view.ViewClosed -= OnViewClosed;
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+    }
+}

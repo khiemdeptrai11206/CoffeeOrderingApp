@@ -5,9 +5,7 @@ using CoffeeOrderingApp.Views.ViewInterfaces;
 
 namespace CoffeeOrderingApp.Views.POS;
 
-/// <summary>
-/// Trang mở bàn - UserControl được host trong MainLayoutForm.contentPanel
-/// </summary>
+
 public partial class OpenTablePage : UserControl, IOpenTableView
 {
     private int _tableId;
