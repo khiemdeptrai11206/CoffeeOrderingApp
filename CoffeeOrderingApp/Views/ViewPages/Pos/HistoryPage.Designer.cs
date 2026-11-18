@@ -31,14 +31,14 @@ public partial class HistoryPage
         SuspendLayout();
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
-        BackColor = Ui.Page;
+        BackColor = AppTheme.Colors.PageCream;
 
         var content = new Panel
         {
             Dock = DockStyle.Fill,
             AutoScroll = true,
             Padding = new Padding(44, 28, 44, 24),
-            BackColor = Ui.Page
+            BackColor = AppTheme.Colors.PageCream
         };
 
         var layout = new TableLayoutPanel
@@ -48,7 +48,7 @@ public partial class HistoryPage
             RowCount = 4,
             Height = 48 + 38 + 82 + OrderTableHeight,
             Margin = Padding.Empty,
-            BackColor = Ui.Page
+            BackColor = AppTheme.Colors.PageCream
         };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
@@ -56,9 +56,9 @@ public partial class HistoryPage
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 82));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, OrderTableHeight));
 
-        layout.Controls.Add(CreateLabel("Đơn của tôi", AppTheme.Typography.Display(26F), Ui.Ink), 0, 0);
+        layout.Controls.Add(CreateLabel("Đơn của tôi", AppTheme.Typography.Display(26F), AppTheme.Colors.InkBorder), 0, 0);
         layout.Controls.Add(CreateLabel("Xem lại những lần bạn đã ghé quán",
-            AppTheme.Typography.Regular(10.5F), Ui.Muted), 0, 1);
+            AppTheme.Typography.Regular(10.5F), AppTheme.Colors.TextMuted), 0, 1);
         layout.Controls.Add(BuildFilters(), 0, 2);
         layout.Controls.Add(BuildOrderTable(), 0, 3);
 
@@ -83,8 +83,8 @@ public partial class HistoryPage
             DropDownStyle = ComboBoxStyle.DropDownList,
             Dock = DockStyle.Top,
             Font = inputFont,
-            BackColor = Ui.Paper,
-            ForeColor = Ui.Muted
+            BackColor = AppTheme.Colors.PaperCream,
+            ForeColor = AppTheme.Colors.TextMuted
         };
         period.Items.Add("Tất cả");
         period.SelectedIndex = 0;
@@ -92,7 +92,7 @@ public partial class HistoryPage
         var periodBox = new Panel
         {
             Size = new Size(164, 44),
-            BackColor = Ui.Paper,
+            BackColor = AppTheme.Colors.PaperCream,
             BorderStyle = BorderStyle.FixedSingle,
             Padding = new Padding(36, 8, 8, 0),
             Margin = new Padding(0, 0, 12, 0)
@@ -100,8 +100,8 @@ public partial class HistoryPage
         periodBox.Controls.Add(period);
         periodBox.Paint += (_, e) =>
         {
-            Ui.Quality(e.Graphics);
-            using var pen = new Pen(Ui.Muted, 1.5F);
+            AppTheme.Drawing.Quality(e.Graphics);
+            using var pen = new Pen(AppTheme.Colors.TextMuted, 1.5F);
             e.Graphics.DrawRectangle(pen, 13, 14, 15, 14);
             e.Graphics.DrawLine(pen, 13, 19, 28, 19);
             e.Graphics.DrawLine(pen, 17, 12, 17, 17);
@@ -111,7 +111,7 @@ public partial class HistoryPage
         var searchBox = new Panel
         {
             Size = new Size(365, 44),
-            BackColor = Ui.Paper,
+            BackColor = AppTheme.Colors.PaperCream,
             BorderStyle = BorderStyle.FixedSingle,
             Padding = new Padding(35, 11, 12, 0),
             Margin = new Padding(0, 0, 12, 0)
@@ -121,15 +121,15 @@ public partial class HistoryPage
             Dock = DockStyle.Top,
             PlaceholderText = "Tìm mã hóa đơn, tên bàn...",
             BorderStyle = BorderStyle.None,
-            BackColor = Ui.Paper,
-            ForeColor = Ui.Ink,
+            BackColor = AppTheme.Colors.PaperCream,
+            ForeColor = AppTheme.Colors.InkBorder,
             Font = inputFont
         });
 
         searchBox.Paint += (_, e) =>
         {
-            Ui.Quality(e.Graphics);
-            using var pen = new Pen(Ui.Muted, 1.5F);
+            AppTheme.Drawing.Quality(e.Graphics);
+            using var pen = new Pen(AppTheme.Colors.TextMuted, 1.5F);
             e.Graphics.DrawEllipse(pen, 13, 13, 11, 11);
             e.Graphics.DrawLine(pen, 22, 22, 27, 27);
         };
@@ -140,16 +140,16 @@ public partial class HistoryPage
             Size = new Size(154, 51),
             Margin = Padding.Empty,
             Font = AppTheme.Typography.SemiBold(10.5F),
-            BackColor = Ui.Page,
-            ForeColor = Ui.Ink,
+            BackColor = AppTheme.Colors.PageCream,
+            ForeColor = AppTheme.Colors.InkBorder,
             FlatStyle = FlatStyle.Flat,
             Cursor = Cursors.Hand,
             UseVisualStyleBackColor = false
         };
         filter.FlatAppearance.BorderSize = 2;
-        filter.FlatAppearance.BorderColor = Ui.Ink;
-        filter.FlatAppearance.MouseOverBackColor = Ui.Page;
-        filter.FlatAppearance.MouseDownBackColor = Ui.Page;
+        filter.FlatAppearance.BorderColor = AppTheme.Colors.InkBorder;
+        filter.FlatAppearance.MouseOverBackColor = AppTheme.Colors.PageCream;
+        filter.FlatAppearance.MouseDownBackColor = AppTheme.Colors.PageCream;
         filters.Controls.AddRange(new Control[] { periodBox, searchBox, filter });
         return filters;
     }
@@ -162,15 +162,15 @@ public partial class HistoryPage
             Height = OrderTableHeight,
             Padding = new Padding(2, 2, 8, 8),
             Margin = Padding.Empty,
-            BackColor = Ui.Page
+            BackColor = AppTheme.Colors.PageCream
         };
         frame.Paint += (_, e) =>
         {
-            Ui.Quality(e.Graphics);
+            AppTheme.Drawing.Quality(e.Graphics);
             if (frame.ClientSize.Width > 8 && frame.ClientSize.Height > 8)
             {
-                Ui.Box(e.Graphics, new RectangleF(0, 0, frame.ClientSize.Width - 6,
-                    frame.ClientSize.Height - 6), Ui.Paper, 2, 6, 4);
+                AppTheme.Drawing.Box(e.Graphics, new RectangleF(0, 0, frame.ClientSize.Width - 6,
+                    frame.ClientSize.Height - 6), AppTheme.Colors.PaperCream, 2, 6, 4);
             }
         };
 
@@ -180,7 +180,7 @@ public partial class HistoryPage
             Margin = Padding.Empty,
             ColumnCount = Headers.Length,
             RowCount = SampleOrders.Length + 1,
-            BackColor = Ui.Paper
+            BackColor = AppTheme.Colors.PaperCream
         };
         foreach (float width in new[] { 19.5F, 25.5F, 10.5F, 17.5F, 20F, 7F })
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, width));
@@ -195,8 +195,8 @@ public partial class HistoryPage
 
         for (int column = 0; column < Headers.Length; column++)
         {
-            var heading = CreateCell(Headers[column], headerFont, Ui.Muted);
-            heading.BackColor = Ui.FloorCream;
+            var heading = CreateCell(Headers[column], headerFont, AppTheme.Colors.TextMuted);
+            heading.BackColor = AppTheme.Colors.FloorCream;
             grid.Controls.Add(heading, column, 0);
         }
 
@@ -205,7 +205,7 @@ public partial class HistoryPage
             for (int column = 0; column < Headers.Length - 1; column++)
             {
                 var font = column is 0 or 3 ? boldFont : regularFont;
-                var color = column == 0 ? Ui.Teal : Ui.Ink;
+                var color = column == 0 ? AppTheme.Colors.TealPrimary : AppTheme.Colors.InkBorder;
                 grid.Controls.Add(CreateCell(SampleOrders[row][column], font, color), column, row + 1);
             }
 
@@ -239,15 +239,15 @@ public partial class HistoryPage
 
     private static void DrawRowRule(Graphics graphics, Size size)
     {
-        using var pen = new Pen(Ui.Ink) { DashStyle = DashStyle.Dot };
+        using var pen = new Pen(AppTheme.Colors.InkBorder) { DashStyle = DashStyle.Dot };
         graphics.DrawLine(pen, 0, size.Height - 1, size.Width, size.Height - 1);
     }
 
     private static void DrawEye(Graphics graphics, Size size)
     {
         DrawRowRule(graphics, size);
-        Ui.Quality(graphics);
-        using var pen = new Pen(Ui.Teal, 1.5F);
+        AppTheme.Drawing.Quality(graphics);
+        using var pen = new Pen(AppTheme.Colors.TealPrimary, 1.5F);
         float x = size.Width / 2F, y = size.Height / 2F;
         using var path = new GraphicsPath();
         path.AddBezier(x - 9, y, x - 4, y - 8, x + 4, y - 8, x + 9, y);

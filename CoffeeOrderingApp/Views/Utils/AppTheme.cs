@@ -1,3 +1,6 @@
+using System.Drawing.Drawing2D;
+using System.Drawing.Text;
+
 namespace CoffeeOrderingApp.Utils;
 
 public static class AppTheme
@@ -42,7 +45,12 @@ public static class AppTheme
         public static readonly Color RoleBadgeBackground = Color.FromArgb(220, 235, 230);
         public static readonly Color TipBackground = Color.FromArgb(231, 216, 184);
         public static readonly Color TipText = Color.FromArgb(105, 95, 85);
-        
+
+        // Bảng màu sàn quán
+        public static readonly Color PageCream = Color.FromArgb(244, 235, 217);   // #F4EBD9
+        public static readonly Color PaperCream = Color.FromArgb(255, 250, 240);  // #FFFAF0
+        public static readonly Color FloorCream = Color.FromArgb(239, 227, 202);  // #EFE3CA
+        public static readonly Color TabTrack = Color.FromArgb(232, 217, 190);    // #E8D9BE
     }
 
     public static class Typography
@@ -95,6 +103,58 @@ public static class AppTheme
 
         public static Font Emoji(float size, GraphicsUnit unit = GraphicsUnit.Point) =>
             GetFont("Segoe UI Emoji", size, FontStyle.Regular, unit);
+    }
+
+    public static class Drawing
+    {
+        public static void Quality(Graphics g)
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+        }
+
+        public static GraphicsPath RoundRect(RectangleF r, float radius)
+        {
+            var p = new GraphicsPath();
+            if (radius <= 0.5f)
+            {
+                p.AddRectangle(r);
+                return p;
+            }
+            float d = Math.Min(radius * 2f, Math.Min(r.Width, r.Height));
+            p.AddArc(r.X, r.Y, d, d, 180, 90);
+            p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+            p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+            p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+            p.CloseFigure();
+            return p;
+        }
+
+        public static void Fill(Graphics g, RectangleF r, Color c, float radius = 0)
+        {
+            using var b = new SolidBrush(c);
+            using var p = RoundRect(r, radius);
+            g.FillPath(b, p);
+        }
+
+        public static void Box(Graphics g, RectangleF body, Color fill, float borderW, float shadow, float radius = 0)
+        {
+            if (shadow > 0)
+            {
+                var sr = body;
+                sr.Offset(shadow, shadow);
+                Fill(g, sr, Colors.InkBorder, radius);
+            }
+            Fill(g, body, fill, radius);
+            if (borderW > 0)
+            {
+                var inner = RectangleF.Inflate(body, -borderW / 2f, -borderW / 2f);
+                using var pen = new Pen(Colors.InkBorder, borderW) { LineJoin = LineJoin.Miter };
+                using var p = RoundRect(inner, Math.Max(0, radius - borderW / 2f));
+                g.DrawPath(pen, p);
+            }
+        }
     }
 
     public static class Sizes

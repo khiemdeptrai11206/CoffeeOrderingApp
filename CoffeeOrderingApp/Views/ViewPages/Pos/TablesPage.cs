@@ -31,7 +31,7 @@ public partial class TablesPage : UserControl, ITablesView
     private void OnFloorChecked(object? sender, EventArgs e)
     {
         foreach (var b in new[] { btnFloor1, btnFloor2, btnFloor3 })
-            b.ForeColor = b.Checked ? Color.White : Ui.Ink;
+            b.ForeColor = b.Checked ? Color.White : AppTheme.Colors.InkBorder;
     }
 
     public void DisplayTables(List<TableDto> tables)
