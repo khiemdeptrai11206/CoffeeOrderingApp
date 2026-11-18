@@ -267,20 +267,10 @@ public partial class OrderPage
         {
             Dock = DockStyle.Top,
             Height = 115,
-            BackColor = AppTheme.Colors.PrimaryLight
+            BackColor = AppTheme.Colors.RedAccent
         };
 
-        topColor.Paint += (s, e) =>
-        {
-            TextRenderer.DrawText(
-                e.Graphics,
-                shortName,
-                ThemeFont(23F, bold: true),
-                topColor.ClientRectangle,
-                AppTheme.Colors.Primary,
-                TextFormatFlags.HorizontalCenter |
-                TextFormatFlags.VerticalCenter);
-        };
+      
 
         // Add button
         var btnAdd = new Button
