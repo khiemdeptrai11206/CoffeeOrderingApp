@@ -6,6 +6,9 @@ namespace CoffeeOrderingApp.Views.POS;
 
 public partial class TablesPage : UserControl, ITablesView
 {
+    private bool _isUpdatingFloors;
+
+    public event EventHandler<int>? FloorSelected;
     public event EventHandler<TableDto>? TableSelected;
 
     public TablesPage()
@@ -30,8 +33,55 @@ public partial class TablesPage : UserControl, ITablesView
 
     private void OnFloorChecked(object? sender, EventArgs e)
     {
+        UpdateFloorButtonsStyle();
+
+        if (_isUpdatingFloors) return;
+
+        if (sender is RadioButton { Checked: true, Tag: int floorId })
+        {
+            FloorSelected?.Invoke(this, floorId);
+        }
+    }
+
+    private void UpdateFloorButtonsStyle()
+    {
         foreach (var b in new[] { btnFloor1, btnFloor2, btnFloor3 })
+        {
             b.ForeColor = b.Checked ? Color.White : AppTheme.Colors.InkBorder;
+        }
+    }
+
+    public void DisplayFloors(List<FloorDto> floors, int selectedFloorId)
+    {
+        _isUpdatingFloors = true;
+        try
+        {
+            var buttons = new[] { btnFloor1, btnFloor2, btnFloor3 };
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                var btn = buttons[i];
+                if (i < floors.Count)
+                {
+                    var floor = floors[i];
+                    btn.Visible = true;
+                    btn.Tag = floor.Id;
+                    btn.Text = $"{floor.Name} · {floor.TableCount} bàn";
+                    btn.Checked = floor.Id == selectedFloorId;
+                }
+                else
+                {
+                    btn.Visible = false;
+                    btn.Tag = null;
+                    btn.Checked = false;
+                }
+            }
+
+            UpdateFloorButtonsStyle();
+        }
+        finally
+        {
+            _isUpdatingFloors = false;
+        }
     }
 
     public void DisplayTables(List<TableDto> tables)

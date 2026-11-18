@@ -97,20 +97,28 @@ public partial class MainLayoutForm : Form
 
         presenter.BackRequested += (_, _) => ShowTablesPage();
 
-        page.CheckoutRequested += (_, _) =>
-            ShowConfirmOrderPage(table, page.CartItems.ToList(), page.NoteText);
+        presenter.OrderSavedForCheckout += (_, orderId) =>
+            ShowConfirmOrderPage(table, page.CartItems.ToList(), page.NoteText, orderId);
 
         NavigateTo(page);
     }
 
     private void ShowConfirmOrderPage(
         TableDto table,
-        List<AppQuanLyQuanCaPhe.Models.Entities.OrderDetail> cartItems,
-        string? note)
+        List<CartItemDto> cartItems,
+        string? note,
+        int? orderId = null)
     {
         topBar.HistorySelected = false;
 
-        var page = new ConfirmOrderPage(table, cartItems, note);
+        var orderDetails = cartItems.Select(item => new AppQuanLyQuanCaPhe.Models.Entities.OrderDetail
+        {
+            ProductId = item.ProductId,
+            Quantity = item.Quantity,
+            UnitPrice = item.UnitPrice
+        }).ToList();
+
+        var page = new ConfirmOrderPage(table, orderDetails, note, orderId);
 
         page.BackRequested += (_, _) => ShowOrderPage(table);
 

@@ -1,23 +1,25 @@
-using System.Globalization;
-using AppQuanLyQuanCaPhe.Models.Entities;
-using CoffeeOrderingApp.Views.ViewInterfaces;
 using System.ComponentModel;
+using System.Globalization;
+using System.Reflection;
+using CoffeeOrderingApp.Models.DTO;
+using CoffeeOrderingApp.Views.ViewInterfaces;
 
 namespace CoffeeOrderingApp.Views.POS;
-
 
 public partial class OrderPage : UserControl, IOrderView
 {
     private static readonly CultureInfo VietnameseCulture = CultureInfo.GetCultureInfo("vi-VN");
-    private string _tableId = string.Empty;
+    private static readonly Dictionary<string, Image?> ImageCache = new(StringComparer.OrdinalIgnoreCase);
 
+    private string _tableId = string.Empty;
+    private List<CartItemDto> _currentCartItems = new();
 
     public event EventHandler? BackClicked;
-    public event EventHandler<Category>? CategorySelected;
+    public event EventHandler<CategoryDto>? CategorySelected;
     public event EventHandler<string>? SearchTextChanged;
-    public event EventHandler<Product>? ProductAdded;
-    public event EventHandler<OrderDetail>? QuantityIncreased;
-    public event EventHandler<OrderDetail>? QuantityDecreased;
+    public event EventHandler<ProductDto>? ProductAdded;
+    public event EventHandler<CartItemDto>? QuantityIncreased;
+    public event EventHandler<CartItemDto>? QuantityDecreased;
     public event EventHandler? CartCleared;
     public event EventHandler? CheckoutClicked;
 
@@ -37,6 +39,8 @@ public partial class OrderPage : UserControl, IOrderView
         set => _txtNote.Text = value;
     }
 
+    public IReadOnlyList<CartItemDto> CartItems => _currentCartItems;
+
     public OrderPage()
     {
         InitializeComponent();
@@ -47,9 +51,15 @@ public partial class OrderPage : UserControl, IOrderView
     public void SetTableInfo(string tableId, int itemCount)
     {
         TableId = tableId;
+        if (_lblOrderSubtitle != null)
+        {
+            _lblOrderSubtitle.Text = string.IsNullOrWhiteSpace(tableId)
+                ? $"{itemCount} món đã chọn"
+                : $"Bàn {tableId} · {itemCount} món";
+        }
     }
 
-    public void DisplayCategories(List<Category> categories, int selectedCategoryId)
+    public void DisplayCategories(List<CategoryDto> categories, int selectedCategoryId)
     {
         ReplaceItems(_flpCategories, categories, category =>
         {
@@ -59,28 +69,26 @@ public partial class OrderPage : UserControl, IOrderView
         });
     }
 
-    public void DisplayProducts(List<Product> products)
+    public void DisplayProducts(List<ProductDto> products)
     {
         ReplaceItems(_flpProducts, products, product =>
             BuildProductCard(
                 GetInitials(product.Name),
                 product.Name,
                 FormatMoney(product.Price),
+                LoadProductImage(product.Image),
                 () => ProductAdded?.Invoke(this, product)));
     }
 
-    private List<OrderDetail> _currentCartItems = new();
-
-    public IReadOnlyList<OrderDetail> CartItems => _currentCartItems;
-
-    public void DisplayCart(List<OrderDetail> items, decimal subTotal, decimal grandTotal)
+    public void DisplayCart(List<CartItemDto> items, decimal subTotal, decimal grandTotal)
     {
         _currentCartItems = items;
         ReplaceItems(_flpOrderItems, items, item =>
             BuildOrderItem(
-                item.Product.Name,
+                item.ProductName,
                 FormatMoney(item.UnitPrice),
-                GetInitials(item.Product.Name),
+                GetInitials(item.ProductName),
+                LoadProductImage(item.Image),
                 item.Quantity,
                 () => QuantityDecreased?.Invoke(this, item),
                 () => QuantityIncreased?.Invoke(this, item)));
@@ -116,6 +124,55 @@ public partial class OrderPage : UserControl, IOrderView
     private void OnBackClicked(object? sender, EventArgs e)
     {
         BackClicked?.Invoke(this, EventArgs.Empty);
+    }
+
+    private static Image? LoadProductImage(string? imageFileName)
+    {
+        if (string.IsNullOrWhiteSpace(imageFileName))
+            return null;
+
+        string cleanName = Path.GetFileName(imageFileName.Trim());
+        if (ImageCache.TryGetValue(cleanName, out var cached))
+            return cached;
+
+        Image? loaded = null;
+
+        try
+        {
+            var assembly = Assembly.GetExecutingAssembly();
+            string resourceName = $"CoffeeOrderingApp.Resource.ProductImages.{cleanName}";
+            using var stream = assembly.GetManifestResourceStream(resourceName);
+            if (stream != null)
+            {
+                using var temp = Image.FromStream(stream);
+                loaded = new Bitmap(temp);
+            }
+            else
+            {
+                var candidatePaths = new[]
+                {
+                    Path.Combine(AppContext.BaseDirectory, "Resource", "ProductImages", cleanName),
+                    Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Resource", "ProductImages", cleanName))
+                };
+
+                foreach (var path in candidatePaths)
+                {
+                    if (File.Exists(path))
+                    {
+                        using var temp = Image.FromFile(path);
+                        loaded = new Bitmap(temp);
+                        break;
+                    }
+                }
+            }
+        }
+        catch
+        {
+            loaded = null;
+        }
+
+        ImageCache[cleanName] = loaded;
+        return loaded;
     }
 
     private static void ReplaceItems<T>(

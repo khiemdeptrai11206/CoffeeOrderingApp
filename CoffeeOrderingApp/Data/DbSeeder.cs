@@ -12,7 +12,11 @@ public class DbSeeder
         // -------------------------------------------------------------------
         SeedOrUpdateTables(db);
 
-        if (db.Users.Any()) return;  
+        if (db.Users.Any())
+        {
+            SeedOrUpdateProductImages(db);
+            return;
+        }
 
         var now = DateTime.Now;
 
@@ -49,13 +53,13 @@ public class DbSeeder
         db.Categories.AddRange(coffee, tea, smooth, cake);
 
         // Sản phẩm theo từng danh mục
-        var cfDen  = new Product { Category = coffee, Name = "Cà phê đen",     Price = 25000, Description = "Cà phê phin truyền thống", IsAvailable = true, Point = 2, CreatedAt = now };
-        var cfSua  = new Product { Category = coffee, Name = "Cà phê sữa",     Price = 29000, Description = "Cà phê phin với sữa đặc",   IsAvailable = true, Point = 3, CreatedAt = now };
-        var bacXiu = new Product { Category = coffee, Name = "Bạc xỉu",        Price = 32000, Description = "Nhiều sữa, ít cà phê",       IsAvailable = true, Point = 3, CreatedAt = now };
-        var traDao = new Product { Category = tea,    Name = "Trà đào cam sả", Price = 45000, Description = "Trà đào, cam, sả tươi",      IsAvailable = true, Point = 4, CreatedAt = now };
-        var traVai = new Product { Category = tea,    Name = "Trà vải",        Price = 42000, Description = "Trà vải thanh mát",          IsAvailable = true, Point = 4, CreatedAt = now };
-        var stBo   = new Product { Category = smooth, Name = "Sinh tố bơ",     Price = 48000, Description = "Bơ sáp xay sữa",             IsAvailable = true, Point = 5, CreatedAt = now };
-        var tiramisu = new Product { Category = cake, Name = "Bánh tiramisu",  Price = 55000, Description = "Bánh ngọt vị cà phê",        IsAvailable = true, Point = 5, CreatedAt = now };
+        var cfDen  = new Product { Category = coffee, Name = "Cà phê đen",     Price = 25000, Image = "cafe-den.png",       Description = "Cà phê phin truyền thống", IsAvailable = true, Point = 2, CreatedAt = now };
+        var cfSua  = new Product { Category = coffee, Name = "Cà phê sữa",     Price = 29000, Image = "cafe-sua.png",       Description = "Cà phê phin với sữa đặc",   IsAvailable = true, Point = 3, CreatedAt = now };
+        var bacXiu = new Product { Category = coffee, Name = "Bạc xỉu",        Price = 32000, Image = "bac-xiu.png",        Description = "Nhiều sữa, ít cà phê",       IsAvailable = true, Point = 3, CreatedAt = now };
+        var traDao = new Product { Category = tea,    Name = "Trà đào cam sả", Price = 45000, Image = "tra-dao-cam-sa.png", Description = "Trà đào, cam, sả tươi",      IsAvailable = true, Point = 4, CreatedAt = now };
+        var traVai = new Product { Category = tea,    Name = "Trà vải",        Price = 42000, Image = "tra-vai.png",        Description = "Trà vải thanh mát",          IsAvailable = true, Point = 4, CreatedAt = now };
+        var stBo   = new Product { Category = smooth, Name = "Sinh tố bơ",     Price = 48000, Image = "sinh-to-bo.png",     Description = "Bơ sáp xay sữa",             IsAvailable = true, Point = 5, CreatedAt = now };
+        var tiramisu = new Product { Category = cake, Name = "Bánh tiramisu",  Price = 55000, Image = "tiramisu.png",       Description = "Bánh ngọt vị cà phê",        IsAvailable = true, Point = 5, CreatedAt = now };
         var products = new[] { cfDen, cfSua, bacXiu, traDao, traVai, stBo, tiramisu };
         db.Products.AddRange(products);
 
@@ -114,6 +118,19 @@ public class DbSeeder
         {
             f2 = new Floor { Name = "Tầng 2" };
             db.Floors.Add(f2);
+            db.SaveChanges();
+        }
+
+        var f3 = db.Floors.FirstOrDefault(f => f.Name == "Tầng 3" || f.Name == "Sân thượng");
+        if (f3 == null)
+        {
+            f3 = new Floor { Name = "Tầng 3" };
+            db.Floors.Add(f3);
+            db.SaveChanges();
+        }
+        else if (f3.Name != "Tầng 3")
+        {
+            f3.Name = "Tầng 3";
             db.SaveChanges();
         }
 
@@ -197,6 +214,76 @@ public class DbSeeder
             }
         }
 
+        // Danh sách định nghĩa bàn chuẩn cho Tầng 3
+        var floor3Definitions = new (string Name, string Shape, int Capacity, double X, double Y)[]
+        {
+            ("T3-01", "tròn",  2, 130, 170),
+            ("T3-02", "vuông", 4, 130, 390),
+            ("T3-03", "vuông", 4, 460, 220),
+            ("T3-04", "hcn",   6, 460, 430),
+            ("T3-05", "tròn",  2, 820, 200),
+            ("T3-06", "hcn",   6, 900, 410)
+        };
+
+        foreach (var def in floor3Definitions)
+        {
+            var table = db.Tables.FirstOrDefault(t => t.FloorId == f3.Id && t.Name == def.Name);
+            if (table != null)
+            {
+                table.Shape = def.Shape;
+                table.Capacity = def.Capacity;
+                table.PositionX = def.X;
+                table.PositionY = def.Y;
+            }
+            else
+            {
+                db.Tables.Add(new DiningTable
+                {
+                    Floor = f3,
+                    Name = def.Name,
+                    Shape = def.Shape,
+                    Capacity = def.Capacity,
+                    PositionX = def.X,
+                    PositionY = def.Y,
+                    Status = Enum.TableStatus.Available
+                });
+            }
+        }
+
         db.SaveChanges();
+    }
+
+    /// <summary>
+    /// Đồng bộ tên file hình ảnh cho các sản phẩm đã tồn tại trong CSDL.
+    /// </summary>
+    private static void SeedOrUpdateProductImages(AppDbContext db)
+    {
+        var imageMap = new Dictionary<string, string>(StringComparer.CurrentCultureIgnoreCase)
+        {
+            ["Cà phê đen"]     = "cafe-den.png",
+            ["Cà phê sữa"]     = "cafe-sua.png",
+            ["Bạc xỉu"]        = "bac-xiu.png",
+            ["Trà đào cam sả"] = "tra-dao-cam-sa.png",
+            ["Trà vải"]        = "tra-vai.png",
+            ["Sinh tố bơ"]     = "sinh-to-bo.png",
+            ["Bánh tiramisu"]  = "tiramisu.png"
+        };
+
+        var products = db.Products.ToList();
+        bool changed = false;
+
+        foreach (var product in products)
+        {
+            if (imageMap.TryGetValue(product.Name, out var imageName) && product.Image != imageName)
+            {
+                product.Image = imageName;
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
+            db.SaveChanges();
+        }
     }
 }

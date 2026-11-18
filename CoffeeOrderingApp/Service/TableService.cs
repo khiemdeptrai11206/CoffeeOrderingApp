@@ -9,6 +9,23 @@ namespace AppQuanLyQuanCaPhe.Service;
 
 public class TableService
 {
+    private const string BarShape = "pha chế";
+
+    public List<FloorDto> GetAllFloors()
+    {
+        using var db = new AppDbContext();
+        return db.Floors
+            .AsNoTracking()
+            .OrderBy(f => f.Id)
+            .Select(f => new FloorDto
+            {
+                Id = f.Id,
+                Name = f.Name,
+                TableCount = f.Tables.Count(t => t.Shape != BarShape)
+            })
+            .ToList();
+    }
+
     public List<TableDto> GetTableByFLoor(int floorId)
     {
         using var db = new AppDbContext();
@@ -24,8 +41,13 @@ public class TableService
             var order = openOrders.FirstOrDefault(o => o.TableId == t.Id);
             return new TableDto
             {
-                Id = t.Id, Name = t.Name, Capacity = t.Capacity, Shape = t.Shape ?? "",
-                PositionX = t.PositionX, PositionY = t.PositionY,
+                Id = t.Id,
+                Name = t.Name,
+                FloorId = t.FloorId,
+                Capacity = t.Capacity,
+                Shape = t.Shape ?? "",
+                PositionX = t.PositionX,
+                PositionY = t.PositionY,
                 IsOccupied = order != null,
                 GuestCount = order?.GuestCount ?? 0,
                 MinutesOccupied = order == null ? 0 : (int)(DateTime.Now - order.CreatedAt).TotalMinutes

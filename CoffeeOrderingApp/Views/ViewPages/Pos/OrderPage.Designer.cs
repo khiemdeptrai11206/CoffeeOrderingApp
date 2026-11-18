@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -21,6 +22,7 @@ public partial class OrderPage
     private Label _lblTitle = null!;
 
     // Sidebar controls
+    private Label _lblOrderSubtitle = null!;
     private FlowLayoutPanel _flpOrderItems = null!;
     private Label _lblSubtotal = null!;
     private Label _lblTotal = null!;
@@ -244,12 +246,13 @@ public partial class OrderPage
         string shortName,
         string name,
         string price,
+        Image? productImage,
         Action addProduct)
     {
         var card = new Panel
         {
-            Size = new Size(400, 194),
-            Margin = new Padding(0, 0, 10, 10),
+            Size = new Size(400, 390),
+            Margin = new Padding(0, 0, 10, 12),
             BackColor = Color.Transparent
         };
 
@@ -257,20 +260,55 @@ public partial class OrderPage
         var mainCard = new Panel
         {
             Location = Point.Empty,
-            Size = new Size(394, 188),
+            Size = new Size(394, 384),
             BackColor = AppTheme.Colors.SurfacePaper,
             BorderStyle = BorderStyle.FixedSingle
         };
 
-        // Image / color section
+        // Image / color section (tăng chiều cao lên 310px gần chuẩn tỉ lệ 1:1 với chiều rộng 394px để không bị cắt mất đầu ly nước)
         var topColor = new Panel
         {
             Dock = DockStyle.Top,
-            Height = 115,
-            BackColor = AppTheme.Colors.RedAccent
+            Height = 310,
+            BackColor = productImage != null ? AppTheme.Colors.CreamBg : AppTheme.Colors.RedAccent
         };
 
-      
+        if (productImage != null)
+        {
+            topColor.Paint += (s, e) =>
+            {
+                var g = e.Graphics;
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+
+                int destW = topColor.ClientSize.Width;
+                int destH = topColor.ClientSize.Height;
+                if (destW <= 0 || destH <= 0) return;
+
+                // Vẽ ảnh kiểu Center-Crop (Cover) để phủ kín khung ảnh hoặc Zoom mượt
+                float scale = Math.Max((float)destW / productImage.Width, (float)destH / productImage.Height);
+                int drawW = (int)Math.Ceiling(productImage.Width * scale);
+                int drawH = (int)Math.Ceiling(productImage.Height * scale);
+                int drawX = (destW - drawW) / 2;
+                int drawY = (destH - drawH) / 2;
+
+                g.DrawImage(productImage, new Rectangle(drawX, drawY, drawW, drawH));
+            };
+        }
+        else
+        {
+            var lblInitials = new Label
+            {
+                Text = shortName,
+                Font = ThemeFont(22F, bold: true),
+                ForeColor = AppTheme.Colors.Surface,
+                BackColor = Color.Transparent,
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleCenter
+            };
+            topColor.Controls.Add(lblInitials);
+        }
 
         // Add button
         var btnAdd = new Button
@@ -280,7 +318,7 @@ public partial class OrderPage
             ForeColor = AppTheme.Colors.TealPrimary,
             BackColor = AppTheme.Colors.Surface,
             Size = new Size(36, 36),
-            Location = new Point(348, 69),
+            Location = new Point(348, 264),
             FlatStyle = FlatStyle.Flat,
             Cursor = Cursors.Hand,
             TextAlign = ContentAlignment.MiddleCenter,
@@ -293,6 +331,7 @@ public partial class OrderPage
         btnAdd.FlatAppearance.BorderSize = 1;
         btnAdd.Click += (_, _) => addProduct();
         topColor.Controls.Add(btnAdd);
+        btnAdd.BringToFront();
 
         // Product information
         var pnlInfo = new Panel
@@ -316,7 +355,7 @@ public partial class OrderPage
             Text = price,
             Font = ThemeFont(10F, bold: true),
             ForeColor = AppTheme.Colors.TealPrimary,
-            Location = new Point(5, 32),
+            Location = new Point(5, 34),
             AutoSize = true
         };
 
@@ -359,11 +398,18 @@ public partial class OrderPage
         {
             Text = "Đơn hiện tại",
             Font = ThemeFont(16F, bold: true),
-            Location = new Point(0, 12),
+            Location = new Point(0, 10),
             AutoSize = true
         };
 
-        
+        _lblOrderSubtitle = new Label
+        {
+            Text = "0 món đã chọn",
+            Font = ThemeFont(9F),
+            ForeColor = AppTheme.Colors.TextMuted,
+            Location = new Point(2, 48),
+            AutoSize = true
+        };
 
         _btnClear = new Button
         {
@@ -381,7 +427,7 @@ public partial class OrderPage
 
         pnlHeader.Controls.AddRange(new Control[]
         {
-            lblOrderTitle, _btnClear
+            lblOrderTitle, _lblOrderSubtitle, _btnClear
         });
 
         pnlHeader.Resize += (s, e) =>
@@ -497,22 +543,47 @@ public partial class OrderPage
     }
 
     private Panel BuildOrderItem(
-        string name, string price, string shortName, int qty, Action decrease, Action increase)
+        string name, string price, string shortName, Image? productImage, int qty, Action decrease, Action increase)
     {
         var pnl = new Panel { Height = 80, Margin = new Padding(0, 0, 0, 10) };
 
-        // Icon đại diện tên món
-        var pnlIcon = new Label
+        // Icon / ảnh thu nhỏ đại diện món
+        Control pnlIcon;
+        if (productImage != null)
         {
-            Text = shortName,
-            Font = ThemeFont(9.5F, bold: true),
-            ForeColor = AppTheme.Colors.TealPrimary,
-            BackColor = AppTheme.Colors.TealLightBg,
-            Size = new Size(46, 46),
-            Location = new Point(0, 12),
-            TextAlign = ContentAlignment.MiddleCenter,
-            BorderStyle = BorderStyle.FixedSingle
-        };
+            var pic = new Panel
+            {
+                Size = new Size(46, 46),
+                Location = new Point(0, 12),
+                BackColor = AppTheme.Colors.TealLightBg,
+                BorderStyle = BorderStyle.FixedSingle
+            };
+            pic.Paint += (s, e) =>
+            {
+                e.Graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                int w = pic.ClientSize.Width;
+                int h = pic.ClientSize.Height;
+                if (w > 0 && h > 0)
+                {
+                    e.Graphics.DrawImage(productImage, new Rectangle(0, 0, w, h));
+                }
+            };
+            pnlIcon = pic;
+        }
+        else
+        {
+            pnlIcon = new Label
+            {
+                Text = shortName,
+                Font = ThemeFont(9.5F, bold: true),
+                ForeColor = AppTheme.Colors.TealPrimary,
+                BackColor = AppTheme.Colors.TealLightBg,
+                Size = new Size(46, 46),
+                Location = new Point(0, 12),
+                TextAlign = ContentAlignment.MiddleCenter,
+                BorderStyle = BorderStyle.FixedSingle
+            };
+        }
 
         var lblName = new Label
         {

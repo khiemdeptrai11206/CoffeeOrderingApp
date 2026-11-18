@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using AppQuanLyQuanCaPhe.Models.Entities;
+using AppQuanLyQuanCaPhe.Service;
 using CoffeeOrderingApp.Models.DTO;
 using CoffeeOrderingApp.Views.ViewInterfaces;
 
@@ -11,20 +11,23 @@ public class OrderPresenter
 {
     private readonly IOrderView _view;
     private readonly TableDto _table;
+    private readonly OrderService _orderService;
     
-    private readonly List<Category> _categories = new();
-    private readonly List<Product> _allProducts = new();
-    private readonly List<OrderDetail> _cartItems = new();
+    private readonly List<CategoryDto> _categories = new();
+    private readonly List<ProductDto> _allProducts = new();
+    private readonly List<CartItemDto> _cartItems = new();
     
-    private int _selectedCategoryId = 1;
+    private int _selectedCategoryId;
     private string _searchKeyword = "";
 
     public event EventHandler? BackRequested;
+    public event EventHandler<int?>? OrderSavedForCheckout;
 
     public OrderPresenter(IOrderView view, TableDto table)
     {
         _view = view ?? throw new ArgumentNullException(nameof(view));
         _table = table ?? throw new ArgumentNullException(nameof(table));
+        _orderService = new OrderService();
 
         // Đăng ký sự kiện tương tác từ View
         _view.BackClicked += (s, e) => BackRequested?.Invoke(this, EventArgs.Empty);
@@ -41,31 +44,38 @@ public class OrderPresenter
 
     private void InitData()
     {
-        // Giả lập danh sách Danh mục từ CSDL
-        _categories.AddRange(new[]
+        try
         {
-            new Category { Id = 1, Name = "Cà phê" },
-            new Category { Id = 2, Name = "Sinh tố" },
-            new Category { Id = 3, Name = "Hướng dương" }
-        });
+            _categories.Clear();
+            _categories.AddRange(_orderService.GetActiveCategories());
 
-        // Giả lập danh sách Sản phẩm theo Entity Product của dự án
-        _allProducts.AddRange(new[]
+            _allProducts.Clear();
+            _allProducts.AddRange(_orderService.GetAvailableProducts());
+
+            _selectedCategoryId = _categories.FirstOrDefault()?.Id ?? 0;
+
+            _cartItems.Clear();
+            var (_, note, existingItems) = _orderService.GetCurrentOrderByTable(_table.Id);
+            if (existingItems.Count > 0)
+            {
+                _cartItems.AddRange(existingItems);
+            }
+            if (!string.IsNullOrWhiteSpace(note))
+            {
+                _view.NoteText = note;
+            }
+
+            _view.DisplayCategories(_categories, _selectedCategoryId);
+            RefreshProductsView();
+            UpdateCartView();
+        }
+        catch (Exception ex)
         {
-            new Product { Id = 1, CategoryId = 1, Name = "Cà phê sữa đá", Price = 25000, IsAvailable = true },
-            new Product { Id = 2, CategoryId = 1, Name = "Bạc xỉu", Price = 29000, IsAvailable = true },
-            new Product { Id = 3, CategoryId = 1, Name = "Cà phê đen đá", Price = 22000, IsAvailable = true },
-            new Product { Id = 4, CategoryId = 1, Name = "Cà phê muối", Price = 35000, IsAvailable = true },
-            new Product { Id = 5, CategoryId = 2, Name = "Sinh tố bơ", Price = 40000, IsAvailable = true },
-            new Product { Id = 6, CategoryId = 3, Name = "Hướng dương vị dừa", Price = 15000, IsAvailable = true }
-        });
-
-        _view.DisplayCategories(_categories, _selectedCategoryId);
-        RefreshProductsView();
-        UpdateCartView();
+            _view.ShowMessage($"Không thể tải thực đơn từ cơ sở dữ liệu: {ex.Message}");
+        }
     }
 
-    private void OnCategorySelected(object? sender, Category category)
+    private void OnCategorySelected(object? sender, CategoryDto category)
     {
         _selectedCategoryId = category.Id;
         _view.DisplayCategories(_categories, _selectedCategoryId);
@@ -80,17 +90,23 @@ public class OrderPresenter
 
     private void RefreshProductsView()
     {
-        var filtered = _allProducts.Where(p => p.CategoryId == _selectedCategoryId).ToList();
-        
-        if (!string.IsNullOrEmpty(_searchKeyword))
+        IEnumerable<ProductDto> filtered = _allProducts;
+
+        if (_selectedCategoryId > 0)
         {
-            filtered = filtered.Where(p => p.Name.Contains(_searchKeyword, StringComparison.CurrentCultureIgnoreCase)).ToList();
+            filtered = filtered.Where(p => p.CategoryId == _selectedCategoryId);
         }
 
-        _view.DisplayProducts(filtered);
+        if (!string.IsNullOrEmpty(_searchKeyword))
+        {
+            filtered = filtered.Where(p =>
+                p.Name.Contains(_searchKeyword, StringComparison.CurrentCultureIgnoreCase));
+        }
+
+        _view.DisplayProducts(filtered.ToList());
     }
 
-    private void OnProductAdded(object? sender, Product product)
+    private void OnProductAdded(object? sender, ProductDto product)
     {
         var existing = _cartItems.FirstOrDefault(i => i.ProductId == product.Id);
         if (existing != null)
@@ -99,10 +115,12 @@ public class OrderPresenter
         }
         else
         {
-            _cartItems.Add(new OrderDetail
+            _cartItems.Add(new CartItemDto
             {
                 ProductId = product.Id,
-                Product = product,
+                ProductName = product.Name,
+                Image = product.Image,
+                Description = product.Description,
                 UnitPrice = product.Price,
                 Quantity = 1
             });
@@ -110,13 +128,13 @@ public class OrderPresenter
         UpdateCartView();
     }
 
-    private void OnQuantityIncreased(object? sender, OrderDetail item)
+    private void OnQuantityIncreased(object? sender, CartItemDto item)
     {
         item.Quantity++;
         UpdateCartView();
     }
 
-    private void OnQuantityDecreased(object? sender, OrderDetail item)
+    private void OnQuantityDecreased(object? sender, CartItemDto item)
     {
         item.Quantity--;
         if (item.Quantity <= 0)
@@ -140,13 +158,30 @@ public class OrderPresenter
             return;
         }
 
-        decimal total = _cartItems.Sum(i => i.UnitPrice * i.Quantity);
-        _view.ShowMessage($"Đã xác nhận đơn hàng cho Bàn {_table.Name}!\nTổng tiền: {total:N0}đ");
+        try
+        {
+            var (success, message, orderId) = _orderService.SaveOrderDetails(
+                _table.Id,
+                _cartItems,
+                _view.NoteText);
+
+            if (!success)
+            {
+                _view.ShowMessage(message);
+                return;
+            }
+
+            OrderSavedForCheckout?.Invoke(this, orderId);
+        }
+        catch (Exception ex)
+        {
+            _view.ShowMessage($"Không thể lưu chi tiết đơn hàng: {ex.Message}");
+        }
     }
 
     private void UpdateCartView()
     {
-        decimal subTotal = _cartItems.Sum(i => i.UnitPrice * i.Quantity);
+        decimal subTotal = _cartItems.Sum(i => i.TotalPrice);
         _view.SetTableInfo(_table.Name, _cartItems.Sum(i => i.Quantity));
         _view.DisplayCart(_cartItems, subTotal, subTotal);
     }

@@ -251,7 +251,7 @@ namespace CoffeeOrderingApp.Views.POS
             this.btnFloor3.Name = "btnFloor3";
             this.btnFloor3.Size = new System.Drawing.Size(160, 38);
             this.btnFloor3.TabIndex = 2;
-            this.btnFloor3.Text = "Sân thượng · 6 bàn";
+            this.btnFloor3.Text = "Tầng 3 · 6 bàn";
             this.btnFloor3.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             this.btnFloor3.UseVisualStyleBackColor = false;
 
