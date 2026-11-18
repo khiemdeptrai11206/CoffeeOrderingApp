@@ -159,16 +159,14 @@ public partial class LoginPage : AuthPageBase, ILoginView
     public void OpenForgotPasswordPage()
     {
         using var page = new ForgotPassWordPage();
-        var presenter = new ForgotPasswordPresenter(
-            page,
-            new ForgotPasswordService(new ForgotPasswordModel()));
+        var presenter = new ForgotPasswordPresenter(page, new AuthService());
         page.ShowDialog(this);
     }
 
     public void OpenRegisterPage()
     {
         using var page = new RegisterPage();
-        var presenter = new RegisterPresenter(page, new RegisterService());
+        var presenter = new RegisterPresenter(page, new AuthService());
         page.ShowDialog(this);
     }
 }

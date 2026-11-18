@@ -7,6 +7,7 @@ namespace CoffeeOrderingApp.Views.ViewPages.Auth;
 public partial class ForgotPassWordPage : AuthPageBase, IForgotPasswordView
 {
     private AppTextField? _phoneField;
+    private TextBox[]? _otpBoxes;
     private AppTextField? _newPasswordField;
     private AppTextField? _confirmPasswordField;
     private Label? _lengthRule;
@@ -18,10 +19,12 @@ public partial class ForgotPassWordPage : AuthPageBase, IForgotPasswordView
     private int _step = 1;
 
     public string Phone => _phoneField?.GetValue() ?? _phone;
+    public string Otp => _otpBoxes is null ? "" : string.Concat(_otpBoxes.Select(b => b.Text.Trim()));
     public string NewPassword => _newPasswordField?.GetValue() ?? "";
     public string ConfirmPassword => _confirmPasswordField?.GetValue() ?? "";
 
     public event EventHandler? CheckAccountClicked;
+    public event EventHandler? VerifyOtpClicked;
     public event EventHandler? PasswordChanged;
     public event EventHandler? ResetPasswordClicked;
 
@@ -37,6 +40,7 @@ public partial class ForgotPassWordPage : AuthPageBase, IForgotPasswordView
         if (_phoneField is not null) _phone = _phoneField.GetValue().Trim();
         _step = step;
         _phoneField = null;
+        _otpBoxes = null;
         _newPasswordField = null;
         _confirmPasswordField = null;
         _lengthRule = null;
@@ -175,6 +179,7 @@ public partial class ForgotPassWordPage : AuthPageBase, IForgotPasswordView
         AddLabel("Mã xác thực gồm 6 chữ số", ref y, AppTheme.Colors.TextSecondary, center: true);
 
         var boxes = new TextBox[6];
+        _otpBoxes = boxes;
         int boxStartY = y;
         y += 10;
         for (int i = 0; i < 6; i++)
@@ -192,6 +197,12 @@ public partial class ForgotPassWordPage : AuthPageBase, IForgotPasswordView
             box.TextChanged += (_, _) => {
                 if (box.Text.Length == 1 && index < 5) boxes[index + 1].Focus();
             };
+            box.KeyDown += (_, e) => {
+                if (e.KeyCode == Keys.Back && box.Text.Length == 0 && index > 0)
+                {
+                    boxes[index - 1].Focus();
+                }
+            };
             boxes[i] = box;
             ContentPanel.Controls.Add(box);
         }
@@ -200,7 +211,7 @@ public partial class ForgotPassWordPage : AuthPageBase, IForgotPasswordView
         AddLabel("Mã được cấp tại quầy chỉ dùng một lần", ref y, AppTheme.Colors.TextSecondary, center: true);
         y += 10;
 
-        AddButton("XÁC NHẬN MÃ  →", ref y, (_, _) => ShowStep(3));
+        AddButton("XÁC NHẬN MÃ  →", ref y, (_, _) => VerifyOtpClicked?.Invoke(this, EventArgs.Empty));
     }
 
     private void BuildPassword(ref int y)
@@ -326,4 +337,9 @@ public partial class ForgotPassWordPage : AuthPageBase, IForgotPasswordView
 
     private static string Mask(string phone) =>
         phone.Length >= 7 ? phone[..3] + " ••• " + phone[^4..] : phone;
+
+    public void CloseView()
+    {
+        Close();
+    }
 }

@@ -36,11 +36,11 @@ public class AuthService
         return (true, "Đăng nhập thành công!", user);
     }
 
-    public (bool Success, string Message, User? User) Register(string name, string phone, string password, Enum.UserRole role = Enum.UserRole.Customer)
+    public (bool Success, string Message) Register(string name, string phone, string password, Enum.UserRole role = Enum.UserRole.Customer)
     {
-        if (string.IsNullOrWhiteSpace(name)) return (false, "Vui lòng nhập họ và tên.", null);
-        if (string.IsNullOrWhiteSpace(phone)) return (false, "Vui lòng nhập số điện thoạt", null);
-        if (string.IsNullOrWhiteSpace(password)) return (false, "Vui lòng nhập mật khẩu.", null);
+        if (string.IsNullOrWhiteSpace(name)) return (false, "Vui lòng nhập họ và tên.");
+        if (string.IsNullOrWhiteSpace(phone)) return (false, "Vui lòng nhập số điện thoạt");
+        if (string.IsNullOrWhiteSpace(password)) return (false, "Vui lòng nhập mật khẩu.");
         using var db = new AppDbContext();
 
         try
@@ -48,7 +48,7 @@ public class AuthService
             bool phoneExist = db.Users.Any(u => u.Phone == phone.Trim());
             if (phoneExist)
             {
-                return (false, "Số điện thoại đã được đăng ký.", null);
+                return (false, "Số điện thoại đã được đăng ký.");
             }
 
             string passwordHash = BCrypt.Net.BCrypt.HashPassword(password);
@@ -65,11 +65,11 @@ public class AuthService
             };
             db.Users.Add(newUser);
             db.SaveChanges();
-            return (true, "Đăng ký tài khoản thành công.", newUser);
+            return (true, "Đăng ký tài khoản thành công.");
         }
         catch(Exception e)
         {
-            return (false, $"Lỗi: {e.Message}", null);
+            return (false, $"Lỗi: {e.Message}");
         }
     }
 

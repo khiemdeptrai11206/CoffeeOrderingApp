@@ -102,4 +102,8 @@ public partial class RegisterPage : AuthPageBase, IRegisterView
         CenterContent();
     }
 
+    public void CloseView()
+    {
+        Close();
+    }
 }
