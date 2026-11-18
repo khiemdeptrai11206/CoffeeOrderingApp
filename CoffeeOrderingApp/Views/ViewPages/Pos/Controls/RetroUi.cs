@@ -16,25 +16,6 @@ public static class Ui
     public static readonly Color TealSoft = Color.FromArgb(215, 231, 223);   // #d7e7df
     public static readonly Color Muted = Color.FromArgb(129, 118, 110);      // #81766e
 
-    private static readonly Lazy<HashSet<string>> Installed = new(() =>
-    {
-        using var fc = new InstalledFontCollection();
-        return new HashSet<string>(fc.Families.Select(f => f.Name), StringComparer.OrdinalIgnoreCase);
-    });
-
-    private static string Pick(string preferred, string fallback) =>
-        Installed.Value.Contains(preferred) ? preferred : fallback;
-
-    public static string DisplayFamily => Pick("Playfair Display", "Georgia");
-
-    public static string BodyFamily => Pick("Be Vietnam Pro", "Segoe UI");
-
-    public static Font Display(float pt, FontStyle style = FontStyle.Bold) =>
-        new(DisplayFamily, pt, style, GraphicsUnit.Point);
-
-    public static Font Body(float pt, FontStyle style = FontStyle.Regular) =>
-        new(BodyFamily, pt, style, GraphicsUnit.Point);
-
     public static void Quality(Graphics g)
     {
         g.SmoothingMode = SmoothingMode.AntiAlias;

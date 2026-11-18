@@ -1,5 +1,7 @@
 #nullable disable
 
+using CoffeeOrderingApp.Utils;
+
 namespace CoffeeOrderingApp.Views.POS
 {
     partial class TablesPage
@@ -20,7 +22,7 @@ namespace CoffeeOrderingApp.Views.POS
         private void InitializeComponent()
         {
             this.contentPanel = new System.Windows.Forms.Panel();
-            this.floorCanvas = new CoffeeOrderingApp.Views.POS.FloorPanel();
+            this.floorPanel = new CoffeeOrderingApp.Views.POS.FloorPanel();
             this.filterPanel = new System.Windows.Forms.Panel();
             this.legendBox = new System.Windows.Forms.Panel();
             this.lblFreeDot = new System.Windows.Forms.Label();
@@ -49,7 +51,7 @@ namespace CoffeeOrderingApp.Views.POS
             // contentPanel
             // 
             this.contentPanel.BackColor = System.Drawing.Color.FromArgb(244, 235, 217);
-            this.contentPanel.Controls.Add(this.floorCanvas);
+            this.contentPanel.Controls.Add(this.floorPanel);
             this.contentPanel.Controls.Add(this.filterPanel);
             this.contentPanel.Controls.Add(this.headerPanel);
             this.contentPanel.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -62,14 +64,14 @@ namespace CoffeeOrderingApp.Views.POS
             // 
             // floorCanvas
             // 
-            this.floorCanvas.BackColor = System.Drawing.Color.FromArgb(244, 235, 217);
-            this.floorCanvas.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.floorCanvas.Location = new System.Drawing.Point(42, 188);
-            this.floorCanvas.MinimumSize = new System.Drawing.Size(480, 260);
-            this.floorCanvas.Name = "floorCanvas";
-            this.floorCanvas.Size = new System.Drawing.Size(1200, 584);
-            this.floorCanvas.TabIndex = 2;
-            this.floorCanvas.TabStop = false;
+            this.floorPanel.BackColor = System.Drawing.Color.FromArgb(244, 235, 217);
+            this.floorPanel.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.floorPanel.Location = new System.Drawing.Point(42, 188);
+            this.floorPanel.MinimumSize = new System.Drawing.Size(480, 260);
+            this.floorPanel.Name = "floorPanel";
+            this.floorPanel.Size = new System.Drawing.Size(1200, 584);
+            this.floorPanel.TabIndex = 2;
+            this.floorPanel.TabStop = false;
 
             // 
             // filterPanel
@@ -104,7 +106,7 @@ namespace CoffeeOrderingApp.Views.POS
             // lblFreeDot
             // 
             this.lblFreeDot.AutoSize = true;
-            this.lblFreeDot.Font = Own(Ui.Body(10F));
+            this.lblFreeDot.Font = AppTheme.Typography.Regular(10F);
             this.lblFreeDot.ForeColor = System.Drawing.Color.FromArgb(31, 111, 107);
             this.lblFreeDot.Location = new System.Drawing.Point(16, 15);
             this.lblFreeDot.Name = "lblFreeDot";
@@ -116,7 +118,7 @@ namespace CoffeeOrderingApp.Views.POS
             // lblFreeText
             // 
             this.lblFreeText.AutoSize = true;
-            this.lblFreeText.Font = Own(Ui.Body(10F));
+            this.lblFreeText.Font = AppTheme.Typography.Regular(10F);
             this.lblFreeText.ForeColor = System.Drawing.Color.FromArgb(129, 118, 110);
             this.lblFreeText.Location = new System.Drawing.Point(34, 16);
             this.lblFreeText.Name = "lblFreeText";
@@ -128,7 +130,7 @@ namespace CoffeeOrderingApp.Views.POS
             // lblFreeCount
             // 
             this.lblFreeCount.AutoSize = true;
-            this.lblFreeCount.Font = Own(Ui.Body(10.5F, System.Drawing.FontStyle.Bold));
+            this.lblFreeCount.Font = AppTheme.Typography.SemiBold(10.5F);
             this.lblFreeCount.ForeColor = System.Drawing.Color.FromArgb(27, 27, 27);
             this.lblFreeCount.Location = new System.Drawing.Point(116, 16);
             this.lblFreeCount.Name = "lblFreeCount";
@@ -140,7 +142,7 @@ namespace CoffeeOrderingApp.Views.POS
             // lblBusyDot
             // 
             this.lblBusyDot.AutoSize = true;
-            this.lblBusyDot.Font = Own(Ui.Body(10F));
+            this.lblBusyDot.Font = AppTheme.Typography.Regular(10F);
             this.lblBusyDot.ForeColor = System.Drawing.Color.FromArgb(200, 69, 45);
             this.lblBusyDot.Location = new System.Drawing.Point(170, 15);
             this.lblBusyDot.Name = "lblBusyDot";
@@ -152,7 +154,7 @@ namespace CoffeeOrderingApp.Views.POS
             // lblBusyText
             // 
             this.lblBusyText.AutoSize = true;
-            this.lblBusyText.Font = Own(Ui.Body(10F));
+            this.lblBusyText.Font = AppTheme.Typography.Regular(10F);
             this.lblBusyText.ForeColor = System.Drawing.Color.FromArgb(129, 118, 110);
             this.lblBusyText.Location = new System.Drawing.Point(188, 16);
             this.lblBusyText.Name = "lblBusyText";
@@ -164,7 +166,7 @@ namespace CoffeeOrderingApp.Views.POS
             // lblBusyCount
             // 
             this.lblBusyCount.AutoSize = true;
-            this.lblBusyCount.Font = Own(Ui.Body(10.5F, System.Drawing.FontStyle.Bold));
+            this.lblBusyCount.Font = AppTheme.Typography.SemiBold(10.5F);
             this.lblBusyCount.ForeColor = System.Drawing.Color.FromArgb(27, 27, 27);
             this.lblBusyCount.Location = new System.Drawing.Point(292, 16);
             this.lblBusyCount.Name = "lblBusyCount";
@@ -201,7 +203,7 @@ namespace CoffeeOrderingApp.Views.POS
             this.btnFloor1.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(232, 217, 190);
             this.btnFloor1.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(232, 217, 190);
             this.btnFloor1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnFloor1.Font = Own(Ui.Body(10F));
+            this.btnFloor1.Font = AppTheme.Typography.Regular(10F);
             this.btnFloor1.ForeColor = System.Drawing.Color.White;
             this.btnFloor1.Margin = new System.Windows.Forms.Padding(0, 0, 6, 0);
             this.btnFloor1.Name = "btnFloor1";
@@ -222,7 +224,7 @@ namespace CoffeeOrderingApp.Views.POS
             this.btnFloor2.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(232, 217, 190);
             this.btnFloor2.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(232, 217, 190);
             this.btnFloor2.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnFloor2.Font = Own(Ui.Body(10F));
+            this.btnFloor2.Font = AppTheme.Typography.Regular(10F);
             this.btnFloor2.ForeColor = System.Drawing.Color.FromArgb(27, 27, 27);
             this.btnFloor2.Margin = new System.Windows.Forms.Padding(0, 0, 6, 0);
             this.btnFloor2.Name = "btnFloor2";
@@ -243,7 +245,7 @@ namespace CoffeeOrderingApp.Views.POS
             this.btnFloor3.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(232, 217, 190);
             this.btnFloor3.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(232, 217, 190);
             this.btnFloor3.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnFloor3.Font = Own(Ui.Body(10F));
+            this.btnFloor3.Font = AppTheme.Typography.Regular(10F);
             this.btnFloor3.ForeColor = System.Drawing.Color.FromArgb(27, 27, 27);
             this.btnFloor3.Margin = new System.Windows.Forms.Padding(0);
             this.btnFloor3.Name = "btnFloor3";
@@ -278,7 +280,7 @@ namespace CoffeeOrderingApp.Views.POS
             this.btnMerge.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(244, 235, 217);
             this.btnMerge.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(244, 235, 217);
             this.btnMerge.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnMerge.Font = Own(Ui.Body(10.5F, System.Drawing.FontStyle.Bold));
+            this.btnMerge.Font = AppTheme.Typography.SemiBold(10.5F);
             this.btnMerge.ForeColor = System.Drawing.Color.FromArgb(27, 27, 27);
             this.btnMerge.Location = new System.Drawing.Point(1064, 2);
             this.btnMerge.Name = "btnMerge";
@@ -298,7 +300,7 @@ namespace CoffeeOrderingApp.Views.POS
             this.btnTransfer.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(244, 235, 217);
             this.btnTransfer.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(244, 235, 217);
             this.btnTransfer.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnTransfer.Font = Own(Ui.Body(10.5F, System.Drawing.FontStyle.Bold));
+            this.btnTransfer.Font = AppTheme.Typography.SemiBold(10.5F);
             this.btnTransfer.ForeColor = System.Drawing.Color.FromArgb(27, 27, 27);
             this.btnTransfer.Location = new System.Drawing.Point(892, 2);
             this.btnTransfer.Name = "btnTransfer";
@@ -371,6 +373,6 @@ namespace CoffeeOrderingApp.Views.POS
         private System.Windows.Forms.Label lblBusyDot;
         private System.Windows.Forms.Label lblBusyText;
         private System.Windows.Forms.Label lblBusyCount;
-        private CoffeeOrderingApp.Views.POS.FloorPanel floorCanvas;
+        private CoffeeOrderingApp.Views.POS.FloorPanel floorPanel;
     }
 }

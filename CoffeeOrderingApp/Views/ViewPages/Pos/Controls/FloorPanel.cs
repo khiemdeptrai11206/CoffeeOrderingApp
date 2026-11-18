@@ -25,7 +25,6 @@ public class FloorPanel : Panel
     {
         SuspendLayout();
 
-        // Xóa các bàn cũ
         while (Controls.Count > 0)
         {
             var ctrl = Controls[0];
@@ -33,7 +32,6 @@ public class FloorPanel : Panel
             ctrl.Dispose();
         }
 
-        // Tạo OneTable mới và thêm trực tiếp vào Panel theo vị trí cố định
         foreach (var table in tables)
         {
             var oneTable = new OneTable(table);

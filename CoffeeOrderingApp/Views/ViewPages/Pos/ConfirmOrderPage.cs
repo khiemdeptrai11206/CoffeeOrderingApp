@@ -229,7 +229,7 @@ public partial class ConfirmOrderPage : UserControl
             _flpItems.Controls.Add(new Label
             {
                 Text = "Chưa có món nào trong đơn.",
-                Font = OwnFont(AppTheme.Typography.Regular(10F)),
+                Font = AppTheme.Typography.Regular(10F),
                 ForeColor = TextMuted,
                 BackColor = SurfacePaper,
                 AutoSize = true,

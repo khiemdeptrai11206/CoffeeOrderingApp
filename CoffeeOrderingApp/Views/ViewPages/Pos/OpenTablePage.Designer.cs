@@ -20,7 +20,6 @@ partial class OpenTablePage
     private Button _btnConfirm = null!;
     private Button _btnBack = null!;
     // _btnClosePage đã xoá (không còn TopBar riêng)
-    private readonly List<Font> _ownedFonts = new();
 
     private void InitializeComponent()
     {
@@ -30,25 +29,6 @@ partial class OpenTablePage
         Dock = DockStyle.Fill;
         BuildLayout();
         ResumeLayout(true);
-    }
-
-    private Font OwnFont(Font font)
-    {
-        _ownedFonts.Add(font);
-        return font;
-    }
-
-    protected override void Dispose(bool disposing)
-    {
-        base.Dispose(disposing);
-
-        if (disposing)
-        {
-            foreach (var font in _ownedFonts)
-                font.Dispose();
-
-            _ownedFonts.Clear();
-        }
     }
 
     private void BuildLayout()
@@ -102,7 +82,7 @@ partial class OpenTablePage
         _btnBack = new Button
         {
             Text = "←",
-            Font = OwnFont(AppTheme.Typography.SemiBold(14F)),
+            Font = AppTheme.Typography.SemiBold(14F),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
             Size = new Size(46, 46),
@@ -116,7 +96,7 @@ partial class OpenTablePage
         var lblTitle = new Label
         {
             Text = "Bàn này còn trống nha",
-            Font = OwnFont(AppTheme.Typography.Display(25F)),
+            Font = AppTheme.Typography.Display(25F),
             ForeColor = InkBorder,
             BackColor = Color.Transparent,
             AutoSize = true,
@@ -126,7 +106,7 @@ partial class OpenTablePage
         _lblSub = new Label
         {
             Text = "Mời anh/chị chọn số người",
-            Font = OwnFont(AppTheme.Typography.Regular(9F)),
+            Font = AppTheme.Typography.Regular(9F),
             ForeColor = TextMuted,
             BackColor = Color.Transparent,
             AutoSize = true,
@@ -181,7 +161,7 @@ partial class OpenTablePage
         _lblTableName = new Label
         {
             Text = "Bàn",
-            Font = OwnFont(AppTheme.Typography.Display(18F)),
+            Font = AppTheme.Typography.Display(18F),
             ForeColor = InkBorder,
             BackColor = Color.Transparent,
             Size = new Size(760, 34),
@@ -192,7 +172,7 @@ partial class OpenTablePage
         var lblStatusPill = new Label
         {
             Text = "Đang trống",
-            Font = OwnFont(AppTheme.Typography.SemiBold(8F)),
+            Font = AppTheme.Typography.SemiBold(8F),
             ForeColor = GreenStatusText,
             BackColor = GreenStatusBg,
             Size = new Size(96, 28),
@@ -204,7 +184,7 @@ partial class OpenTablePage
         var lblGuestTitle = new Label
         {
             Text = "Số lượng khách",
-            Font = OwnFont(AppTheme.Typography.SemiBold(9.5F)),
+            Font = AppTheme.Typography.SemiBold(9.5F),
             ForeColor = InkBorder,
             BackColor = Color.Transparent,
             Size = new Size(760, 24),
@@ -215,7 +195,7 @@ partial class OpenTablePage
         var lblGuestDesc = new Label
         {
             Text = "Giúp chúng tôi sắp xếp phục vụ tốt hơn",
-            Font = OwnFont(AppTheme.Typography.Regular(9F)),
+            Font = AppTheme.Typography.Regular(9F),
             ForeColor = TextMuted,
             BackColor = Color.Transparent,
             Size = new Size(760, 22),
@@ -229,7 +209,7 @@ partial class OpenTablePage
         var lblNoteTitle = new Label
         {
             Text = "Ghi chú (không bắt buộc)",
-            Font = OwnFont(AppTheme.Typography.SemiBold(9.5F)),
+            Font = AppTheme.Typography.SemiBold(9.5F),
             ForeColor = InkBorder,
             BackColor = Color.Transparent,
             Location = new Point(100, 382),
@@ -241,7 +221,7 @@ partial class OpenTablePage
             Location = new Point(100, 410),
             Size = new Size(555, 52),
             Multiline = true,
-            Font = OwnFont(AppTheme.Typography.Regular(9.5F)),
+            Font = AppTheme.Typography.Regular(9.5F),
             ForeColor = InkBorder,
             BackColor = Surface,
             BorderStyle = BorderStyle.FixedSingle,
@@ -251,7 +231,7 @@ partial class OpenTablePage
         _btnConfirm = new Button
         {
             Text = "Mở bàn và gọi món ➔",
-            Font = OwnFont(AppTheme.Typography.SemiBold(10F)),
+            Font = AppTheme.Typography.SemiBold(10F),
             ForeColor = Surface,
             BackColor = TealPrimary,
             Size = new Size(555, 58),
@@ -302,7 +282,7 @@ partial class OpenTablePage
         _btnMinus = new Button
         {
             Text = "−",
-            Font = OwnFont(AppTheme.Typography.SemiBold(12F)),
+            Font = AppTheme.Typography.SemiBold(12F),
             ForeColor = InkBorder,
             BackColor = TealLightBg,
             Size = new Size(46, 48),
@@ -316,7 +296,7 @@ partial class OpenTablePage
         _lblGuestCount = new Label
         {
             Text = "2",
-            Font = OwnFont(AppTheme.Typography.Display(13F)),
+            Font = AppTheme.Typography.Display(13F),
             ForeColor = InkBorder,
             BackColor = Surface,
             Size = new Size(88, 48),
@@ -328,7 +308,7 @@ partial class OpenTablePage
         _btnPlus = new Button
         {
             Text = "+",
-            Font = OwnFont(AppTheme.Typography.SemiBold(12F)),
+            Font = AppTheme.Typography.SemiBold(12F),
             ForeColor = InkBorder,
             BackColor = TealLightBg,
             Size = new Size(46, 48),
@@ -378,7 +358,7 @@ partial class OpenTablePage
         var lblTipTitle = new Label
         {
             Text = "Mẹo nhỏ",
-            Font = OwnFont(AppTheme.Typography.SemiBold(10F)),
+            Font = AppTheme.Typography.SemiBold(10F),
             ForeColor = TealPrimary,
             Location = new Point(52, 22),
             AutoSize = true,
@@ -388,7 +368,7 @@ partial class OpenTablePage
         var lblTipText = new Label
         {
             Text = "Bạn có thể cập nhật số khách bất cứ lúc nào trong chi tiết bàn.",
-            Font = OwnFont(AppTheme.Typography.Regular(9F)),
+            Font = AppTheme.Typography.Regular(9F),
             ForeColor = TipText,
             Location = new Point(52, 46),
             Size = new Size(248, 52),

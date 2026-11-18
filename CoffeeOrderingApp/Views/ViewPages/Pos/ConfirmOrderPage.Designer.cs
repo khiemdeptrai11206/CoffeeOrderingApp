@@ -28,7 +28,6 @@ partial class ConfirmOrderPage
     private Label _lblTimeValue = null!;
     private Label _lblTotalValue = null!;
 
-    private readonly List<Font> _ownedFonts = new();
     private static readonly Color DeleteSoftBg = Color.FromArgb(248, 218, 212);
 
     private void InitializeComponent()
@@ -47,20 +46,11 @@ partial class ConfirmOrderPage
         ResumeLayout(true);
     }
 
-    private Font OwnFont(Font font)
-    {
-        _ownedFonts.Add(font);
-        return font;
-    }
-
     protected override void Dispose(bool disposing)
     {
         if (disposing)
         {
             components?.Dispose();
-            foreach (var font in _ownedFonts)
-                font.Dispose();
-            _ownedFonts.Clear();
         }
         base.Dispose(disposing);
     }
@@ -151,7 +141,7 @@ partial class ConfirmOrderPage
         _btnBack = new Button
         {
             Text = "\u2190",
-            Font = OwnFont(AppTheme.Typography.SemiBold(13F)),
+            Font = AppTheme.Typography.SemiBold(13F),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
             Size = new Size(44, 44),
@@ -170,7 +160,7 @@ partial class ConfirmOrderPage
         var lblTitle = new Label
         {
             Text = "Xac nhan don hang",
-            Font = OwnFont(AppTheme.Typography.Display(24F)),
+            Font = AppTheme.Typography.Display(24F),
             ForeColor = InkBorder,
             BackColor = Color.Transparent,
             AutoSize = true,
@@ -180,7 +170,7 @@ partial class ConfirmOrderPage
         var lblSub = new Label
         {
             Text = "Kiem tra lai truoc khi gui mon",
-            Font = OwnFont(AppTheme.Typography.Regular(9.5F)),
+            Font = AppTheme.Typography.Regular(9.5F),
             ForeColor = TextMuted,
             BackColor = Color.Transparent,
             AutoSize = true,
@@ -222,7 +212,7 @@ partial class ConfirmOrderPage
         var lblHeader = new Label
         {
             Text = "Chi tiet mon",
-            Font = OwnFont(AppTheme.Typography.Display(15F)),
+            Font = AppTheme.Typography.Display(15F),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
             AutoSize = true,
@@ -232,7 +222,7 @@ partial class ConfirmOrderPage
         _lblItemCount = new Label
         {
             Text = "0 mon",
-            Font = OwnFont(AppTheme.Typography.Regular(10F)),
+            Font = AppTheme.Typography.Regular(10F),
             ForeColor = TextMuted,
             BackColor = SurfacePaper,
             Size = new Size(120, 24),
@@ -268,7 +258,7 @@ partial class ConfirmOrderPage
         _lnkAddMore = new LinkLabel
         {
             Text = "+   Them mon khac",
-            Font = OwnFont(AppTheme.Typography.SemiBold(10F)),
+            Font = AppTheme.Typography.SemiBold(10F),
             LinkColor = TealPrimary,
             ActiveLinkColor = TealHover,
             VisitedLinkColor = TealPrimary,
@@ -321,7 +311,7 @@ partial class ConfirmOrderPage
             Location = new Point(2, 26),
             BackColor = Color.Transparent
         };
-        var badgeFont = OwnFont(AppTheme.Typography.SemiBold(9.5F));
+        var badgeFont = AppTheme.Typography.SemiBold(9.5F);
         badge.Paint += (_, e) =>
         {
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
@@ -344,7 +334,7 @@ partial class ConfirmOrderPage
         var lblName = new Label
         {
             Text = name,
-            Font = OwnFont(AppTheme.Typography.SemiBold(10.5F)),
+            Font = AppTheme.Typography.SemiBold(10.5F),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
             AutoSize = false,
@@ -357,7 +347,7 @@ partial class ConfirmOrderPage
         var lblNote = new Label
         {
             Text = note,
-            Font = OwnFont(AppTheme.Typography.Regular(9F)),
+            Font = AppTheme.Typography.Regular(9F),
             ForeColor = TextMuted,
             BackColor = SurfacePaper,
             AutoSize = false,
@@ -370,7 +360,7 @@ partial class ConfirmOrderPage
         var lblQty = new Label
         {
             Text = $"x{quantity}",
-            Font = OwnFont(AppTheme.Typography.SemiBold(9.5F)),
+            Font = AppTheme.Typography.SemiBold(9.5F),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
             Size = new Size(40, 22),
@@ -381,7 +371,7 @@ partial class ConfirmOrderPage
         var lblPrice = new Label
         {
             Text = totalPrice,
-            Font = OwnFont(AppTheme.Typography.SemiBold(10.5F)),
+            Font = AppTheme.Typography.SemiBold(10.5F),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
             Size = new Size(104, 22),
@@ -508,7 +498,7 @@ partial class ConfirmOrderPage
         var lblHeader = new Label
         {
             Text = "Tom tat don",
-            Font = OwnFont(AppTheme.Typography.Display(15F)),
+            Font = AppTheme.Typography.Display(15F),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
             AutoSize = true,
@@ -541,7 +531,7 @@ partial class ConfirmOrderPage
         var lblTotalLabel = new Label
         {
             Text = "Tong cong",
-            Font = OwnFont(AppTheme.Typography.Regular(11.5F)),
+            Font = AppTheme.Typography.Regular(11.5F),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
             Dock = DockStyle.Fill,
@@ -551,7 +541,7 @@ partial class ConfirmOrderPage
         _lblTotalValue = new Label
         {
             Text = "0d",
-            Font = OwnFont(AppTheme.Typography.SemiBold(19F)),
+            Font = AppTheme.Typography.SemiBold(19F),
             ForeColor = TealPrimary,
             BackColor = SurfacePaper,
             Dock = DockStyle.Fill,
@@ -566,7 +556,7 @@ partial class ConfirmOrderPage
         _btnSaveAndSend = new Button
         {
             Text = "\u2713   Luu va gui pha che",
-            Font = OwnFont(AppTheme.Typography.SemiBold(10.5F)),
+            Font = AppTheme.Typography.SemiBold(10.5F),
             ForeColor = Surface,
             BackColor = TealPrimary,
             FlatStyle = FlatStyle.Flat,
@@ -583,7 +573,7 @@ partial class ConfirmOrderPage
         _btnBackToEdit = new Button
         {
             Text = "Quay lai chinh sua",
-            Font = OwnFont(AppTheme.Typography.SemiBold(10F)),
+            Font = AppTheme.Typography.SemiBold(10F),
             ForeColor = TealPrimary,
             BackColor = SurfacePaper,
             FlatStyle = FlatStyle.Flat,
@@ -616,7 +606,7 @@ partial class ConfirmOrderPage
         var lblLeft = new Label
         {
             Text = labelText,
-            Font = OwnFont(AppTheme.Typography.Regular(10F)),
+            Font = AppTheme.Typography.Regular(10F),
             ForeColor = TextMuted,
             BackColor = SurfacePaper,
             Dock = DockStyle.Fill,
@@ -628,7 +618,7 @@ partial class ConfirmOrderPage
         var lblRight = new Label
         {
             Text = "-",
-            Font = OwnFont(AppTheme.Typography.SemiBold(10F)),
+            Font = AppTheme.Typography.SemiBold(10F),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
             Dock = DockStyle.Fill,

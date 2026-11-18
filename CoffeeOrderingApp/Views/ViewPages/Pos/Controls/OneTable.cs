@@ -1,5 +1,6 @@
 using System.Drawing.Drawing2D;
 using CoffeeOrderingApp.Models.DTO;
+using CoffeeOrderingApp.Utils;
 
 namespace CoffeeOrderingApp.Views.POS;
 
@@ -86,8 +87,8 @@ public class OneTable : Panel
         string line1 = _table.Name;
         string line2 = isBusy ? "Đã hết" : "Còn trống";
 
-        using var fontName   = new Font("Georgia",   16f, FontStyle.Bold,    GraphicsUnit.Pixel);
-        using var fontStatus = new Font("Segoe UI",  12f, FontStyle.Regular, GraphicsUnit.Pixel);
+        var fontName   = AppTheme.Typography.Display(16f, GraphicsUnit.Pixel);
+        var fontStatus = AppTheme.Typography.Regular(12f, GraphicsUnit.Pixel);
         using var white      = new SolidBrush(Color.White);
 
         var sf = new StringFormat

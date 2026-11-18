@@ -11,8 +11,6 @@ public class TopNavBar : UserControl
     public event EventHandler? TablesClicked;
     public event EventHandler? HistoryClicked;
 
-    private readonly List<Font> _ownedFonts = new();
-
     private readonly Label _brandLabel;
     private readonly Label _tablesLabel;
     private readonly Label _historyLabel;

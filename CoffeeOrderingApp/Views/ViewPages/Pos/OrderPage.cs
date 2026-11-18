@@ -8,9 +8,7 @@ using System.ComponentModel;
 
 namespace CoffeeOrderingApp.Views.POS;
 
-/// <summary>
-/// Trang gọi món - UserControl được host trong MainLayoutForm.contentPanel
-/// </summary>
+
 public partial class OrderPage : UserControl, IOrderView
 {
     private static readonly CultureInfo VietnameseCulture = CultureInfo.GetCultureInfo("vi-VN");

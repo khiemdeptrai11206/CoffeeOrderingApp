@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using CoffeeOrderingApp.Utils;
 
 namespace CoffeeOrderingApp.Views.POS;
 
-public partial class OrderHistoryPage
+public partial class HistoryPage
 {
-    private readonly List<Font> _fonts = new();
     private const int HeaderHeight = 46;
     private const int RowHeight = 53;
 
@@ -56,9 +56,9 @@ public partial class OrderHistoryPage
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 82));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, OrderTableHeight));
 
-        layout.Controls.Add(CreateLabel("Đơn của tôi", Own(Ui.Display(26F)), Ui.Ink), 0, 0);
+        layout.Controls.Add(CreateLabel("Đơn của tôi", AppTheme.Typography.Display(26F), Ui.Ink), 0, 0);
         layout.Controls.Add(CreateLabel("Xem lại những lần bạn đã ghé quán",
-            Own(Ui.Body(10.5F)), Ui.Muted), 0, 1);
+            AppTheme.Typography.Regular(10.5F), Ui.Muted), 0, 1);
         layout.Controls.Add(BuildFilters(), 0, 2);
         layout.Controls.Add(BuildOrderTable(), 0, 3);
 
@@ -77,7 +77,7 @@ public partial class OrderHistoryPage
             Padding = new Padding(0, 8, 0, 0),
             WrapContents = false
         };
-        var inputFont = Own(Ui.Body(10F));
+        var inputFont = AppTheme.Typography.Regular(10F);
         var period = new ComboBox
         {
             DropDownStyle = ComboBoxStyle.DropDownList,
@@ -139,7 +139,7 @@ public partial class OrderHistoryPage
             Text = "Lọc đơn hàng",
             Size = new Size(154, 51),
             Margin = Padding.Empty,
-            Font = Own(Ui.Body(10.5F, FontStyle.Bold)),
+            Font = AppTheme.Typography.SemiBold(10.5F),
             BackColor = Ui.Page,
             ForeColor = Ui.Ink,
             FlatStyle = FlatStyle.Flat,
@@ -189,9 +189,9 @@ public partial class OrderHistoryPage
         foreach (var _ in SampleOrders)
             grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100F / SampleOrders.Length));
 
-        var headerFont = Own(Ui.Body(8.5F, FontStyle.Bold));
-        var regularFont = Own(Ui.Body(10F));
-        var boldFont = Own(Ui.Body(10F, FontStyle.Bold));
+        var headerFont = AppTheme.Typography.SemiBold(8.5F);
+        var regularFont = AppTheme.Typography.Regular(10F);
+        var boldFont = AppTheme.Typography.SemiBold(10F);
 
         for (int column = 0; column < Headers.Length; column++)
         {
@@ -257,21 +257,4 @@ public partial class OrderHistoryPage
         graphics.DrawEllipse(pen, x - 2.5F, y - 2.5F, 5, 5);
     }
 
-    private Font Own(Font font)
-    {
-        _fonts.Add(font);
-        return font;
-    }
-
-    protected override void Dispose(bool disposing)
-    {
-        base.Dispose(disposing);
-        if (!disposing)
-            return;
-
-        foreach (var font in _fonts)
-            font.Dispose();
-
-        _fonts.Clear();
-    }
 }

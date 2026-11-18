@@ -43,11 +43,6 @@ public static class AppTheme
         public static readonly Color TipBackground = Color.FromArgb(231, 216, 184);
         public static readonly Color TipText = Color.FromArgb(105, 95, 85);
         
-        // Fonts
-        public static readonly Font _titleFont = new("Georgia", 25F, FontStyle.Bold);
-        public static readonly Font _cardHeaderFont = new("Georgia", 18F, FontStyle.Bold);
-        public static readonly Font _labelFont = new("Segoe UI", 9.5F, FontStyle.Bold);
-        public static readonly Font _subFont = new("Segoe UI", 9F, FontStyle.Regular);
     }
 
     public static class Typography
@@ -66,66 +61,40 @@ public static class AppTheme
         public const float Title = 22f;
         public const float Heading = 28f;
 
-        public static Font Regular(
-            float size,
-            GraphicsUnit unit = GraphicsUnit.Point
-        )
+        private static readonly Dictionary<(string Family, float Size, FontStyle Style, GraphicsUnit Unit), Font> Cache = new();
+        private static readonly object CacheLock = new();
+
+        private static Font GetFont(string family, float size, FontStyle style, GraphicsUnit unit)
         {
-            return new Font(
-                FontFamily,
-                size,
-                FontStyle.Regular,
-                unit
-            );
+            var key = (family, size, style, unit);
+            lock (CacheLock)
+            {
+                if (!Cache.TryGetValue(key, out var font))
+                {
+                    font = new Font(family, size, style, unit);
+                    Cache[key] = font;
+                }
+                return font;
+            }
         }
 
-        public static Font SemiBold(
-            float size,
-            GraphicsUnit unit = GraphicsUnit.Point
-        )
-        {
-            return new Font(
-                FontFamily,
-                size,
-                FontStyle.Bold,
-                unit
-            );
-        }
+        public static Font Regular(float size, GraphicsUnit unit = GraphicsUnit.Point) =>
+            GetFont(FontFamily, size, FontStyle.Regular, unit);
 
-        public static Font Light(
-            float size,
-            GraphicsUnit unit = GraphicsUnit.Point
-        )
-        {
-            return new Font(
-                LightFontFamily,
-                size,
-                FontStyle.Regular,
-                unit
-            );
-        }
+        public static Font SemiBold(float size, GraphicsUnit unit = GraphicsUnit.Point) =>
+            GetFont(FontFamily, size, FontStyle.Bold, unit);
 
-        public static Font SemiBoldFace(
-            float size,
-            GraphicsUnit unit = GraphicsUnit.Point
-        )
-        {
-            return new Font(
-                SemiBoldFontFamily,
-                size,
-                FontStyle.Regular,
-                unit
-            );
-        }
-        public static Font Display(float size)
-        {
-            return new Font("Georgia", size, FontStyle.Bold);
-        }
+        public static Font Light(float size, GraphicsUnit unit = GraphicsUnit.Point) =>
+            GetFont(LightFontFamily, size, FontStyle.Regular, unit);
 
-        public static Font Emoji(float size)
-        {
-            return new Font("Segoe UI Emoji", size);
-        }
+        public static Font SemiBoldFace(float size, GraphicsUnit unit = GraphicsUnit.Point) =>
+            GetFont(SemiBoldFontFamily, size, FontStyle.Regular, unit);
+
+        public static Font Display(float size, GraphicsUnit unit = GraphicsUnit.Point) =>
+            GetFont("Georgia", size, FontStyle.Bold, unit);
+
+        public static Font Emoji(float size, GraphicsUnit unit = GraphicsUnit.Point) =>
+            GetFont("Segoe UI Emoji", size, FontStyle.Regular, unit);
     }
 
     public static class Sizes

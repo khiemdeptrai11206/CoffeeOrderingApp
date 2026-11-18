@@ -1,4 +1,5 @@
 using CoffeeOrderingApp.Models.DTO;
+using CoffeeOrderingApp.Presenters.POS;
 using CoffeeOrderingApp.Utils;
 using AppEnum = CoffeeOrderingApp.Utils.Enum;
 
@@ -8,19 +9,30 @@ public partial class MainLayoutForm : Form
 {
     private bool _isLoggingOut;
 
+    private readonly TablesPage _tablesPage;
+    private readonly TablesPresenter _tablesPresenter;
+    private readonly HistoryPage _historyPage;
+
     public event EventHandler? LoggedOut;
 
     public MainLayoutForm()
     {
         InitializeComponent();
 
+        _tablesPage = new TablesPage();
+        _tablesPresenter = new TablesPresenter(_tablesPage);
+        _historyPage = new HistoryPage();
+
         ApplyUserProfile();
         WireTopBar();
+        WireNavigation();
 
         ShowTablesPage();
 
         FormClosed += (_, _) =>
         {
+            DisposeCachedPages();
+
             if (!_isLoggingOut)
                 Application.Exit();
         };
@@ -33,47 +45,55 @@ public partial class MainLayoutForm : Form
         {
             var old = contentPanel.Controls[0];
             contentPanel.Controls.RemoveAt(0);
-            old.Dispose();
+
+            if (old != _tablesPage && old != _historyPage)
+                old.Dispose();
         }
         page.Dock = DockStyle.Fill;
         contentPanel.Controls.Add(page);
         contentPanel.ResumeLayout(true);
     }
 
+    private void DisposeCachedPages()
+    {
+        if (_tablesPage.Parent == null) _tablesPage.Dispose();
+        if (_historyPage.Parent == null) _historyPage.Dispose();
+    }
+
+    private void WireNavigation()
+    {
+        _tablesPresenter.OpenTableRequested += (_, table) => ShowOpenTablePage(table);
+    }
+
     private void ShowTablesPage()
     {
         topBar.HistorySelected = false;
 
-        var page = new TablesPage();
-        var presenter = new Presenters.POS.TablesPresenter(page);
-        presenter.OpenTableRequested += (_, table) => ShowOpenTablePage(table);
-
-        NavigateTo(page);
-        Text = "CoffeeOrderingApp - Sơ đồ bàn";
+        _tablesPresenter.RefreshTables();
+        NavigateTo(_tablesPage);
     }
 
     private void ShowOpenTablePage(TableDto table)
     {
         topBar.HistorySelected = false;
         var page = new OpenTablePage(table);
-        var presenter = new Presenters.POS.OpenTablePresenter(page, table);
+        var presenter = new OpenTablePresenter(page, table);
 
         presenter.BackRequested += (_, _) => ShowTablesPage();
 
-        presenter.TableOpened += (_, updatedTable) =>
+        presenter.TableOpened += (_, table) =>
         {
-            ShowOrderPage(updatedTable);
+            ShowOrderPage(table);
         };
 
         NavigateTo(page);
-        Text = $"CoffeeOrderingApp - Mở bàn {table.Name}";
     }
 
     private void ShowOrderPage(TableDto table)
     {
         topBar.HistorySelected = false;
         var page = new OrderPage();
-        var presenter = new Presenters.POS.OrderPresenter(page, table);
+        var presenter = new OrderPresenter(page, table);
 
         presenter.BackRequested += (_, _) => ShowTablesPage();
 
@@ -81,7 +101,6 @@ public partial class MainLayoutForm : Form
             ShowConfirmOrderPage(table, page.CartItems.ToList(), page.NoteText);
 
         NavigateTo(page);
-        Text = $"CoffeeOrderingApp - Gọi món bàn {table.Name}";
     }
 
     private void ShowConfirmOrderPage(
@@ -115,7 +134,7 @@ public partial class MainLayoutForm : Form
     private void ShowHistoryPage()
     {
         topBar.HistorySelected = true;
-        NavigateTo(new OrderHistoryPage());
+        NavigateTo(_historyPage);
         Text = "CoffeeOrderingApp - Lịch sử đơn";
     }
 

@@ -1,4 +1,5 @@
 using CoffeeOrderingApp.Models.DTO;
+using CoffeeOrderingApp.Utils;
 using CoffeeOrderingApp.Views.ViewInterfaces;
 
 namespace CoffeeOrderingApp.Views.POS;
@@ -7,8 +8,6 @@ public partial class TablesPage : UserControl, ITablesView
 {
     public event EventHandler<TableDto>? TableSelected;
 
-    private readonly List<Font> _ownedFonts = new();
-
     public TablesPage()
     {
         InitializeComponent();
@@ -16,29 +15,17 @@ public partial class TablesPage : UserControl, ITablesView
 
         ApplyFonts();
 
-        floorCanvas.TableClicked += (s, data) => TableSelected?.Invoke(this, data);
+        floorPanel.TableClicked += (s, data) => TableSelected?.Invoke(this, data);
 
         btnFloor1.CheckedChanged += OnFloorChecked;
         btnFloor2.CheckedChanged += OnFloorChecked;
         btnFloor3.CheckedChanged += OnFloorChecked;
-
-        Disposed += (_, _) =>
-        {
-            foreach (var f in _ownedFonts) f.Dispose();
-            _ownedFonts.Clear();
-        };
     }
 
     private void ApplyFonts()
     {
-        lblTitle.Font = Own(Ui.Display(24F));
-        lblSubtitle.Font = Own(Ui.Body(10.5F));
-    }
-
-    private Font Own(Font font)
-    {
-        _ownedFonts.Add(font);
-        return font;
+        lblTitle.Font = AppTheme.Typography.Display(24F);
+        lblSubtitle.Font = AppTheme.Typography.Regular(10.5F);
     }
 
     private void OnFloorChecked(object? sender, EventArgs e)
@@ -49,7 +36,7 @@ public partial class TablesPage : UserControl, ITablesView
 
     public void DisplayTables(List<TableDto> tables)
     {
-        floorCanvas.SetTables(tables);
+        floorPanel.SetTables(tables);
 
         int occupied = tables.Count(t => t.IsOccupied);
 

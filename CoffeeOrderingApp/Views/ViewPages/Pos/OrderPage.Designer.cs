@@ -12,7 +12,6 @@ public partial class OrderPage
     private Panel _pnlLeftContent = null!;
     private Panel _pnlRightSidebar = null!;
 
-    private readonly Dictionary<(float Size, bool Bold), Font> _fonts = new();
     private FlowLayoutPanel _flpCategories = null!;
     private FlowLayoutPanel _flpProducts = null!;
     private TextBox _txtSearch = null!;
@@ -31,30 +30,8 @@ public partial class OrderPage
     private Label _lblOrderSub = null!;
     private TextBox _txtNote = null!;
 
-    private Font ThemeFont(float size, bool bold = false)
-    {
-        var key = (size, bold);
-        if (!_fonts.TryGetValue(key, out var font))
-        {
-            font = bold ? AppTheme.Typography.SemiBold(size) : AppTheme.Typography.Regular(size);
-            _fonts.Add(key, font);
-        }
-
-        return font;
-    }
-
-    protected override void Dispose(bool disposing)
-    {
-        base.Dispose(disposing);
-
-        if (disposing)
-        {
-            foreach (var font in _fonts.Values)
-                font.Dispose();
-
-            _fonts.Clear();
-        }
-    }
+    private static Font ThemeFont(float size, bool bold = false) =>
+        bold ? AppTheme.Typography.SemiBold(size) : AppTheme.Typography.Regular(size);
 
     private void InitializeComponent()
     {

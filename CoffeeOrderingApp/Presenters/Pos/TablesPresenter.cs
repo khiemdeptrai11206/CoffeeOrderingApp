@@ -24,7 +24,6 @@ public class TablesPresenter
         RefreshTables();
     }
 
-    // Đọc lại danh sách bàn từ DB rồi vẽ lại sơ đồ
     public void RefreshTables()
     {
         try
