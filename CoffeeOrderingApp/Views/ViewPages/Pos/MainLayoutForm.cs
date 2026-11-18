@@ -114,8 +114,6 @@ public partial class MainLayoutForm : Form
 
         page.BackRequested += (_, _) => ShowOrderPage(table);
 
-        page.AddMoreRequested += (_, _) => ShowOrderPage(table);
-
         page.OrderSubmitted += (_, _) =>
         {
             MessageBox.Show(

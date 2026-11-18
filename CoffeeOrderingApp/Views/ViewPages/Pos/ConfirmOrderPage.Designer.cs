@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using CoffeeOrderingApp.Utils;
 using static CoffeeOrderingApp.Utils.AppTheme.Colors;
@@ -16,8 +15,6 @@ partial class ConfirmOrderPage
 
     private Button _btnBack = null!;
     private Button _btnSaveAndSend = null!;
-    private Button _btnBackToEdit = null!;
-    private LinkLabel _lnkAddMore = null!;
     private FlowLayoutPanel _flpItems = null!;
 
     // Cac nhan hien thi du lieu dong
@@ -94,13 +91,13 @@ partial class ConfirmOrderPage
         tblBody.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 386F));
         tblBody.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
-        var pnlDetailsCard = CreateRetroCard();
+        var pnlDetailsCard = CreateCard();
         pnlDetailsCard.Dock = DockStyle.Fill;
         pnlDetailsCard.Margin = new Padding(0, 0, 16, 12);
         pnlDetailsCard.Padding = new Padding(24, 14, 32, 16);
         BuildOrderDetailsCard(pnlDetailsCard);
 
-        var pnlSummaryCard = CreateRetroCard();
+        var pnlSummaryCard = CreateCard();
         pnlSummaryCard.Dock = DockStyle.Fill;
         pnlSummaryCard.Margin = new Padding(0, 0, 12, 12);
         pnlSummaryCard.Padding = new Padding(22, 14, 28, 18);
@@ -114,6 +111,12 @@ partial class ConfirmOrderPage
         Controls.Add(pnlMain);
     }
 
+    private static Panel CreateCard() => new()
+    {
+        BackColor = SurfacePaper,
+        BorderStyle = BorderStyle.FixedSingle
+    };
+
     // ==================== HEADER ====================
     private Panel BuildPageHeader()
     {
@@ -124,20 +127,6 @@ partial class ConfirmOrderPage
             Margin = Padding.Empty
         };
 
-        var pnlBackContainer = new Panel
-        {
-            Size = new Size(48, 48),
-            Location = new Point(0, 12),
-            BackColor = Color.Transparent
-        };
-
-        var pnlBackShadow = new Panel
-        {
-            Size = new Size(44, 44),
-            Location = new Point(4, 4),
-            BackColor = InkBorder
-        };
-
         _btnBack = new Button
         {
             Text = "\u2190",
@@ -145,17 +134,13 @@ partial class ConfirmOrderPage
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
             Size = new Size(44, 44),
-            Location = new Point(0, 0),
+            Location = new Point(0, 12),
             FlatStyle = FlatStyle.Flat,
             Cursor = Cursors.Hand,
             UseVisualStyleBackColor = false
         };
         _btnBack.FlatAppearance.BorderColor = InkBorder;
         _btnBack.FlatAppearance.BorderSize = 2;
-
-        pnlBackContainer.Controls.Add(_btnBack);
-        pnlBackContainer.Controls.Add(pnlBackShadow);
-        _btnBack.BringToFront();
 
         var lblTitle = new Label
         {
@@ -177,7 +162,7 @@ partial class ConfirmOrderPage
             Location = new Point(66, 50)
         };
 
-        pnl.Controls.AddRange(new Control[] { pnlBackContainer, lblTitle, lblSub });
+        pnl.Controls.AddRange(new Control[] { _btnBack, lblTitle, lblSub });
         return pnl;
     }
 
@@ -188,7 +173,7 @@ partial class ConfirmOrderPage
         {
             Dock = DockStyle.Fill,
             ColumnCount = 1,
-            RowCount = 3,
+            RowCount = 2,
             BackColor = SurfacePaper,
             Margin = Padding.Empty,
             Padding = Padding.Empty
@@ -196,7 +181,6 @@ partial class ConfirmOrderPage
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
 
         var pnlHeader = new Panel
         {
@@ -205,9 +189,12 @@ partial class ConfirmOrderPage
             Margin = Padding.Empty
         };
 
-        var dividerTop = CreateDashedLine(0, 0, 100);
-        dividerTop.Dock = DockStyle.Bottom;
-        dividerTop.Height = 2;
+        var dividerTop = new Panel
+        {
+            Dock = DockStyle.Bottom,
+            Height = 1,
+            BackColor = Border
+        };
 
         var lblHeader = new Label
         {
@@ -248,31 +235,8 @@ partial class ConfirmOrderPage
         };
         _flpItems.SizeChanged += (_, _) => ResizeItemRows();
 
-        var pnlAddMore = new Panel
-        {
-            Dock = DockStyle.Fill,
-            BackColor = SurfacePaper,
-            Margin = Padding.Empty
-        };
-
-        _lnkAddMore = new LinkLabel
-        {
-            Text = "+   Them mon khac",
-            Font = AppTheme.Typography.SemiBold(10F),
-            LinkColor = TealPrimary,
-            ActiveLinkColor = TealHover,
-            VisitedLinkColor = TealPrimary,
-            LinkBehavior = LinkBehavior.NeverUnderline,
-            BackColor = SurfacePaper,
-            AutoSize = true,
-            Location = new Point(2, 10),
-            Cursor = Cursors.Hand
-        };
-        pnlAddMore.Controls.Add(_lnkAddMore);
-
         layout.Controls.Add(pnlHeader, 0, 0);
         layout.Controls.Add(_flpItems, 0, 1);
-        layout.Controls.Add(pnlAddMore, 0, 2);
 
         card.Controls.Add(layout);
     }
@@ -305,30 +269,16 @@ partial class ConfirmOrderPage
             Margin = Padding.Empty
         };
 
-        var badge = new Panel
+        var badge = new Label
         {
+            Text = index.ToString(),
+            Font = AppTheme.Typography.SemiBold(9.5F),
+            ForeColor = TealPrimary,
+            BackColor = TealLightBg,
             Size = new Size(32, 32),
             Location = new Point(2, 26),
-            BackColor = Color.Transparent
-        };
-        var badgeFont = AppTheme.Typography.SemiBold(9.5F);
-        badge.Paint += (_, e) =>
-        {
-            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            var rect = new Rectangle(1, 1, badge.Width - 3, badge.Height - 3);
-            using var bgBrush = new SolidBrush(TealLightBg);
-            using var pen = new Pen(InkBorder, 1.2f);
-            using var path = CreateRoundRect(rect, 5);
-            e.Graphics.FillPath(bgBrush, path);
-            e.Graphics.DrawPath(pen, path);
-
-            TextRenderer.DrawText(
-                e.Graphics,
-                index.ToString(),
-                badgeFont,
-                rect,
-                TealPrimary,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            TextAlign = ContentAlignment.MiddleCenter,
+            BorderStyle = BorderStyle.FixedSingle
         };
 
         var lblName = new Label
@@ -379,27 +329,30 @@ partial class ConfirmOrderPage
             Location = new Point(0, 32)
         };
 
-        var btnEdit = CreateIconActionButton(TealLightBg, TealPrimary, isEditIcon: true);
-        var btnDelete = CreateIconActionButton(DeleteSoftBg, RedAccent, isEditIcon: false);
+        var btnDelete = CreateActionButton("Xóa", DeleteSoftBg, RedAccent);
 
-        var bottomDivider = CreateDashedLine(0, 90, width);
+        var bottomDivider = new Panel
+        {
+            Location = new Point(0, 90),
+            Size = new Size(width, 1),
+            BackColor = Border
+        };
 
         row.Controls.AddRange(new Control[]
         {
-            badge, lblName, lblNote, lblQty, lblPrice, btnEdit, btnDelete, bottomDivider
+            badge, lblName, lblNote, lblQty, lblPrice, btnDelete, bottomDivider
         });
 
         void LayoutRow()
         {
             int w = row.Width;
 
-            btnDelete.Location = new Point(Math.Max(0, w - 40), 26);
-            btnEdit.Location = new Point(Math.Max(0, w - 82), 26);
+            btnDelete.Location = new Point(Math.Max(0, w - 56), 31);
 
-            lblPrice.Location = new Point(Math.Max(0, w - 198), 32);
-            lblQty.Location = new Point(Math.Max(0, w - 242), 32);
+            lblPrice.Location = new Point(Math.Max(0, w - 166), 32);
+            lblQty.Location = new Point(Math.Max(0, w - 210), 32);
 
-            int textWidth = Math.Max(60, w - 300);
+            int textWidth = Math.Max(60, w - 260);
             lblName.Width = textWidth;
             lblNote.Width = textWidth;
 
@@ -412,66 +365,32 @@ partial class ConfirmOrderPage
         return row;
     }
 
-    private Control CreateIconActionButton(Color bgColor, Color iconColor, bool isEditIcon)
+    private static Button CreateActionButton(string text, Color backColor, Color foreColor)
     {
-        var btn = new Panel
+        var btn = new Button
         {
-            Size = new Size(34, 34),
-            BackColor = Color.Transparent,
-            Cursor = Cursors.Hand
+            Text = text,
+            Font = AppTheme.Typography.SemiBold(8.5F),
+            ForeColor = foreColor,
+            BackColor = backColor,
+            Size = new Size(50, 30),
+            FlatStyle = FlatStyle.Flat,
+            UseVisualStyleBackColor = false,
+            Cursor = Cursors.Hand,
+            Margin = Padding.Empty
         };
-
-        btn.Paint += (_, e) =>
-        {
-            var g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-
-            var rect = new Rectangle(0, 0, btn.Width - 1, btn.Height - 1);
-            using var bgBrush = new SolidBrush(bgColor);
-            using var path = CreateRoundRect(rect, 7);
-            g.FillPath(bgBrush, path);
-
-            using var pen = new Pen(iconColor, 1.5f)
-            {
-                StartCap = LineCap.Round,
-                EndCap = LineCap.Round,
-                LineJoin = LineJoin.Round
-            };
-
-            if (isEditIcon)
-            {
-                PointF[] pts =
-                {
-                    new(19, 10),
-                    new(23, 14),
-                    new(14, 23),
-                    new(10, 23),
-                    new(10, 19)
-                };
-                g.DrawPolygon(pen, pts);
-                g.DrawLine(pen, 17, 12, 21, 16);
-            }
-            else
-            {
-                g.DrawLine(pen, 11, 12, 23, 12);
-                g.DrawLine(pen, 15, 10, 19, 10);
-                g.DrawRectangle(pen, 13, 12, 8, 11);
-                g.DrawLine(pen, 16, 15, 16, 20);
-                g.DrawLine(pen, 18, 15, 18, 20);
-            }
-        };
-
+        btn.FlatAppearance.BorderColor = foreColor;
+        btn.FlatAppearance.BorderSize = 1;
         return btn;
     }
 
-    // ==================== RIGHT CARD: TOM TAT DON ====================
     private void BuildOrderSummaryCard(Panel card)
     {
         var tbl = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
             ColumnCount = 1,
-            RowCount = 11,
+            RowCount = 10,
             BackColor = SurfacePaper,
             Margin = Padding.Empty,
             Padding = Padding.Empty
@@ -512,10 +431,20 @@ partial class ConfirmOrderPage
         _lblStaffValue = AddSummaryRow(tbl, "Nhan vien", 3);
         _lblTimeValue = AddSummaryRow(tbl, "Thoi gian", 4);
 
-        var divider = CreateDashedLine(0, 12, 100);
-        divider.Dock = DockStyle.Fill;
-        divider.Height = 2;
-        tbl.Controls.Add(divider, 0, 5);
+        var pnlDivider = new Panel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = SurfacePaper,
+            Margin = Padding.Empty,
+            Padding = new Padding(0, 12, 0, 0)
+        };
+        pnlDivider.Controls.Add(new Panel
+        {
+            Dock = DockStyle.Top,
+            Height = 1,
+            BackColor = Border
+        });
+        tbl.Controls.Add(pnlDivider, 0, 5);
 
         var pnlTotal = new TableLayoutPanel
         {
@@ -559,32 +488,17 @@ partial class ConfirmOrderPage
             Font = AppTheme.Typography.SemiBold(10.5F),
             ForeColor = Surface,
             BackColor = TealPrimary,
+            Dock = DockStyle.Fill,
             FlatStyle = FlatStyle.Flat,
             UseVisualStyleBackColor = false,
             Cursor = Cursors.Hand,
-            Margin = Padding.Empty
+            Margin = new Padding(0, 4, 0, 4)
         };
         _btnSaveAndSend.FlatAppearance.BorderColor = InkBorder;
         _btnSaveAndSend.FlatAppearance.BorderSize = 2;
         _btnSaveAndSend.FlatAppearance.MouseOverBackColor = TealHover;
         _btnSaveAndSend.FlatAppearance.MouseDownBackColor = TealPressed;
-        tbl.Controls.Add(CreateRaisedButtonHost(_btnSaveAndSend), 0, 8);
-
-        _btnBackToEdit = new Button
-        {
-            Text = "Quay lai chinh sua",
-            Font = AppTheme.Typography.SemiBold(10F),
-            ForeColor = TealPrimary,
-            BackColor = SurfacePaper,
-            FlatStyle = FlatStyle.Flat,
-            UseVisualStyleBackColor = false,
-            Cursor = Cursors.Hand,
-            Margin = Padding.Empty
-        };
-        _btnBackToEdit.FlatAppearance.BorderColor = InkBorder;
-        _btnBackToEdit.FlatAppearance.BorderSize = 2;
-        _btnBackToEdit.FlatAppearance.MouseOverBackColor = TealLightBg;
-        tbl.Controls.Add(CreateRaisedButtonHost(_btnBackToEdit), 0, 10);
+        tbl.Controls.Add(_btnSaveAndSend, 0, 8);
 
         card.Controls.Add(tbl);
     }
@@ -632,98 +546,5 @@ partial class ConfirmOrderPage
 
         parent.Controls.Add(pnl, 0, row);
         return lblRight;
-    }
-
-    private Panel CreateRaisedButtonHost(Button button)
-    {
-        var host = new Panel
-        {
-            Dock = DockStyle.Fill,
-            BackColor = Color.Transparent,
-            Margin = Padding.Empty
-        };
-
-        var shadow = new Panel
-        {
-            BackColor = InkBorder,
-            Location = new Point(4, 4),
-            Size = new Size(10, 10)
-        };
-
-        button.Location = Point.Empty;
-        button.TextAlign = ContentAlignment.MiddleCenter;
-        host.Controls.Add(shadow);
-        host.Controls.Add(button);
-        button.BringToFront();
-
-        void LayoutHost()
-        {
-            int w = Math.Max(1, host.ClientSize.Width - 4);
-            int h = Math.Max(1, host.ClientSize.Height - 4);
-            button.Size = new Size(w, h);
-            shadow.Size = new Size(w, h);
-            shadow.Location = new Point(4, 4);
-        }
-
-        host.Resize += (_, _) => LayoutHost();
-        LayoutHost();
-
-        return host;
-    }
-
-    // ==================== RETRO HELPERS ====================
-    private Panel CreateRetroCard()
-    {
-        var card = new Panel
-        {
-            BackColor = Color.Transparent
-        };
-
-        card.Paint += (_, e) =>
-        {
-            var g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-
-            using var shadowBrush = new SolidBrush(InkBorder);
-            g.FillRectangle(shadowBrush, 6, 6, card.Width - 6, card.Height - 6);
-
-            using var paperBrush = new SolidBrush(SurfacePaper);
-            g.FillRectangle(paperBrush, 0, 0, card.Width - 6, card.Height - 6);
-
-            using var borderPen = new Pen(InkBorder, 2f);
-            g.DrawRectangle(borderPen, 1, 1, card.Width - 8, card.Height - 8);
-        };
-
-        return card;
-    }
-
-    private Panel CreateDashedLine(int x, int y, int width)
-    {
-        var line = new Panel
-        {
-            Location = new Point(x, y),
-            Size = new Size(width, 2),
-            BackColor = SurfacePaper
-        };
-
-        line.Paint += (_, e) =>
-        {
-            using var pen = new Pen(Border, 1.5f) { DashStyle = DashStyle.Dash };
-            e.Graphics.DrawLine(pen, 0, 0, line.Width, 0);
-        };
-
-        return line;
-    }
-
-    private static GraphicsPath CreateRoundRect(Rectangle r, int radius)
-    {
-        var path = new GraphicsPath();
-        int d = radius * 2;
-        path.AddArc(r.X, r.Y, d, d, 180, 90);
-        path.AddArc(r.Right - d, r.Y, d, d, 270, 90);
-        path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
-        path.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
-        path.CloseFigure();
-        return path;
     }
 }

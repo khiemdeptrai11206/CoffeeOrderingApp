@@ -19,7 +19,6 @@ public partial class OrderPage
     // Header controls
     private Button _btnBack = null!;
     private Label _lblTitle = null!;
-    private Label _lblSubTitle = null!;
 
     // Sidebar controls
     private FlowLayoutPanel _flpOrderItems = null!;
@@ -27,7 +26,6 @@ public partial class OrderPage
     private Label _lblTotal = null!;
     private Button _btnCheckout = null!;
     private Button _btnClear = null!;
-    private Label _lblOrderSub = null!;
     private TextBox _txtNote = null!;
 
     private static Font ThemeFont(float size, bool bold = false) =>
@@ -150,7 +148,7 @@ public partial class OrderPage
         };
         _btnBack.FlatAppearance.BorderColor = AppTheme.Colors.InkBorder;
         _btnBack.FlatAppearance.BorderSize = 2;
-
+        
         _lblTitle = new Label
         {
             Text = "Anh/chị gọi gì ạ?",
@@ -159,17 +157,10 @@ public partial class OrderPage
             AutoSize = true,
             Location = new Point(62, 5)
         };
+        
+        pnl.Controls.AddRange(new Control[] { _btnBack, _lblTitle });
 
-        _lblSubTitle = new Label
-        {
-            Text = "Món ngon đang chờ được chọn",
-            Font = ThemeFont(9.5F),
-            ForeColor = AppTheme.Colors.TextMuted,
-            AutoSize = true,
-            Location = new Point(66, 56)
-        };
-
-        pnl.Controls.AddRange(new Control[] { _btnBack, _lblTitle, _lblSubTitle });
+        
         return pnl;
     }
 
@@ -262,14 +253,6 @@ public partial class OrderPage
             BackColor = Color.Transparent
         };
 
-        // Shadow
-        var shadow = new Panel
-        {
-            Location = new Point(6, 6),
-            Size = new Size(394, 188),
-            BackColor = AppTheme.Colors.InkBorder
-        };
-
         // Main card
         var mainCard = new Panel
         {
@@ -353,7 +336,6 @@ public partial class OrderPage
         mainCard.Controls.Add(pnlInfo);
         mainCard.Controls.Add(topColor);
 
-        card.Controls.Add(shadow);
         card.Controls.Add(mainCard);
 
         mainCard.BringToFront();
@@ -391,14 +373,7 @@ public partial class OrderPage
             AutoSize = true
         };
 
-        _lblOrderSub = new Label
-        {
-            Text = "0 món",
-            Font = ThemeFont(9F),
-            ForeColor = AppTheme.Colors.TextMuted,
-            Location = new Point(0, 48),
-            AutoSize = true
-        };
+        
 
         _btnClear = new Button
         {
@@ -416,7 +391,7 @@ public partial class OrderPage
 
         pnlHeader.Controls.AddRange(new Control[]
         {
-            lblOrderTitle, _lblOrderSub, _btnClear
+            lblOrderTitle, _btnClear
         });
 
         pnlHeader.Resize += (s, e) =>

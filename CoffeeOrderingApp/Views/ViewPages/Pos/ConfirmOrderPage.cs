@@ -12,11 +12,7 @@ using Enum = CoffeeOrderingApp.Utils.Enum;
 using static CoffeeOrderingApp.Utils.AppTheme.Colors;
 
 namespace CoffeeOrderingApp.Views.POS;
-
-/// <summary>
-/// Trang xác nhận đơn hàng - UserControl được host trong MainLayoutForm.contentPanel
-/// (dùng chung TopNavBar với các trang khác).
-/// </summary>
+    
 public partial class ConfirmOrderPage : UserControl
 {
     private static readonly CultureInfo ViCulture = CultureInfo.GetCultureInfo("vi-VN");
@@ -26,13 +22,8 @@ public partial class ConfirmOrderPage : UserControl
     private readonly List<OrderDetail>? _passedCartItems;
     private readonly string? _orderNote;
 
-    /// <summary>Người dùng bấm quay lại (nút ← hoặc "Quay lại chỉnh sửa").</summary>
     public event EventHandler? BackRequested;
 
-    /// <summary>Người dùng bấm "Thêm món khác".</summary>
-    public event EventHandler? AddMoreRequested;
-
-    /// <summary>Người dùng bấm "Lưu và gửi pha chế".</summary>
     public event EventHandler? OrderSubmitted;
 
     public ConfirmOrderPage(
@@ -51,20 +42,9 @@ public partial class ConfirmOrderPage : UserControl
         LoadDataFromDatabase();
     }
 
-    public ConfirmOrderPage(
-        string tableName,
-        int guestCount = 2,
-        List<OrderDetail>? cartItems = null,
-        string? note = null)
-        : this(new TableDto { Name = tableName, GuestCount = guestCount }, cartItems, note)
-    {
-    }
-
     private void WireEvents()
     {
         _btnBack.Click += (_, _) => BackRequested?.Invoke(this, EventArgs.Empty);
-        _btnBackToEdit.Click += (_, _) => BackRequested?.Invoke(this, EventArgs.Empty);
-        _lnkAddMore.LinkClicked += (_, _) => AddMoreRequested?.Invoke(this, EventArgs.Empty);
         _btnSaveAndSend.Click += (_, _) => OrderSubmitted?.Invoke(this, EventArgs.Empty);
     }
 
@@ -141,7 +121,6 @@ public partial class ConfirmOrderPage : UserControl
         }
         else
         {
-            // Lấy 2 sản phẩm mẫu từ DB nếu giỏ hàng trống
             itemsToDisplay = db.Products
                 .AsNoTracking()
                 .Where(p => p.IsAvailable && !p.IsDeleted)

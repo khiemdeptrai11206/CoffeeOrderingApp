@@ -1,7 +1,4 @@
-using System;
-using System.Collections.Generic;
 using System.Globalization;
-using System.Windows.Forms;
 using AppQuanLyQuanCaPhe.Models.Entities;
 using CoffeeOrderingApp.Views.ViewInterfaces;
 using System.ComponentModel;
@@ -24,7 +21,6 @@ public partial class OrderPage : UserControl, IOrderView
     public event EventHandler? CartCleared;
     public event EventHandler? CheckoutClicked;
 
-    /// <summary>Người dùng xác nhận kiểm tra đơn (điều hướng sang trang xác nhận).</summary>
     public event EventHandler? CheckoutRequested;
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -51,8 +47,6 @@ public partial class OrderPage : UserControl, IOrderView
     public void SetTableInfo(string tableId, int itemCount)
     {
         TableId = tableId;
-        _lblSubTitle.Text = $"Bàn {tableId} · Món ngon đang chờ được chọn";
-        _lblOrderSub.Text = $"Bàn {tableId} · {itemCount} món";
     }
 
     public void DisplayCategories(List<Category> categories, int selectedCategoryId)
@@ -77,7 +71,6 @@ public partial class OrderPage : UserControl, IOrderView
 
     private List<OrderDetail> _currentCartItems = new();
 
-    /// <summary>Danh sách món hiện tại trong giỏ (dùng để chuyển sang trang xác nhận).</summary>
     public IReadOnlyList<OrderDetail> CartItems => _currentCartItems;
 
     public void DisplayCart(List<OrderDetail> items, decimal subTotal, decimal grandTotal)
@@ -115,7 +108,6 @@ public partial class OrderPage : UserControl, IOrderView
                 return;
             }
 
-            // Báo cho presenter (nếu có) và cho shell (MainLayoutForm) chuyển trang
             CheckoutClicked?.Invoke(this, EventArgs.Empty);
             CheckoutRequested?.Invoke(this, EventArgs.Empty);
         };
