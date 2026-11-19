@@ -169,11 +169,11 @@ public partial class MainLayoutForm : Form
         NavigateTo(page);
     }
 
-    private async void ShowHistoryPage()
+    private void ShowHistoryPage()
     {
         topBar.HistorySelected = true;
         NavigateTo(_historyPage);
-        await _historyPresenter.LoadAsync();
+        _historyPresenter.Load();
     }
 
     private void WireTopBar()

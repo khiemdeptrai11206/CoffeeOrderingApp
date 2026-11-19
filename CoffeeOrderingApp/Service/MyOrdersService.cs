@@ -8,8 +8,8 @@ namespace AppQuanLyQuanCaPhe.Service;
 
 public sealed class MyOrdersService
 {
-    public async Task<MyOrdersDto> LoadAsync(int userId, AppEnum.UserRole role,
-        MyOrdersPeriod period, string search, DateTime now, CancellationToken cancellationToken = default)
+    public MyOrdersDto Load(int userId, AppEnum.UserRole role,
+        MyOrdersPeriod period, string search, DateTime now)
     {
         if (userId <= 0) throw new ArgumentOutOfRangeException(nameof(userId));
         using var db = new AppDbContext();
@@ -20,14 +20,14 @@ public sealed class MyOrdersService
             _ => throw new ArgumentOutOfRangeException(nameof(role))
         };
 
-        var active = await owned.AsNoTracking()
+        var active = owned.AsNoTracking()
             .Where(o => o.Status == AppEnum.OrderStatus.Unpaid)
             .Include(o => o.OrderTables).ThenInclude(t => t.Table)
             .Include(o => o.OrderDetails).ThenInclude(d => d.Product)
             .Include(o => o.OrderDetails).ThenInclude(d => d.ProductSize)
             .Include(o => o.OrderDetails).ThenInclude(d => d.Toppings)
             .OrderByDescending(o => o.CreatedAt).ThenByDescending(o => o.Id)
-            .AsSplitQuery().ToListAsync(cancellationToken);
+            .AsSplitQuery().ToList();
 
         var historyQuery = owned.AsNoTracking().Where(o => o.Status == AppEnum.OrderStatus.Paid);
         DateTime? start = period switch
@@ -45,9 +45,9 @@ public sealed class MyOrdersService
             DateTime until = now.Date.AddDays(1);
             historyQuery = historyQuery.Where(o => o.CreatedAt >= from && o.CreatedAt < until);
         }
-        var paid = await historyQuery.Include(o => o.OrderTables).ThenInclude(t => t.Table)
+        var paid = historyQuery.Include(o => o.OrderTables).ThenInclude(t => t.Table)
             .OrderByDescending(o => o.CreatedAt).ThenByDescending(o => o.Id)
-            .AsSplitQuery().ToListAsync(cancellationToken);
+            .AsSplitQuery().ToList();
 
         string keyword = (search ?? string.Empty).Trim();
         // Tìm sau khi ánh xạ để hỗ trợ mã hiển thị #MM-0001 và tên bàn tiếng Việt.
@@ -73,15 +73,13 @@ public sealed class MyOrdersService
         return new MyOrderHeaderDto(order.Id, order.CreatedAt, tables, order.TotalPrice, order.PaymentMethod);
     }
 
-    public async Task<(bool Success, string Message)> CheckoutOrderAsync(
-        int orderId,
-        CancellationToken cancellationToken = default)
+    public (bool Success, string Message) CheckoutOrder(int orderId)
     {
         using var db = new AppDbContext();
-        var order = await db.Orders
+        var order = db.Orders
             .Include(o => o.OrderTables)
                 .ThenInclude(ot => ot.Table)
-            .FirstOrDefaultAsync(o => o.Id == orderId, cancellationToken);
+            .FirstOrDefault(o => o.Id == orderId);
 
         if (order == null)
         {
@@ -101,11 +99,10 @@ public sealed class MyOrdersService
         {
             if (ot.Table != null)
             {
-                bool hasOtherUnpaid = await db.OrderTables.AnyAsync(
+                bool hasOtherUnpaid = db.OrderTables.Any(
                     other => other.TableId == ot.TableId
                           && other.OrderId != order.Id
-                          && other.Order.Status == AppEnum.OrderStatus.Unpaid,
-                    cancellationToken);
+                          && other.Order.Status == AppEnum.OrderStatus.Unpaid);
 
                 if (!hasOtherUnpaid)
                 {
@@ -114,7 +111,7 @@ public sealed class MyOrdersService
             }
         }
 
-        await db.SaveChangesAsync(cancellationToken);
+        db.SaveChanges();
         return (true, "Thanh toán thành công!");
     }
 }

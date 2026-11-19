@@ -10,7 +10,6 @@ public sealed class MergeTablesPresenter : IDisposable
 {
     private readonly IMergeTablesView _view;
     private readonly MergeTablesService _service;
-    private readonly CancellationTokenSource _lifetime = new();
     private IReadOnlyList<MergeTableDto> _tables = Array.Empty<MergeTableDto>();
     private bool _loading;
     private bool _disposed;
@@ -25,9 +24,9 @@ public sealed class MergeTablesPresenter : IDisposable
         _view.ViewClosed += OnViewClosed;
     }
 
-    private async void OnLoadRequested(object? sender, EventArgs e) => await LoadAsync();
+    private void OnLoadRequested(object? sender, EventArgs e) => Load();
 
-    public async Task LoadAsync()
+    public void Load()
     {
         if (_disposed || _loading) return;
         _loading = true;
@@ -42,7 +41,7 @@ public sealed class MergeTablesPresenter : IDisposable
                 return;
             }
             var selectedIds = _view.SelectedTableIds;
-            var tables = await _service.LoadServingTablesAsync(_lifetime.Token);
+            var tables = _service.LoadServingTables();
             if (_disposed) return;
             if (UserSession.CurrentUser?.Id != user.Id || UserSession.CurrentUser?.Role != user.Role)
             {
@@ -56,7 +55,6 @@ public sealed class MergeTablesPresenter : IDisposable
                 : $"{tables.Count} bàn đang phục vụ · {tables.SelectMany(t => t.Orders).Select(o => o.OrderId).Distinct().Count()} đơn chưa thanh toán");
             UpdatePreview();
         }
-        catch (OperationCanceledException) when (_disposed) { }
         catch (Exception ex)
         {
             System.Diagnostics.Trace.TraceError("Merge tables load failed: {0}", ex);
@@ -107,7 +105,5 @@ public sealed class MergeTablesPresenter : IDisposable
         _view.RefreshRequested -= OnLoadRequested;
         _view.SelectionChanged -= OnSelectionChanged;
         _view.ViewClosed -= OnViewClosed;
-        _lifetime.Cancel();
-        _lifetime.Dispose();
     }
 }
