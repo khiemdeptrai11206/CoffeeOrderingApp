@@ -78,7 +78,6 @@ public partial class MainLayoutForm : Form
 
         _tablesPresenter.RefreshTables();
         NavigateTo(_tablesPage);
-        Text = "CoffeeOrderingApp - Sơ đồ bàn";
     }
 
     private void ShowTransferTablePage()
@@ -87,7 +86,6 @@ public partial class MainLayoutForm : Form
         var page = new TransferTablePage();
         page.BackRequested += (_, _) => ShowTablesPage();
         NavigateTo(page);
-        Text = "CoffeeOrderingApp - Chuyển bàn";
     }
 
     private void ShowMergeTablesPage()
@@ -98,7 +96,6 @@ public partial class MainLayoutForm : Form
         page.Disposed += (_, _) => presenter.Dispose();
         page.BackRequested += (_, _) => ShowTablesPage();
         NavigateTo(page);
-        Text = "CoffeeOrderingApp - Gộp bàn";
     }
 
     private void ShowOpenTablePage(TableDto table)
@@ -170,14 +167,12 @@ public partial class MainLayoutForm : Form
         };
 
         NavigateTo(page);
-        Text = $"CoffeeOrderingApp - Xác nhận đơn bàn {table.Name}";
     }
 
     private async void ShowHistoryPage()
     {
         topBar.HistorySelected = true;
         NavigateTo(_historyPage);
-        Text = "CoffeeOrderingApp - Đơn của tôi";
         await _historyPresenter.LoadAsync();
     }
 
@@ -216,7 +211,7 @@ public partial class MainLayoutForm : Form
     private static string GetInitials(string name)
     {
         var words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (words.Length == 0) return "NV";
+        if (words.Length == 0) return "NTK";
         return words.Length == 1
             ? words[0][..Math.Min(2, words[0].Length)].ToUpperInvariant()
             : $"{words[0][0]}{words[^1][0]}".ToUpperInvariant();

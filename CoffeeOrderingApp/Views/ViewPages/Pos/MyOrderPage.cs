@@ -7,7 +7,6 @@ using AppEnum = CoffeeOrderingApp.Utils.Enum;
 
 namespace CoffeeOrderingApp.Views.POS;
 
-// View được host trong MainLayoutForm; việc đọc database do Presenter/Service xử lý.
 public partial class MyOrderPage : UserControl, IMyOrdersView
 {
     private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
