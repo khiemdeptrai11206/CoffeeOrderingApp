@@ -23,8 +23,6 @@ public partial class OrderPage : UserControl, IOrderView
     public event EventHandler? CartCleared;
     public event EventHandler? CheckoutClicked;
 
-    public event EventHandler? CheckoutRequested;
-
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public string TableId
     {
@@ -109,17 +107,7 @@ public partial class OrderPage : UserControl, IOrderView
         _btnBack.Click += OnBackClicked;
         _txtSearch.TextChanged += (_, _) => SearchTextChanged?.Invoke(this, _txtSearch.Text);
         _btnClear.Click += (_, _) => CartCleared?.Invoke(this, EventArgs.Empty);
-        _btnCheckout.Click += (_, _) =>
-        {
-            if (_currentCartItems.Count == 0)
-            {
-                ShowMessage("Giỏ hàng đang trống! Vui lòng chọn món trước khi kiểm tra đơn.");
-                return;
-            }
-
-            CheckoutClicked?.Invoke(this, EventArgs.Empty);
-            CheckoutRequested?.Invoke(this, EventArgs.Empty);
-        };
+        _btnCheckout.Click += (_, _) => CheckoutClicked?.Invoke(this, EventArgs.Empty);
     }
 
     private void OnBackClicked(object? sender, EventArgs e)

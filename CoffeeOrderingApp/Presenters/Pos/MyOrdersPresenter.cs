@@ -59,6 +59,7 @@ public sealed class MyOrdersPresenter : IDisposable
             var activeToDisplay = data.ActiveOrders.FirstOrDefault(o => o.Header.Id == selectedId)
                 ?? data.ActiveOrders.FirstOrDefault();
             _currentActiveOrderId = activeToDisplay?.Header.Id;
+            _view.SetActiveOrderVisible(activeToDisplay != null);
             _view.ShowActiveOrder(activeToDisplay);
         }
         catch (Exception ex)
@@ -80,6 +81,7 @@ public sealed class MyOrdersPresenter : IDisposable
         if (_disposed || _isLoading || _data == null) return;
         var selected = _data.ActiveOrders.FirstOrDefault(o => o.Header.Id == _view.SelectedActiveOrderId);
         _currentActiveOrderId = selected?.Header.Id;
+        _view.SetActiveOrderVisible(selected != null);
         _view.ShowActiveOrder(selected);
     }
 

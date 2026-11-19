@@ -34,10 +34,10 @@ public sealed class MergeTablesPresenter : IDisposable
         {
             _view.SetLoading(true);
             var user = UserSession.CurrentUser;
-            if (user == null || user.Role is not (AppEnum.UserRole.Staff or AppEnum.UserRole.Manager))
+            if (user == null || user.Role is not (AppEnum.UserRole.Customer or AppEnum.UserRole.Admin))
             {
                 ClearData();
-                _view.ShowLoadError("Vui lòng đăng nhập bằng tài khoản nhân viên hoặc quản lý để xem bàn đang phục vụ.");
+                _view.ShowLoadError("Vui lòng đăng nhập để xem bàn đang phục vụ.");
                 return;
             }
             var selectedIds = _view.SelectedTableIds;

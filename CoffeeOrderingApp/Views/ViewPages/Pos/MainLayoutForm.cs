@@ -125,8 +125,8 @@ public partial class MainLayoutForm : Form
 
         presenter.BackRequested += (_, _) => ShowTablesPage();
 
-        page.CheckoutRequested += (_, _) =>
-            ShowConfirmOrderPage(table, page.CartItems.ToList(), page.NoteText);
+        presenter.CheckoutConfirmed += (_, data) =>
+            ShowConfirmOrderPage(table, data.CartItems, data.Note);
 
         NavigateTo(page);
     }
@@ -134,37 +134,17 @@ public partial class MainLayoutForm : Form
     private void ShowConfirmOrderPage(
         TableDto table,
         List<CartItemDto> cartItems,
-        string? note,
-        int? orderId = null)
+        string? note)
     {
         topBar.HistorySelected = false;
 
-        var orderDetails = cartItems.Select(item => new AppQuanLyQuanCaPhe.Models.Entities.OrderDetail
-        {
-            ProductId = item.ProductId,
-            Quantity = item.Quantity,
-            UnitPrice = item.UnitPrice
-        }).ToList();
+        var page = new ConfirmOrderPage();
+        var presenter = new ConfirmOrderPresenter(page, table, cartItems, note);
 
-        var page = new ConfirmOrderPage(table, orderDetails, note, orderId);
+        presenter.BackRequested += (_, _) =>
+            ShowOrderPage(table, presenter.CurrentCartItems.ToList(), note);
 
-        page.BackRequested += (_, _) =>
-        {
-            var remainingIds = orderDetails.Select(d => d.ProductId).ToHashSet();
-            var updatedCart = cartItems.Where(c => remainingIds.Contains(c.ProductId)).ToList();
-            ShowOrderPage(table, updatedCart, note);
-        };
-
-        page.OrderSubmitted += (_, _) =>
-        {
-            MessageBox.Show(
-                this,
-                "Đơn hàng đã được lưu và gửi tới quầy pha chế thành công!",
-                "Thông báo",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
-            ShowTablesPage();
-        };
+        presenter.OrderSubmitted += (_, _) => ShowTablesPage();
 
         NavigateTo(page);
     }
@@ -201,10 +181,8 @@ public partial class MainLayoutForm : Form
         topBar.UserInitials = GetInitials(name);
         topBar.UserRole = user?.Role switch
         {
-            AppEnum.UserRole.Manager  => "Quản lý",
-            AppEnum.UserRole.Staff    => "Thu ngân",
-            AppEnum.UserRole.Customer => "Khách hàng",
-            _                         => "Thu ngân"
+            AppEnum.UserRole.Admin    => "Quản lý",
+            _                         => "Khách hàng"
         };
     }
 

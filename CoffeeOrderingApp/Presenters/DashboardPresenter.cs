@@ -35,8 +35,7 @@ public sealed class DashboardPresenter : IDisposable
             var user = UserSession.CurrentUser;
             string role = user?.Role switch
             {
-                AppEnum.UserRole.Manager => "Quản lý",
-                AppEnum.UserRole.Staff => "Nhân viên",
+                AppEnum.UserRole.Admin => "Quản lý",
                 AppEnum.UserRole.Customer => "Khách hàng",
                 _ => "—"
             };

@@ -34,7 +34,7 @@ public partial class LoginPage : AuthPageBase, ILoginView
         {
             Location = new Point(0, 0)
         };
-        _passwordField.SetValue("Staff@123");
+        _passwordField.SetValue("Customer@123");
 
         _loginButton = new AppButton("ĐĂNG NHẬP");
         _loginButton.Click += (s, e) => LoginClicked?.Invoke(this, EventArgs.Empty);
@@ -138,7 +138,7 @@ public partial class LoginPage : AuthPageBase, ILoginView
 
     public void NavigateToMain()
     {
-        if (UserSession.CurrentUser?.Role == CoffeeOrderingApp.Utils.Enum.UserRole.Manager)
+        if (UserSession.CurrentUser?.Role == CoffeeOrderingApp.Utils.Enum.UserRole.Admin)
         {
             var dashboard = new CoffeeOrderingApp.Views.Admin.DashboardPage();
             var dashboardPresenter = new DashboardPresenter(dashboard, new DashboardService(), new AuthService());

@@ -9,9 +9,10 @@ public class DbSeeder
     public static void Seed(AppDbContext db)
     {
         // -------------------------------------------------------------------
-        // Xóa cột Email trong bảng Users của SQLite nếu còn tồn tại từ DB cũ
+        // Xóa cột Email và đồng bộ lại Role trong bảng Users của SQLite
         // -------------------------------------------------------------------
         DropEmailColumnIfExists(db);
+        NormalizeUserRoles(db);
 
         // -------------------------------------------------------------------
         // Cập nhật vị trí các bàn cho hợp lý trên mặt bằng quán
@@ -33,11 +34,8 @@ public class DbSeeder
         {
             new() { Name = "Quản lý", Phone = "0900000001",
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword("Admin@123"),
-                    Role = Enum.UserRole.Manager, Status = Enum.UserStatus.Active, Points = 0, CreatedAt = now },
-            new() { Name = "Nhân viên A", Phone = "0900000002",
-                    PasswordHash = BCrypt.Net.BCrypt.HashPassword("Staff@123"),
-                    Role = Enum.UserRole.Staff, Status = Enum.UserStatus.Active, Points = 0, CreatedAt = now },
-            new() { Name = "Khách hàng B", Phone = "0900000003",
+                    Role = Enum.UserRole.Admin, Status = Enum.UserStatus.Active, Points = 0, CreatedAt = now },
+            new() { Name = "Khách hàng", Phone = "0900000002",
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword("Customer@123"),
                     Role = Enum.UserRole.Customer, Status = Enum.UserStatus.Active, Points = 50, CreatedAt = now },
         };
@@ -336,6 +334,33 @@ public class DbSeeder
         catch
         {
             // Bỏ qua nếu bảng Users chưa được tạo
+        }
+    }
+
+    /// <summary>
+    /// Chuyển đổi các giá trị Role cũ ('Manager', 'Staff') trong bảng Users sang 2 Role chuẩn ('Admin', 'Customer')
+    /// và đồng bộ mật khẩu mẫu của tài khoản 0900000002.
+    /// </summary>
+    private static void NormalizeUserRoles(AppDbContext db)
+    {
+        try
+        {
+            db.Database.ExecuteSqlRaw(@"
+                UPDATE Users SET Role = 'Admin' WHERE Role = 'Manager';
+                UPDATE Users SET Role = 'Customer' WHERE Role = 'Staff';
+            ");
+
+            var user2 = db.Users.FirstOrDefault(u => u.Phone == "0900000002");
+            if (user2 != null && user2.Name == "Nhân viên A")
+            {
+                user2.Name = "Khách hàng";
+                user2.PasswordHash = BCrypt.Net.BCrypt.HashPassword("Customer@123");
+                db.SaveChanges();
+            }
+        }
+        catch
+        {
+            // Bỏ qua nếu bảng Users chưa tồn tại
         }
     }
 }

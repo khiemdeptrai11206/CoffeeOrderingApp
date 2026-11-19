@@ -112,7 +112,7 @@ public class OrderService
             }
 
             var staff = UserSession.CurrentUser
-                ?? db.Users.FirstOrDefault(u => u.Role == Enum.UserRole.Staff)
+                ?? db.Users.FirstOrDefault(u => u.Role == Enum.UserRole.Customer)
                 ?? db.Users.FirstOrDefault();
 
             if (staff == null)

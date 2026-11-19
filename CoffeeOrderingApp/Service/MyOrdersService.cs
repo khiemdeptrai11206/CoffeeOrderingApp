@@ -15,8 +15,8 @@ public sealed class MyOrdersService
         using var db = new AppDbContext();
         IQueryable<Order> owned = role switch
         {
-            AppEnum.UserRole.Customer => db.Orders.Where(o => o.CustomerId == userId),
-            AppEnum.UserRole.Staff or AppEnum.UserRole.Manager => db.Orders.Where(o => o.StaffId == userId),
+            AppEnum.UserRole.Customer => db.Orders.Where(o => o.CustomerId == userId || o.StaffId == userId),
+            AppEnum.UserRole.Admin => db.Orders.Where(o => o.StaffId == userId || o.CustomerId == userId),
             _ => throw new ArgumentOutOfRangeException(nameof(role))
         };
 

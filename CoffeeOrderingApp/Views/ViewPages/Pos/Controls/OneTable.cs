@@ -13,10 +13,10 @@ public class OneTable : Panel
     private static readonly Color RedFill    = Color.FromArgb(200, 69, 45);   // #C8452D - bàn có khách
     private static readonly Color BorderInk  = Color.FromArgb(27, 27, 27);    // #1B1B1B - viền
 
-    private const int RoundSize  = 135;  // tròn: 135×135 (hình tròn đều)
-    private const int RectW      = 240;  // hcn:  240×110 (dành cho nhóm 6 người)
+    private const int RoundSize  = 135;
+    private const int RectW      = 240;  
     private const int RectH      = 110;
-    private const int SquareSize = 130;  // vuông: 130×130 (hình vuông 1:1 chuẩn)
+    private const int SquareSize = 130;
 
     public OneTable(TableDto table)
     {

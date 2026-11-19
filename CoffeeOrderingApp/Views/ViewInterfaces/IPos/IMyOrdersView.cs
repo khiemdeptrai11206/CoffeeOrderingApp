@@ -16,6 +16,7 @@ public interface IMyOrdersView
     void ShowUserName(string name);
     void ShowOrders(MyOrdersDto data);
     void ShowActiveOrder(MyActiveOrderDto? order);
+    void SetActiveOrderVisible(bool visible);
     void ShowMessage(string message);
     void ShowLoadError(string message);
 }

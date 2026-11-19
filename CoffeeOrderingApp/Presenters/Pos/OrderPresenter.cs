@@ -21,6 +21,7 @@ public class OrderPresenter
     private string _searchKeyword = "";
 
     public event EventHandler? BackRequested;
+    public event EventHandler<(List<CartItemDto> CartItems, string? Note)>? CheckoutConfirmed;
 
     public OrderPresenter(
         IOrderView view,
@@ -161,7 +162,10 @@ public class OrderPresenter
         if (!_cartItems.Any())
         {
             _view.ShowMessage("Giỏ hàng đang trống! Vui lòng chọn món trước khi kiểm tra đơn.");
+            return;
         }
+
+        CheckoutConfirmed?.Invoke(this, (_cartItems.ToList(), _view.NoteText));
     }
 
     private void UpdateCartView()

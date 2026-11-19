@@ -120,11 +120,11 @@ public partial class MyOrderPage : UserControl, IMyOrdersView
 
         if (order == null)
         {
-            SetActiveOrderPanelVisible(false);
+            SetActiveOrderVisible(false);
             return;
         }
 
-        SetActiveOrderPanelVisible(true);
+        SetActiveOrderVisible(true);
         orderFooter.Visible = true;
 
         _bindingActiveOrders = true;
@@ -139,7 +139,7 @@ public partial class MyOrderPage : UserControl, IMyOrdersView
         activeItemsGrid.ClearSelection();
     }
 
-    private void SetActiveOrderPanelVisible(bool visible)
+    public void SetActiveOrderVisible(bool visible)
     {
         if (activeOrderPanel.Visible == visible &&
             ((visible && pageLayout.RowStyles[2].Height > 0) || (!visible && pageLayout.RowStyles[2].Height == 0)))
