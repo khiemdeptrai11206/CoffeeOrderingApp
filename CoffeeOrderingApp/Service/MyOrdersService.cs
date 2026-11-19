@@ -72,4 +72,49 @@ public sealed class MyOrdersService
             tables = order.OrderType == AppEnum.OrderType.TakeAway ? "Mang đi" : "Chưa gán bàn";
         return new MyOrderHeaderDto(order.Id, order.CreatedAt, tables, order.TotalPrice, order.PaymentMethod);
     }
+
+    public async Task<(bool Success, string Message)> CheckoutOrderAsync(
+        int orderId,
+        CancellationToken cancellationToken = default)
+    {
+        using var db = new AppDbContext();
+        var order = await db.Orders
+            .Include(o => o.OrderTables)
+                .ThenInclude(ot => ot.Table)
+            .FirstOrDefaultAsync(o => o.Id == orderId, cancellationToken);
+
+        if (order == null)
+        {
+            return (false, "Không tìm thấy đơn hàng cần thanh toán.");
+        }
+
+        if (order.Status == AppEnum.OrderStatus.Paid)
+        {
+            return (false, "Đơn hàng này đã được thanh toán trước đó.");
+        }
+
+        order.Status = AppEnum.OrderStatus.Paid;
+        order.PaymentMethod ??= AppEnum.PaymentMethod.Cash;
+        order.UpdatedAt = DateTime.Now;
+
+        foreach (var ot in order.OrderTables)
+        {
+            if (ot.Table != null)
+            {
+                bool hasOtherUnpaid = await db.OrderTables.AnyAsync(
+                    other => other.TableId == ot.TableId
+                          && other.OrderId != order.Id
+                          && other.Order.Status == AppEnum.OrderStatus.Unpaid,
+                    cancellationToken);
+
+                if (!hasOtherUnpaid)
+                {
+                    ot.Table.Status = AppEnum.TableStatus.Available;
+                }
+            }
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        return (true, "Thanh toán thành công!");
+    }
 }

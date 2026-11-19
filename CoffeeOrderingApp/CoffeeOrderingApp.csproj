@@ -35,7 +35,7 @@
       <Compile Update="Views\ViewPages\Pos\OrderPage.cs">
         <SubType>Form</SubType>
       </Compile>
-      <Compile Update="Views\ViewPages\Pos\HistoryPage.cs">
+      <Compile Update="Views\ViewPages\Pos\MyOrderPage.cs">
         <SubType>Form</SubType>
       </Compile>
     </ItemGroup>

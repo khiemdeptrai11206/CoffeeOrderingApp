@@ -11,7 +11,7 @@ public partial class MainLayoutForm : Form
 
     private readonly TablesPage _tablesPage;
     private readonly TablesPresenter _tablesPresenter;
-    private readonly HistoryPage _historyPage;
+    private readonly MyOrderPage _historyPage;
     private readonly MyOrdersPresenter _historyPresenter;
 
     public event EventHandler? LoggedOut;
@@ -22,7 +22,7 @@ public partial class MainLayoutForm : Form
 
         _tablesPage = new TablesPage();
         _tablesPresenter = new TablesPresenter(_tablesPage);
-        _historyPage = new HistoryPage();
+        _historyPage = new MyOrderPage();
         _historyPresenter = new MyOrdersPresenter(_historyPage, new AppQuanLyQuanCaPhe.Service.MyOrdersService());
 
         ApplyUserProfile();
@@ -68,6 +68,8 @@ public partial class MainLayoutForm : Form
         _tablesPresenter.OpenTableRequested += (_, table) => ShowOpenTablePage(table);
         _tablesPage.TransferRequested += (_, _) => ShowTransferTablePage();
         _tablesPage.MergeRequested += (_, _) => ShowMergeTablesPage();
+        _historyPage.MoveTableRequested += (_, _) => ShowTransferTablePage();
+        _historyPresenter.OrderCheckedOut += (_, _) => _tablesPresenter.RefreshTables();
     }
 
     private void ShowTablesPage()

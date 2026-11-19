@@ -8,12 +8,15 @@ using AppEnum = CoffeeOrderingApp.Utils.Enum;
 namespace CoffeeOrderingApp.Views.POS;
 
 // View được host trong MainLayoutForm; việc đọc database do Presenter/Service xử lý.
-public partial class HistoryPage : UserControl, IMyOrdersView
+public partial class MyOrderPage : UserControl, IMyOrdersView
 {
     private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
     private bool _bindingActiveOrders;
     private string _userName = "bạn";
     private string _summary = "";
+    private float _originalActiveRowHeight;
+    private int _originalPageHeight;
+    private int _originalScrollHeight;
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public MyOrdersPeriod SelectedPeriod => (MyOrdersPeriod)Math.Max(0, periodComboBox.SelectedIndex);
@@ -25,13 +28,23 @@ public partial class HistoryPage : UserControl, IMyOrdersView
     public event EventHandler? LoadRequested;
     public event EventHandler? FilterRequested;
     public event EventHandler? ActiveOrderSelected;
+    public event EventHandler? CheckoutRequested;
+    public event EventHandler? MoveTableRequested;
     public event EventHandler? ViewClosed;
 
-    public HistoryPage()
+    public MyOrderPage()
     {
         InitializeComponent();
+        _originalActiveRowHeight = pageLayout.RowStyles[2].Height;
+        _originalPageHeight = pageLayout.Height;
+        _originalScrollHeight = contentPanel.AutoScrollMinSize.Height;
+
         periodComboBox.Items.AddRange(new object[] { "Tất cả", "Hôm nay", "7 ngày gần đây", "Tháng này" });
         periodComboBox.SelectedIndex = 0;
+
+        checkoutButton.Click += (_, _) => CheckoutRequested?.Invoke(this, EventArgs.Empty);
+        moveTableButton.Click += (_, _) => MoveTableRequested?.Invoke(this, EventArgs.Empty);
+
         ShowActiveOrder(null);
         descriptionLabel.Text = "Mở trang để tải đơn hàng từ database";
         Disposed += (_, _) => ViewClosed?.Invoke(this, EventArgs.Empty);
@@ -67,6 +80,7 @@ public partial class HistoryPage : UserControl, IMyOrdersView
     {
         filterButton.Enabled = periodComboBox.Enabled = searchTextBox.Enabled = !loading;
         activeOrderPicker.Enabled = historyGrid.Enabled = !loading;
+        checkoutButton.Enabled = moveTableButton.Enabled = !loading;
         filterButton.Text = loading ? "Đang tải…" : "Lọc đơn hàng";
         descriptionLabel.Text = loading ? "Đang tải đơn hàng…" : _summary;
     }
@@ -104,15 +118,16 @@ public partial class HistoryPage : UserControl, IMyOrdersView
     public void ShowActiveOrder(MyActiveOrderDto? order)
     {
         activeItemsGrid.Rows.Clear();
-        orderFooter.Visible = order != null;
+
         if (order == null)
         {
-            statusLabel.Text = "Chưa có đơn";
-            activeOrderTitle.Text = "Không có đơn đang phục vụ";
-            activeOrderInfo.Text = "Đơn chưa thanh toán của bạn sẽ hiển thị tại đây";
-            activeOrderTotal.Text = "—";
+            SetActiveOrderPanelVisible(false);
             return;
         }
+
+        SetActiveOrderPanelVisible(true);
+        orderFooter.Visible = true;
+
         _bindingActiveOrders = true;
         try { activeOrderPicker.SelectedItem = order.Header; }
         finally { _bindingActiveOrders = false; }
@@ -123,6 +138,46 @@ public partial class HistoryPage : UserControl, IMyOrdersView
         foreach (var item in order.Items)
             activeItemsGrid.Rows.Add($"{item.Name} ×{item.Quantity}", Money(item.Total));
         activeItemsGrid.ClearSelection();
+    }
+
+    private void SetActiveOrderPanelVisible(bool visible)
+    {
+        if (activeOrderPanel.Visible == visible &&
+            ((visible && pageLayout.RowStyles[2].Height > 0) || (!visible && pageLayout.RowStyles[2].Height == 0)))
+        {
+            return;
+        }
+
+        if (pageLayout.RowStyles[2].Height > 0)
+        {
+            _originalActiveRowHeight = pageLayout.RowStyles[2].Height;
+            _originalPageHeight = pageLayout.Height;
+            _originalScrollHeight = contentPanel.AutoScrollMinSize.Height;
+        }
+
+        pageLayout.SuspendLayout();
+        try
+        {
+            activeOrderPanel.Visible = visible;
+            pageLayout.RowStyles[2].Height = visible ? _originalActiveRowHeight : 0F;
+
+            int delta = (int)_originalActiveRowHeight;
+            int targetPageHeight = visible ? _originalPageHeight : Math.Max(400, _originalPageHeight - delta);
+            int targetScrollHeight = visible ? _originalScrollHeight : Math.Max(450, _originalScrollHeight - delta);
+
+            pageLayout.MinimumSize = new System.Drawing.Size(pageLayout.MinimumSize.Width, targetPageHeight);
+            pageLayout.Height = targetPageHeight;
+            contentPanel.AutoScrollMinSize = new System.Drawing.Size(contentPanel.AutoScrollMinSize.Width, targetScrollHeight);
+        }
+        finally
+        {
+            pageLayout.ResumeLayout(true);
+        }
+    }
+
+    public void ShowMessage(string message)
+    {
+        MessageBox.Show(this, message, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     public void ShowLoadError(string message)

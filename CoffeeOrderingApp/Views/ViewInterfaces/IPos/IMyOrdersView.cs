@@ -10,10 +10,12 @@ public interface IMyOrdersView
     event EventHandler? LoadRequested;
     event EventHandler? FilterRequested;
     event EventHandler? ActiveOrderSelected;
+    event EventHandler? CheckoutRequested;
     event EventHandler? ViewClosed;
     void SetLoading(bool loading);
     void ShowUserName(string name);
     void ShowOrders(MyOrdersDto data);
     void ShowActiveOrder(MyActiveOrderDto? order);
+    void ShowMessage(string message);
     void ShowLoadError(string message);
 }

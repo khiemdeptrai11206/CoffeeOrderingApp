@@ -11,8 +11,11 @@ public sealed class MyOrdersPresenter : IDisposable
     private readonly MyOrdersService _service;
     private readonly CancellationTokenSource _lifetime = new();
     private MyOrdersDto? _data;
+    private int? _currentActiveOrderId;
     private bool _isLoading;
     private bool _disposed;
+
+    public event EventHandler? OrderCheckedOut;
 
     public MyOrdersPresenter(IMyOrdersView view, MyOrdersService service)
     {
@@ -21,6 +24,7 @@ public sealed class MyOrdersPresenter : IDisposable
         _view.LoadRequested += OnLoadRequested;
         _view.FilterRequested += OnLoadRequested;
         _view.ActiveOrderSelected += OnActiveOrderSelected;
+        _view.CheckoutRequested += OnCheckoutRequested;
         _view.ViewClosed += OnViewClosed;
     }
 
@@ -54,8 +58,10 @@ public sealed class MyOrdersPresenter : IDisposable
             }
             _data = data;
             _view.ShowOrders(data);
-            _view.ShowActiveOrder(data.ActiveOrders.FirstOrDefault(o => o.Header.Id == selectedId)
-                ?? data.ActiveOrders.FirstOrDefault());
+            var activeToDisplay = data.ActiveOrders.FirstOrDefault(o => o.Header.Id == selectedId)
+                ?? data.ActiveOrders.FirstOrDefault();
+            _currentActiveOrderId = activeToDisplay?.Header.Id;
+            _view.ShowActiveOrder(activeToDisplay);
         }
         catch (OperationCanceledException) when (_disposed) { }
         catch (Exception ex)
@@ -75,7 +81,44 @@ public sealed class MyOrdersPresenter : IDisposable
     private void OnActiveOrderSelected(object? sender, EventArgs e)
     {
         if (_disposed || _isLoading || _data == null) return;
-        _view.ShowActiveOrder(_data.ActiveOrders.FirstOrDefault(o => o.Header.Id == _view.SelectedActiveOrderId));
+        var selected = _data.ActiveOrders.FirstOrDefault(o => o.Header.Id == _view.SelectedActiveOrderId);
+        _currentActiveOrderId = selected?.Header.Id;
+        _view.ShowActiveOrder(selected);
+    }
+
+    private async void OnCheckoutRequested(object? sender, EventArgs e)
+    {
+        if (_disposed || _isLoading) return;
+
+        int? orderId = _view.SelectedActiveOrderId ?? _currentActiveOrderId;
+        if (!orderId.HasValue) return;
+
+        try
+        {
+            _view.SetLoading(true);
+            var (success, message) = await _service.CheckoutOrderAsync(orderId.Value, _lifetime.Token);
+            if (_disposed) return;
+
+            if (!success)
+            {
+                _view.ShowLoadError(message);
+                return;
+            }
+
+            _view.ShowMessage(message);
+            await LoadAsync();
+            OrderCheckedOut?.Invoke(this, EventArgs.Empty);
+        }
+        catch (OperationCanceledException) when (_disposed) { }
+        catch (Exception ex)
+        {
+            if (!_disposed)
+                _view.ShowLoadError($"Lỗi khi thanh toán: {ex.Message}");
+        }
+        finally
+        {
+            if (!_disposed) _view.SetLoading(false);
+        }
     }
 
     private void OnViewClosed(object? sender, EventArgs e) => Dispose();
@@ -87,6 +130,7 @@ public sealed class MyOrdersPresenter : IDisposable
         _view.LoadRequested -= OnLoadRequested;
         _view.FilterRequested -= OnLoadRequested;
         _view.ActiveOrderSelected -= OnActiveOrderSelected;
+        _view.CheckoutRequested -= OnCheckoutRequested;
         _view.ViewClosed -= OnViewClosed;
         _lifetime.Cancel();
         _lifetime.Dispose();

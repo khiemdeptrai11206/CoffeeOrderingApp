@@ -6,7 +6,7 @@ using CoffeeOrderingApp.Utils;
 
 namespace CoffeeOrderingApp.Views.POS;
 
-public partial class HistoryPage
+public partial class MyOrderPage
 {
     private IContainer? components;
     private Panel contentPanel = null!, activeOrderPanel = null!, separator = null!, searchPanel = null!;
@@ -405,7 +405,7 @@ public partial class HistoryPage
         Font = AppTheme.Typography.Regular(10.5F);
         ForeColor = AppTheme.Colors.TextPrimary;
         BackColor = AppTheme.Colors.CreamBg;
-        Name = "HistoryPage";
+        Name = "MyOrderPage";
         Size = new Size(1450, 844);
         Controls.Add(contentPanel);
         ((ISupportInitialize)historyGrid).EndInit();
