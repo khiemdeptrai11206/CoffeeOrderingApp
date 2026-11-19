@@ -92,7 +92,7 @@ public partial class MainLayoutForm : Form
     {
         topBar.HistorySelected = false;
         var page = new MergeTablesPage();
-        var presenter = new Presenters.POS.MergeTablesPresenter(page, new AppQuanLyQuanCaPhe.Service.MergeTablesService());
+        var presenter = new MergeTablesPresenter(page, new AppQuanLyQuanCaPhe.Service.MergeTablesService());
         page.Disposed += (_, _) => presenter.Dispose();
         page.BackRequested += (_, _) => ShowTablesPage();
         NavigateTo(page);
