@@ -10,15 +10,18 @@ namespace CoffeeOrderingApp.Views.Admin;
 public partial class DashboardPage : Form, IDashboardView
 {
     private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
-    private bool _isLoggingOut, _viewClosed, _loading, _updatingLayout;
+    private bool _isLoggingOut, _viewClosed, _loading;
+    private bool _showingStockAlerts;
     private InventoryPage? _inventoryPage;
-    private readonly Font _compactMetricFont = AppTheme.Typography.SemiBoldFace(18F);
-    private readonly Font _compactStockFont = AppTheme.Typography.Regular(13F);
-    private Font? _fullMetricFont, _fullStockFont;
 
     public event EventHandler? LoggedOut;
     public event EventHandler? LoadRequested;
+    public event EventHandler? ExportRequested;
+    public event EventHandler? StockAlertsRequested;
     public event EventHandler? LogoutRequested;
+
+    public DateTime ReportDate => reportDatePicker.Value.Date;
+    public DashboardPeriod ReportPeriod { get; private set; }
     public event EventHandler? ViewClosed;
 
     public DashboardPage()
@@ -30,16 +33,54 @@ public partial class DashboardPage : Form, IDashboardView
         {
             if (!_loading && !_isLoggingOut) LoadRequested?.Invoke(this, EventArgs.Empty);
         };
+        reportDatePicker.MaxDate = DateTime.Today;
+        dayButton.Click += (_, _) => ChangePeriod(DashboardPeriod.Day);
+        monthButton.Click += (_, _) => ChangePeriod(DashboardPeriod.Month);
+        yearButton.Click += (_, _) => ChangePeriod(DashboardPeriod.Year);
+        reportDatePicker.ValueChanged += (_, _) => LoadRequested?.Invoke(this, EventArgs.Empty);
+        exportButton.Click += (_, _) => ExportRequested?.Invoke(this, EventArgs.Empty);
+        UpdatePeriodButtons();
+        warningButton.Click += (_, _) => StockAlertsRequested?.Invoke(this, EventArgs.Empty);
+        reportsButton.Click += (_, _) => ShowAdminSection(showStockAlerts: false);
+        ShowAdminSection(showStockAlerts: false);
         Shown += (_, _) => LoadRequested?.Invoke(this, EventArgs.Empty);
         Disposed += NotifyViewClosed;
         Disposed += (_, _) => _inventoryPage?.Dispose();
-        Disposed += (_, _) => { _compactMetricFont.Dispose(); _compactStockFont.Dispose(); };
         FormClosed += (_, _) =>
         {
             NotifyViewClosed(this, EventArgs.Empty);
-            _inventoryPage?.Close();
             if (!_isLoggingOut) Application.Exit();
         };
+    }
+
+    private void ChangePeriod(DashboardPeriod period)
+    {
+        if (ReportPeriod == period) return;
+        ReportPeriod = period;
+        UpdatePeriodButtons();
+        LoadRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void UpdatePeriodButtons()
+    {
+        dayButton.BackColor = ReportPeriod == DashboardPeriod.Day ? Color.White : AppTheme.Colors.TealLightBg;
+        monthButton.BackColor = ReportPeriod == DashboardPeriod.Month ? Color.White : AppTheme.Colors.TealLightBg;
+        yearButton.BackColor = ReportPeriod == DashboardPeriod.Year ? Color.White : AppTheme.Colors.TealLightBg;
+        dayButton.Enabled = ReportPeriod != DashboardPeriod.Day;
+        monthButton.Enabled = ReportPeriod != DashboardPeriod.Month;
+        yearButton.Enabled = ReportPeriod != DashboardPeriod.Year;
+    }
+
+    public string? SelectExportPath(string fileName)
+    {
+        using var dialog = new SaveFileDialog
+        {
+            Title = "Xuất báo cáo",
+            FileName = fileName,
+            Filter = "Tệp CSV (*.csv)|*.csv",
+            DefaultExt = "csv"
+        };
+        return dialog.ShowDialog(this) == DialogResult.OK ? dialog.FileName : null;
     }
 
     private void LogoutButton_Click(object? sender, EventArgs e)
@@ -57,7 +98,6 @@ public partial class DashboardPage : Form, IDashboardView
     public void CompleteLogout()
     {
         _isLoggingOut = true;
-        _inventoryPage?.Close();
         LoggedOut?.Invoke(this, EventArgs.Empty);
         Close();
     }
@@ -101,20 +141,18 @@ public partial class DashboardPage : Form, IDashboardView
 
     private void ResetDashboard()
     {
-        subtitleLabel.Text = $"Tình hình kinh doanh hôm nay, {DateTime.Now:dd/MM/yyyy}";
+        subtitleLabel.Text = "Theo dõi doanh thu và sản phẩm bán chạy";
         revenueValue.Text = ordersValue.Text = "—";
         revenueHint.Text = ordersHint.Text = "Đang tải dữ liệu…";
         revenueHint.ForeColor = AppTheme.Colors.TextMuted;
-        stockValue.Text = "Chưa hỗ trợ";
-        stockHint.Text = "Chưa kết nối dữ liệu tồn kho";
-        chartSubtitle.Text = bestSubtitle.Text = "Đang tải dữ liệu…";
+        bestSubtitle.Text = "Đang tải dữ liệu…";
         productsGrid.Rows.Clear();
-        revenueChart.SetMessage("Đang tải dữ liệu…");
     }
 
     public void ShowLoading()
     {
         _loading = true;
+        exportButton.Enabled = false;
         refreshButton.Enabled = false;
         refreshButton.Text = "Đang tải…";
         ResetDashboard();
@@ -131,9 +169,8 @@ public partial class DashboardPage : Form, IDashboardView
     {
         revenueValue.Text = ordersValue.Text = "—";
         revenueHint.Text = ordersHint.Text = "Không tải được dữ liệu";
-        chartSubtitle.Text = bestSubtitle.Text = "Không tải được dữ liệu · Nhấn Làm mới để thử lại";
+        bestSubtitle.Text = "Không tải được dữ liệu · Nhấn Làm mới để thử lại";
         productsGrid.Rows.Clear();
-        revenueChart.SetMessage("Không tải được dữ liệu");
         FinishLoading();
         ShowErrorMessage(message);
     }
@@ -143,95 +180,63 @@ public partial class DashboardPage : Form, IDashboardView
 
     public void ShowDashboard(DashboardDto data, decimal averageOrderValue, decimal? revenueGrowthPercent)
     {
-        subtitleLabel.Text = $"Tình hình kinh doanh hôm nay, {data.UpdatedAt:dd/MM/yyyy}";
+        subtitleLabel.Text = ReportPeriod switch
+        {
+            DashboardPeriod.Month => $"Tháng {data.StartDate:MM/yyyy}",
+            DashboardPeriod.Year => $"Năm {data.StartDate:yyyy}",
+            _ => $"Ngày {data.StartDate:dd/MM/yyyy}"
+        };
         revenueValue.Text = Money(data.Revenue);
-        ordersValue.Text = data.OrderCount.ToString("N0", Vietnamese) + " đơn";
+        ordersValue.Text = data.OrderCount.ToString("N0", Vietnamese);
         ordersHint.Text = "Trung bình " + Money(averageOrderValue) + " / đơn";
         if (!revenueGrowthPercent.HasValue)
         {
-            revenueHint.Text = "Chưa có mốc so sánh hôm qua";
+            revenueHint.Text = "Kỳ trước không có doanh thu";
             revenueHint.ForeColor = AppTheme.Colors.TextMuted;
         }
         else
         {
             decimal growth = revenueGrowthPercent.Value;
-            revenueHint.Text = $"{(growth >= 0 ? "Tăng" : "Giảm")} {Math.Abs(growth).ToString("N1", Vietnamese)}% so với cùng giờ hôm qua";
+            revenueHint.Text = $"{(growth >= 0 ? "Tăng" : "Giảm")} {Math.Abs(growth).ToString("N1", Vietnamese)}% so với kỳ trước";
             revenueHint.ForeColor = growth >= 0 ? AppTheme.Colors.Success : AppTheme.Colors.Danger;
         }
-        revenueChart.SetRevenue(data.HourlyRevenue);
-        chartSubtitle.Text = $"Hôm nay · Cập nhật đến {data.UpdatedAt:HH:mm}";
-        bestSubtitle.Text = data.BestSellers.Count == 0 ? "Chưa có món bán hôm nay" : "Top 4 hôm nay";
+        bestSubtitle.Text = data.BestSellers.Count == 0 ? "Chưa có sản phẩm bán trong kỳ" : "Top 4 theo doanh thu";
         productsGrid.Rows.Clear();
         int rank = 1;
         foreach (var product in data.BestSellers.Take(4))
             productsGrid.Rows.Add(rank++, product.Name, product.Quantity, product.Revenue);
         productsGrid.ClearSelection();
+        exportButton.Enabled = true;
         FinishLoading();
+    }
+
+    public void ShowStockAlertsUnavailable(string reason)
+    {
+        stockAlertHint.Text = reason;
+        ShowAdminSection(showStockAlerts: true);
+    }
+
+    private void ShowAdminSection(bool showStockAlerts)
+    {
+        _showingStockAlerts = showStockAlerts;
+        scrollContent.SuspendLayout();
+        scrollContent.AutoScrollPosition = Point.Empty;
+        contentLayout.Visible = !showStockAlerts;
+        stockAlertsLayout.Visible = showStockAlerts;
+        scrollContent.ResumeLayout(true);
+
+        warningButton.BackColor = showStockAlerts ? Color.White : sidebar.BackColor;
+        warningButton.ForeColor = showStockAlerts ? sidebar.BackColor : Color.White;
+        reportsButton.BackColor = showStockAlerts ? sidebar.BackColor : Color.White;
+        reportsButton.ForeColor = showStockAlerts ? Color.White : sidebar.BackColor;
+        Text = (showStockAlerts ? warningButton.Text : reportsButton.Text) + " - CoffeeOrderingApp";
     }
 
     private void ScrollContent_Layout(object? sender, LayoutEventArgs e)
     {
-        if (_updatingLayout) return;
-        _updatingLayout = true;
-        contentLayout.SuspendLayout();
-        metricsLayout.SuspendLayout();
-        detailsLayout.SuspendLayout();
-        try
-        {
-            float scale = DeviceDpi / 96f;
-            int availableWidth = scrollContent.ClientSize.Width - (int)(56 * scale)
-                - SystemInformation.VerticalScrollBarWidth;
-            bool stackDetails = availableWidth < 1000 * scale;
-            bool compact = stackDetails || scrollContent.ClientSize.Height < 740 * scale;
-            scrollContent.Padding = compact ? new Padding((int)(18 * scale), (int)(12 * scale), (int)(18 * scale), (int)(12 * scale))
-                : new Padding((int)(28 * scale), (int)(20 * scale), (int)(28 * scale), (int)(20 * scale));
-            var cardPadding = compact ? new Padding((int)(12 * scale))
-                : new Padding((int)(22 * scale), (int)(18 * scale), (int)(22 * scale), (int)(18 * scale));
-            revenueCard.Padding = ordersCard.Padding = stockCard.Padding = cardPadding;
-            _fullMetricFont ??= revenueValue.Font;
-            _fullStockFont ??= stockValue.Font;
-            revenueValue.Font = ordersValue.Font = compact ? _compactMetricFont : _fullMetricFont;
-            stockValue.Font = compact ? _compactStockFont : _fullStockFont;
-            revenueHint.Visible = ordersHint.Visible = stockHint.Visible = !compact;
-            metricsLayout.Margin = new Padding(0, 0, 0, (int)((compact ? 12 : 16) * scale));
-            contentLayout.RowStyles[0].Height = (compact ? 84 : 108) * scale;
-            headingLayout.RowStyles[0].Height = (compact ? 52 : 60) * scale;
-            chartCard.Padding = bestSellersCard.Padding = new Padding((int)((compact ? 16 : 24) * scale));
-
-            // Chuyển hàng/cột bằng TableLayoutPanel, không vẽ lại các thẻ.
-            if (detailsLayout.RowCount != (stackDetails ? 2 : 1))
-            {
-                // Ưu tiên danh sách trước biểu đồ trên màn hình hẹp.
-                detailsLayout.SetCellPosition(bestSellersCard, new TableLayoutPanelCellPosition(stackDetails ? 0 : 1, 0));
-                detailsLayout.SetCellPosition(chartCard, new TableLayoutPanelCellPosition(0, stackDetails ? 1 : 0));
-                detailsLayout.ColumnCount = stackDetails ? 1 : 2;
-                detailsLayout.RowCount = stackDetails ? 2 : 1;
-                detailsLayout.ColumnStyles.Clear();
-                detailsLayout.RowStyles.Clear();
-                detailsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, stackDetails ? 100F : 55F));
-                if (!stackDetails) detailsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
-                detailsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, stackDetails ? 60F : 100F));
-                if (stackDetails) detailsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 40F));
-                chartCard.Margin = stackDetails ? Padding.Empty : new Padding(0, 0, (int)(8 * scale), 0);
-                bestSellersCard.Margin = stackDetails ? new Padding(0, 0, 0, (int)(12 * scale)) : new Padding((int)(8 * scale), 0, 0, 0);
-            }
-
-            int metricsHeight = compact ? 112 : 172;
-            contentLayout.RowStyles[1].Height = metricsHeight * scale;
-            int minimumHeight = (int)((stackDetails ? 84 + metricsHeight + 680 + 56 : compact ? 692 : 780) * scale);
-            contentLayout.MinimumSize = new Size((int)((compact ? 560 : 620) * scale), minimumHeight);
-            contentLayout.Height = Math.Max(minimumHeight, scrollContent.ClientSize.Height - scrollContent.Padding.Vertical);
-            // Bảng và biểu đồ tự co theo chiều ngang; không ép thêm bề rộng
-            // vùng cuộn, tránh xuất hiện thanh cuộn ngang vì cộng lề hai lần.
-            var minimum = new Size(0, minimumHeight + scrollContent.Padding.Vertical);
-            if (scrollContent.AutoScrollMinSize != minimum) scrollContent.AutoScrollMinSize = minimum;
-        }
-        finally
-        {
-            detailsLayout.ResumeLayout(true);
-            metricsLayout.ResumeLayout(true);
-            contentLayout.ResumeLayout(true);
-            _updatingLayout = false;
-        }
+        var activeLayout = _showingStockAlerts ? stockAlertsLayout : contentLayout;
+        var minimum = new Size(activeLayout.MinimumSize.Width + scrollContent.Padding.Horizontal,
+            activeLayout.MinimumSize.Height + scrollContent.Padding.Vertical);
+        if (scrollContent.AutoScrollMinSize != minimum) scrollContent.AutoScrollMinSize = minimum;
     }
 }

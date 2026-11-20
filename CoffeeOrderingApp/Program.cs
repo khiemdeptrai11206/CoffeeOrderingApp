@@ -3,6 +3,8 @@ using CoffeeOrderingApp;
 using CoffeeOrderingApp.Presenters;
 using CoffeeOrderingApp.Views.ViewPages.Auth;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace AppQuanLyQuanCaPhe;
 
@@ -15,6 +17,12 @@ internal static class Program
 
         using (var db = new AppDbContext())
         {
+            var database = db.GetService<IRelationalDatabaseCreator>();
+            if (!database.Exists() || !database.HasTables())
+            {
+                db.Database.Migrate();
+            }
+
             DbSeeder.Seed(db);
         }
 
