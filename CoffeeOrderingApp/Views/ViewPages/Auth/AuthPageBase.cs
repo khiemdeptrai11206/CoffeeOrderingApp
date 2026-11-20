@@ -7,6 +7,10 @@ namespace CoffeeOrderingApp.Views.ViewPages.Auth;
 public abstract class AuthPageBase : Form
 {
     protected readonly Panel ContentPanel;
+    protected readonly Panel RightWrapper;
+    private AuthPageBase? _embeddedChildPage;
+
+    public event EventHandler? BackToHostRequested;
 
     protected AuthPageBase()
     {
@@ -49,7 +53,7 @@ public abstract class AuthPageBase : Form
             BackColor = AppTheme.Colors.Surface
         };
 
-        var rightWrapper = new Panel
+        RightWrapper = new Panel
         {
             Dock = DockStyle.Fill,
             Margin = Padding.Empty,
@@ -57,12 +61,80 @@ public abstract class AuthPageBase : Form
             BackColor = AppTheme.Colors.Surface
         };
 
-        rightWrapper.Controls.Add(ContentPanel);
-        layout.Controls.Add(rightWrapper, 1, 0);
+        RightWrapper.Controls.Add(ContentPanel);
+        layout.Controls.Add(RightWrapper, 1, 0);
 
         CenterContent();
 
-        rightWrapper.Resize += (_, _) => CenterContent();
+        RightWrapper.Resize += (_, _) =>
+        {
+            CenterContent();
+            _embeddedChildPage?.CenterContent();
+        };
+    }
+
+    public Panel GetContentPanel() => ContentPanel;
+
+    protected void RequestBackToHost()
+    {
+        if (BackToHostRequested != null)
+        {
+            BackToHostRequested.Invoke(this, EventArgs.Empty);
+        }
+        else
+        {
+            Close();
+        }
+    }
+
+    protected void ShowChildInRightPanel(AuthPageBase childPage)
+    {
+        CloseEmbeddedChild();
+
+        _embeddedChildPage = childPage;
+        childPage.BackToHostRequested += (_, _) => CloseEmbeddedChild();
+
+        RightWrapper.SuspendLayout();
+        ContentPanel.Visible = false;
+
+        var childContent = childPage.GetContentPanel();
+        childContent.Parent?.Controls.Remove(childContent);
+        RightWrapper.Controls.Add(childContent);
+        childPage.CenterContent();
+
+        if (childPage.AcceptButton != null)
+        {
+            AcceptButton = childPage.AcceptButton;
+        }
+
+        var parentForm = ContentPanel.FindForm();
+        if (parentForm != null && childPage.AcceptButton != null)
+        {
+            parentForm.AcceptButton = childPage.AcceptButton;
+        }
+
+        RightWrapper.ResumeLayout(true);
+    }
+
+    protected void CloseEmbeddedChild()
+    {
+        if (_embeddedChildPage == null) return;
+
+        var oldChild = _embeddedChildPage;
+        _embeddedChildPage = null;
+
+        RightWrapper.SuspendLayout();
+        var childContent = oldChild.GetContentPanel();
+        if (RightWrapper.Controls.Contains(childContent))
+        {
+            RightWrapper.Controls.Remove(childContent);
+        }
+
+        ContentPanel.Visible = true;
+        CenterContent();
+        RightWrapper.ResumeLayout(true);
+
+        oldChild.Dispose();
     }
 
     private Image LoadBrandImage()
@@ -78,7 +150,7 @@ public abstract class AuthPageBase : Form
         return Image.FromStream(stream);
     }
 
-    protected void CenterContent()
+    public void CenterContent()
     {
         var right = ContentPanel.Parent;
         if (right == null) return;
@@ -88,15 +160,21 @@ public abstract class AuthPageBase : Form
         ContentPanel.Location = new Point(left, top);
     }
 
+    private Form GetOwnerForm()
+    {
+        var activeForm = ContentPanel.FindForm() ?? FindForm() ?? this;
+        return activeForm;
+    }
+
     public void ShowMessage(string message) =>
-        MessageBox.Show(this, message, "Thông báo", MessageBoxButtons.OK,
+        MessageBox.Show(GetOwnerForm(), message, "Thông báo", MessageBoxButtons.OK,
             MessageBoxIcon.Information);
 
     public void ShowErrorMessage(string message) =>
-        MessageBox.Show(this, message, "Thông báo lỗi", MessageBoxButtons.OK,
+        MessageBox.Show(GetOwnerForm(), message, "Thông báo lỗi", MessageBoxButtons.OK,
             MessageBoxIcon.Warning);
 
     public void ShowSuccessMessage(string message) =>
-        MessageBox.Show(this, message, "Thông báo", MessageBoxButtons.OK,
+        MessageBox.Show(GetOwnerForm(), message, "Thông báo", MessageBoxButtons.OK,
             MessageBoxIcon.Information);
 }

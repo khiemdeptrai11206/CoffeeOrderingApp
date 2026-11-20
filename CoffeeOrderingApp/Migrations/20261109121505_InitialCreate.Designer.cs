@@ -27,7 +27,7 @@ namespace CoffeeOrderingApp.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("DATETIME");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("INTEGER");
@@ -40,7 +40,7 @@ namespace CoffeeOrderingApp.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("DATETIME");
 
                     b.HasKey("Id");
 
@@ -106,7 +106,7 @@ namespace CoffeeOrderingApp.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("DATETIME");
 
                     b.Property<int?>("CustomerId")
                         .HasColumnType("INTEGER");
@@ -144,7 +144,7 @@ namespace CoffeeOrderingApp.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("DATETIME");
 
                     b.Property<int?>("VoucherId")
                         .HasColumnType("INTEGER");
@@ -243,7 +243,7 @@ namespace CoffeeOrderingApp.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("DATETIME");
 
                     b.Property<string>("Description")
                         .HasColumnType("TEXT");
@@ -280,7 +280,7 @@ namespace CoffeeOrderingApp.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("DATETIME");
 
                     b.Property<string>("Description")
                         .HasColumnType("TEXT");
@@ -306,7 +306,7 @@ namespace CoffeeOrderingApp.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("DATETIME");
 
                     b.HasKey("Id");
 
@@ -383,11 +383,7 @@ namespace CoffeeOrderingApp.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
+                        .HasColumnType("DATETIME");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -413,7 +409,7 @@ namespace CoffeeOrderingApp.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Email")
+                    b.HasIndex("Phone")
                         .IsUnique();
 
                     b.ToTable("Users");
@@ -430,14 +426,14 @@ namespace CoffeeOrderingApp.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("DATETIME");
 
                     b.Property<decimal>("DiscountValue")
                         .HasPrecision(18, 2)
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("ExpiredDate")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("DATETIME");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("INTEGER");
@@ -451,7 +447,7 @@ namespace CoffeeOrderingApp.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("StartDate")
-                        .HasColumnType("TEXT");
+                        .HasColumnType("DATETIME");
 
                     b.HasKey("Id");
 

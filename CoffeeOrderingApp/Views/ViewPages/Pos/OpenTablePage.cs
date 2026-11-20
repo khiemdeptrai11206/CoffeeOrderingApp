@@ -1,10 +1,7 @@
-using System;
-using System.Windows.Forms;
 using CoffeeOrderingApp.Models.DTO;
 using CoffeeOrderingApp.Views.ViewInterfaces;
 
 namespace CoffeeOrderingApp.Views.POS;
-
 
 public partial class OpenTablePage : UserControl, IOpenTableView
 {

@@ -1,4 +1,4 @@
-using AppQuanLyQuanCaPhe.Models.Entities;
+using CoffeeOrderingApp.Models.DTO;
 
 namespace CoffeeOrderingApp.Views.ViewInterfaces;
 
@@ -8,19 +8,17 @@ public interface IOrderView
     string NoteText { get; set; }
     
     event EventHandler? BackClicked;
-    event EventHandler<Category>? CategorySelected;
-    event EventHandler<String>? SearchTextChanged;
-    event EventHandler<Product>? ProductAdded;
-    event EventHandler<OrderDetail>? QuantityIncreased;
-    event EventHandler<OrderDetail>? QuantityDecreased;
+    event EventHandler<CategoryDto>? CategorySelected;
+    event EventHandler<string>? SearchTextChanged;
+    event EventHandler<ProductDto>? ProductAdded;
+    event EventHandler<CartItemDto>? QuantityIncreased;
+    event EventHandler<CartItemDto>? QuantityDecreased;
     event EventHandler? CartCleared;
     event EventHandler? CheckoutClicked;
     
     void SetTableInfo(string tableId, int itemCount);
-    void DisplayCategories(List<Category> categories, int seelectCategoryId);
-    void DisplayProducts(List<Product> products);
-    void DisplayCart(List<OrderDetail> items, decimal subTotal, decimal grandTotal);
+    void DisplayCategories(List<CategoryDto> categories, int selectedCategoryId);
+    void DisplayProducts(List<ProductDto> products);
+    void DisplayCart(List<CartItemDto> items, decimal subTotal, decimal grandTotal);
     void ShowMessage(string message);
-    
-
 }

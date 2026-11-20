@@ -2,7 +2,7 @@
 
 public class Enum
 {
-    public enum UserRole { Customer, Staff, Manager }
+    public enum UserRole { Customer, Admin }
     public enum UserStatus { Active, Inactive, Banned }
 
     public enum TableStatus { Available, Occupied, NeedsCleaning, Inactive }
