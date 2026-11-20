@@ -1,6 +1,7 @@
 using AppQuanLyQuanCaPhe.Service;
 using AppQuanLyQuanCaPhe.Views.ViewInterfaces;
 using CoffeeOrderingApp.Presenters;
+using CoffeeOrderingApp.Views.Admin.Controls;
 
 namespace CoffeeOrderingApp.Views.Admin;
 
@@ -39,6 +40,7 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
         if (_isLoggingOut || _viewClosed) return;
         NavigateTo(dashboardPage);
         adminNavigation.InventorySelected = false;
+        dashboardPage.ShowReportSection(overview: true);
         dashboardPage.EnsureLoaded();
     }
 
@@ -48,6 +50,24 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
         NavigateTo(inventoryPage);
         adminNavigation.InventorySelected = true;
         inventoryPage.EnsureLoaded();
+    }
+
+    private void ShowReportsPage()
+    {
+        if (_isLoggingOut || _viewClosed) return;
+        NavigateTo(dashboardPage);
+        adminNavigation.Section = AdminSection.Reports;
+        dashboardPage.ShowReportSection(overview: false);
+        dashboardPage.EnsureLoaded();
+    }
+
+    private void ShowStockAlertsPage()
+    {
+        if (_isLoggingOut || _viewClosed) return;
+        NavigateTo(dashboardPage);
+        adminNavigation.Section = AdminSection.StockAlerts;
+        dashboardPage.EnsureLoaded();
+        dashboardPage.RequestStockAlerts();
     }
 
     private void NavigateTo(UserControl page)
@@ -93,6 +113,8 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
 
     private void AdminNavigation_OverviewRequested(object? sender, EventArgs e) => ShowDashboardPage();
     private void AdminNavigation_InventoryRequested(object? sender, EventArgs e) => ShowInventoryPage();
+    private void AdminNavigation_ReportsRequested(object? sender, EventArgs e) => ShowReportsPage();
+    private void AdminNavigation_StockAlertsRequested(object? sender, EventArgs e) => ShowStockAlertsPage();
     private void AccountBar_LogoutRequested(object? sender, EventArgs e)
     {
         if (!_isLoggingOut && !_viewClosed) LogoutRequested?.Invoke(this, e);

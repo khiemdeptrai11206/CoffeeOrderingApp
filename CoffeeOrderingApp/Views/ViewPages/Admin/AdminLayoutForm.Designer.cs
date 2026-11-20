@@ -31,6 +31,8 @@ partial class AdminLayoutForm
         adminNavigation.Width = 270;
         adminNavigation.OverviewRequested += AdminNavigation_OverviewRequested;
         adminNavigation.InventoryRequested += AdminNavigation_InventoryRequested;
+        adminNavigation.ReportsRequested += AdminNavigation_ReportsRequested;
+        adminNavigation.StockAlertsRequested += AdminNavigation_StockAlertsRequested;
         accountBar.Name = "accountBar"; accountBar.Dock = DockStyle.Top; accountBar.Height = 78;
         accountBar.LogoutRequested += AccountBar_LogoutRequested;
 
