@@ -11,8 +11,6 @@ namespace CoffeeOrderingApp.Views.Admin;
 public partial class DashboardPage
 {
     private IContainer? components;
-    private AdminNavigation sidebar = null!;
-    private AdminAccountBar accountBar = null!;
     private Panel scrollContent = null!;
     private TableLayoutPanel headingLayout = null!;
     private TableLayoutPanel contentLayout = null!, metricsLayout = null!, detailsLayout = null!;
@@ -40,7 +38,7 @@ public partial class DashboardPage
     private void InitializeComponent()
     {
         components = new Container();
-        sidebar = new AdminNavigation(); accountBar = new AdminAccountBar(); scrollContent = new Panel();
+        scrollContent = new Panel();
         headingLayout = new TableLayoutPanel();
         contentLayout = new TableLayoutPanel(); metricsLayout = new TableLayoutPanel(); detailsLayout = new TableLayoutPanel();
         revenueLayout = new TableLayoutPanel(); ordersLayout = new TableLayoutPanel(); stockLayout = new TableLayoutPanel();
@@ -68,12 +66,6 @@ public partial class DashboardPage
         revenueLayout.SuspendLayout(); ordersLayout.SuspendLayout(); stockLayout.SuspendLayout();
         chartLayout.SuspendLayout(); bestLayout.SuspendLayout();
         ((ISupportInitialize)productsGrid).BeginInit();
-
-        // Dùng chung thanh điều hướng và tài khoản với trang tồn kho.
-        sidebar.Name = "sidebar"; sidebar.Dock = DockStyle.Left; sidebar.Width = 270;
-        sidebar.InventoryRequested += Sidebar_InventoryRequested;
-        accountBar.Name = "accountBar"; accountBar.Dock = DockStyle.Top; accountBar.Height = 78;
-        accountBar.LogoutRequested += LogoutButton_Click;
 
         // Vùng nội dung có kích thước tối thiểu, cuộn theo DPI khi cửa sổ nhỏ.
         scrollContent.Name = "scrollContent"; scrollContent.Dock = DockStyle.Fill;
@@ -254,11 +246,10 @@ public partial class DashboardPage
         productsGrid.Columns.AddRange(rankColumn, nameColumn, quantityColumn, amountColumn);
 
         AutoScaleDimensions = new SizeF(96F, 96F); AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(1450, 970); MinimumSize = new Size(900, 600);
+        Size = new Size(1180, 892);
         Font = AppTheme.Typography.Regular(10F); ForeColor = AppTheme.Colors.TextPrimary; BackColor = AppTheme.Colors.CreamBg;
-        Name = "DashboardPage"; Text = "Tổng quan bán hàng - CoffeeOrderingApp";
-        StartPosition = FormStartPosition.CenterScreen; WindowState = FormWindowState.Maximized;
-        Controls.Add(scrollContent); Controls.Add(accountBar); Controls.Add(sidebar);
+        Name = "DashboardPage";
+        Controls.Add(scrollContent);
         ((ISupportInitialize)productsGrid).EndInit();
         bestLayout.ResumeLayout(false); chartLayout.ResumeLayout(false);
         stockLayout.ResumeLayout(false); ordersLayout.ResumeLayout(false); revenueLayout.ResumeLayout(false);

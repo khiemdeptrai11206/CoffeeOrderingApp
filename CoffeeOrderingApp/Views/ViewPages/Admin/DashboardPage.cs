@@ -1,50 +1,39 @@
 using System.Globalization;
 using AppQuanLyQuanCaPhe.Views.ViewInterfaces;
 using CoffeeOrderingApp.Models.DTO;
-using CoffeeOrderingApp.Presenters;
-using AppQuanLyQuanCaPhe.Service;
 using CoffeeOrderingApp.Utils;
 
 namespace CoffeeOrderingApp.Views.Admin;
 
-public partial class DashboardPage : Form, IDashboardView
+public partial class DashboardPage : UserControl, IDashboardView
 {
     private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
-    private bool _isLoggingOut, _viewClosed, _loading, _updatingLayout;
-    private InventoryPage? _inventoryPage;
+    private bool _activated, _viewClosed, _loading, _updatingLayout;
     private readonly Font _compactMetricFont = AppTheme.Typography.SemiBoldFace(18F);
     private readonly Font _compactStockFont = AppTheme.Typography.Regular(13F);
     private Font? _fullMetricFont, _fullStockFont;
 
-    public event EventHandler? LoggedOut;
     public event EventHandler? LoadRequested;
-    public event EventHandler? LogoutRequested;
     public event EventHandler? ViewClosed;
 
     public DashboardPage()
     {
         InitializeComponent();
-        ShowUserProfile("…", "—");
+        DoubleBuffered = true;
         ResetDashboard();
         refreshButton.Click += (_, _) =>
         {
-            if (!_loading && !_isLoggingOut) LoadRequested?.Invoke(this, EventArgs.Empty);
+            if (!_loading) LoadRequested?.Invoke(this, EventArgs.Empty);
         };
-        Shown += (_, _) => LoadRequested?.Invoke(this, EventArgs.Empty);
         Disposed += NotifyViewClosed;
-        Disposed += (_, _) => _inventoryPage?.Dispose();
         Disposed += (_, _) => { _compactMetricFont.Dispose(); _compactStockFont.Dispose(); };
-        FormClosed += (_, _) =>
-        {
-            NotifyViewClosed(this, EventArgs.Empty);
-            _inventoryPage?.Close();
-            if (!_isLoggingOut) Application.Exit();
-        };
     }
 
-    private void LogoutButton_Click(object? sender, EventArgs e)
+    public void EnsureLoaded()
     {
-        if (!_isLoggingOut) LogoutRequested?.Invoke(this, EventArgs.Empty);
+        if (_activated || IsDisposed || DesignMode) return;
+        _activated = true;
+        LoadRequested?.Invoke(this, EventArgs.Empty);
     }
 
     private void NotifyViewClosed(object? sender, EventArgs e)
@@ -54,50 +43,7 @@ public partial class DashboardPage : Form, IDashboardView
         ViewClosed?.Invoke(this, EventArgs.Empty);
     }
 
-    public void CompleteLogout()
-    {
-        _isLoggingOut = true;
-        _inventoryPage?.Close();
-        LoggedOut?.Invoke(this, EventArgs.Empty);
-        Close();
-    }
-
     private static string Money(decimal value) => value.ToString("N0", Vietnamese) + "đ";
-
-    public void ShowUserProfile(string name, string role)
-    {
-        accountBar.ShowUserProfile(name, role);
-        _inventoryPage?.ShowUserProfile(name, role);
-    }
-
-    private void Sidebar_InventoryRequested(object? sender, EventArgs e)
-    {
-        if (_isLoggingOut) return;
-        if (_inventoryPage is { IsDisposed: false })
-        {
-            _inventoryPage.Activate();
-            return;
-        }
-
-        var page = new InventoryPage();
-        var presenter = new InventoryPresenter(page, new InventoryService());
-        page.Disposed += (_, _) => presenter.Dispose();
-        page.ShowUserProfile(accountBar.ProfileName, accountBar.ProfileRole);
-        page.OverviewRequested += (_, _) => page.Close();
-        page.LogoutRequested += LogoutButton_Click;
-        page.FormClosed += (_, _) =>
-        {
-            _inventoryPage = null;
-            if (!_isLoggingOut && !_viewClosed && !IsDisposed)
-            {
-                Show();
-                Activate();
-            }
-        };
-        _inventoryPage = page;
-        page.Show();
-        Hide();
-    }
 
     private void ResetDashboard()
     {
@@ -123,7 +69,7 @@ public partial class DashboardPage : Form, IDashboardView
     private void FinishLoading()
     {
         _loading = false;
-        refreshButton.Enabled = !_isLoggingOut;
+        refreshButton.Enabled = true;
         refreshButton.Text = "Làm mới";
     }
 

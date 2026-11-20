@@ -2,15 +2,12 @@
 using System.ComponentModel;
 using System.Globalization;
 using CoffeeOrderingApp.Utils;
-using CoffeeOrderingApp.Views.Admin.Controls;
 
 namespace CoffeeOrderingApp.Views.Admin;
 
 partial class InventoryPage
 {
     private IContainer? components;
-    private AdminNavigation adminNavigation = null!;
-    private AdminAccountBar accountBar = null!;
     private Panel contentPanel = null!, tableBorder = null!;
     private Panel totalCard = null!, toppingCard = null!, stockCard = null!;
     private TableLayoutPanel metricsLayout = null!, totalLayout = null!, toppingLayout = null!, stockLayout = null!;
@@ -39,7 +36,6 @@ partial class InventoryPage
     private void InitializeComponent()
     {
         components = new Container();
-        adminNavigation = new AdminNavigation(); accountBar = new AdminAccountBar();
         contentPanel = new Panel(); tableBorder = new Panel();
         totalCard = new Panel(); toppingCard = new Panel(); stockCard = new Panel();
         metricsLayout = new TableLayoutPanel(); totalLayout = new TableLayoutPanel();
@@ -72,12 +68,6 @@ partial class InventoryPage
         metricsLayout.SuspendLayout(); totalLayout.SuspendLayout(); toppingLayout.SuspendLayout(); stockLayout.SuspendLayout();
         catalogLayout.SuspendLayout(); catalogHeading.SuspendLayout();
         ((ISupportInitialize)inventoryGrid).BeginInit();
-
-        adminNavigation.Name = "adminNavigation"; adminNavigation.Dock = DockStyle.Left; adminNavigation.Width = 270;
-        adminNavigation.InventorySelected = true;
-        adminNavigation.OverviewRequested += AdminNavigation_OverviewRequested;
-        accountBar.Name = "accountBar"; accountBar.Dock = DockStyle.Top; accountBar.Height = 78;
-        accountBar.LogoutRequested += AccountBar_LogoutRequested;
 
         contentPanel.Name = "contentPanel"; contentPanel.Dock = DockStyle.Fill;
         contentPanel.BackColor = AppTheme.Colors.CreamBg; contentPanel.Padding = new Padding(28, 20, 28, 20);
@@ -319,12 +309,10 @@ partial class InventoryPage
         sampleNote.Font = AppTheme.Typography.Regular(8.5F);
 
         AutoScaleDimensions = new SizeF(96F, 96F); AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(1450, 970); MinimumSize = new Size(1000, 680);
+        Size = new Size(1180, 892);
         Font = AppTheme.Typography.Regular(10F); ForeColor = AppTheme.Colors.TextPrimary;
         BackColor = AppTheme.Colors.CreamBg; Name = "InventoryPage";
-        Text = "Hàng hóa & tồn kho - CoffeeOrderingApp"; StartPosition = FormStartPosition.CenterScreen;
-        WindowState = FormWindowState.Maximized;
-        Controls.Add(contentPanel); Controls.Add(accountBar); Controls.Add(adminNavigation);
+        Controls.Add(contentPanel);
         ((ISupportInitialize)inventoryGrid).EndInit();
         catalogHeading.ResumeLayout(false); catalogLayout.ResumeLayout(false);
         stockLayout.ResumeLayout(false); toppingLayout.ResumeLayout(false); totalLayout.ResumeLayout(false); metricsLayout.ResumeLayout(false);
