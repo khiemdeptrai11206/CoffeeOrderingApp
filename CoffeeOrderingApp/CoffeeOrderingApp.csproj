@@ -15,6 +15,10 @@
     <ItemGroup>
       <EmbeddedResource Include="Resource\brandPicture.png" />
       <EmbeddedResource Include="Resource\floorPlan.png" />
+      <EmbeddedResource Include="Resource\ProductImages\*.png" />
+      <Content Include="Resource\ProductImages\*.png">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </Content>
     </ItemGroup>
 
     <ItemGroup>
@@ -30,7 +34,7 @@
       <Compile Update="Views\ViewPages\Pos\OrderPage.cs">
         <SubType>Form</SubType>
       </Compile>
-      <Compile Update="Views\ViewPages\Pos\MyOrdersPage.cs">
+      <Compile Update="Views\ViewPages\Pos\MyOrderPage.cs">
         <SubType>Form</SubType>
       </Compile>
     </ItemGroup>

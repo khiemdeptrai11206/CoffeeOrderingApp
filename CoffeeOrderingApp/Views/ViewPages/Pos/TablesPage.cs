@@ -1,15 +1,17 @@
 using CoffeeOrderingApp.Models.DTO;
+using CoffeeOrderingApp.Utils;
 using CoffeeOrderingApp.Views.ViewInterfaces;
 
 namespace CoffeeOrderingApp.Views.POS;
 
 public partial class TablesPage : UserControl, ITablesView
 {
+    private bool _isUpdatingFloors;
+
+    public event EventHandler<int>? FloorSelected;
     public event EventHandler<TableDto>? TableSelected;
     public event EventHandler? TransferRequested;
     public event EventHandler? MergeRequested;
-
-    private readonly List<Font> _ownedFonts = new();
 
     public TablesPage()
     {
@@ -18,42 +20,77 @@ public partial class TablesPage : UserControl, ITablesView
 
         ApplyFonts();
 
-        floorCanvas.TableClicked += (s, data) => TableSelected?.Invoke(this, data);
+        floorPanel.TableClicked += (s, data) => TableSelected?.Invoke(this, data);
         btnTransfer.Click += (_, _) => TransferRequested?.Invoke(this, EventArgs.Empty);
         btnMerge.Click += (_, _) => MergeRequested?.Invoke(this, EventArgs.Empty);
 
         btnFloor1.CheckedChanged += OnFloorChecked;
         btnFloor2.CheckedChanged += OnFloorChecked;
         btnFloor3.CheckedChanged += OnFloorChecked;
-
-        Disposed += (_, _) =>
-        {
-            foreach (var f in _ownedFonts) f.Dispose();
-            _ownedFonts.Clear();
-        };
     }
 
     private void ApplyFonts()
     {
-        lblTitle.Font = Own(Ui.Display(24F));
-        lblSubtitle.Font = Own(Ui.Body(10.5F));
-    }
-
-    private Font Own(Font font)
-    {
-        _ownedFonts.Add(font);
-        return font;
+        lblTitle.Font = AppTheme.Typography.Display(24F);
+        lblSubtitle.Font = AppTheme.Typography.Regular(10.5F);
     }
 
     private void OnFloorChecked(object? sender, EventArgs e)
     {
+        UpdateFloorButtonsStyle();
+
+        if (_isUpdatingFloors) return;
+
+        if (sender is RadioButton { Checked: true, Tag: int floorId })
+        {
+            FloorSelected?.Invoke(this, floorId);
+        }
+    }
+
+    private void UpdateFloorButtonsStyle()
+    {
         foreach (var b in new[] { btnFloor1, btnFloor2, btnFloor3 })
-            b.ForeColor = b.Checked ? Color.White : Ui.Ink;
+        {
+            b.ForeColor = b.Checked ? Color.White : AppTheme.Colors.InkBorder;
+        }
+    }
+
+    public void DisplayFloors(List<FloorDto> floors, int selectedFloorId)
+    {
+        _isUpdatingFloors = true;
+        try
+        {
+            var buttons = new[] { btnFloor1, btnFloor2, btnFloor3 };
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                var btn = buttons[i];
+                if (i < floors.Count)
+                {
+                    var floor = floors[i];
+                    btn.Visible = true;
+                    btn.Tag = floor.Id;
+                    btn.Text = $"{floor.Name} · {floor.TableCount} bàn";
+                    btn.Checked = floor.Id == selectedFloorId;
+                }
+                else
+                {
+                    btn.Visible = false;
+                    btn.Tag = null;
+                    btn.Checked = false;
+                }
+            }
+
+            UpdateFloorButtonsStyle();
+        }
+        finally
+        {
+            _isUpdatingFloors = false;
+        }
     }
 
     public void DisplayTables(List<TableDto> tables)
     {
-        floorCanvas.SetTables(tables);
+        floorPanel.SetTables(tables);
 
         int occupied = tables.Count(t => t.IsOccupied);
 

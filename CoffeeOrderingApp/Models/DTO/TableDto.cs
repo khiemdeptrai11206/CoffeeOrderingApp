@@ -9,7 +9,8 @@ public class TableDto
     public double PositionX { get; set; }
     public double PositionY { get; set; }
     public bool IsOccupied { get; set; }
-    
+    public int FloorId { get; set; }
     public int GuestCount { get; set; }     
     public int MinutesOccupied { get; set; } 
+    public string? Note { get; set; }
 }

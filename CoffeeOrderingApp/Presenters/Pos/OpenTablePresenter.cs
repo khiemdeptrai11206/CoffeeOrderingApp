@@ -36,22 +36,17 @@ public class OpenTablePresenter
 
     private void OnConfirmClicked(object? sender, EventArgs e)
     {
-        try
+        if (_view.GuestCount < 1)
         {
-            var (success, message) = _tableService.OpenTable(_table.Id, _view.GuestCount, _view.Note);
-
-            _view.ShowMessage(message);
-
-            if (!success) return;
-
-            _table.IsOccupied = true;
-            _table.GuestCount = _view.GuestCount;
-            TableOpened?.Invoke(this, _table);
+            _view.ShowMessage("Số khách phải từ 1 trở lên.");
+            return;
         }
-        catch (Exception ex)
-        {
-            _view.ShowMessage($"Không mở được bàn: {ex.Message}");
-        }
+
+        // Chưa lưu xuống Database ở bước này; chỉ lưu tạm vào TableDto để chuyển sang trang chọn món
+        _table.GuestCount = _view.GuestCount;
+        _table.Note = string.IsNullOrWhiteSpace(_view.Note) ? null : _view.Note.Trim();
+
+        TableOpened?.Invoke(this, _table);
     }
 
     private void OnBackClicked(object? sender, EventArgs e)

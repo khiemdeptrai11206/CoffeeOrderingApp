@@ -8,26 +8,26 @@ namespace AppQuanLyQuanCaPhe.Service;
 
 public sealed class MyOrdersService
 {
-    public async Task<MyOrdersDto> LoadAsync(int userId, AppEnum.UserRole role,
-        MyOrdersPeriod period, string search, DateTime now, CancellationToken cancellationToken = default)
+    public MyOrdersDto Load(int userId, AppEnum.UserRole role,
+        MyOrdersPeriod period, string search, DateTime now)
     {
         if (userId <= 0) throw new ArgumentOutOfRangeException(nameof(userId));
         using var db = new AppDbContext();
         IQueryable<Order> owned = role switch
         {
-            AppEnum.UserRole.Customer => db.Orders.Where(o => o.CustomerId == userId),
-            AppEnum.UserRole.Staff or AppEnum.UserRole.Manager => db.Orders.Where(o => o.StaffId == userId),
+            AppEnum.UserRole.Customer => db.Orders.Where(o => o.CustomerId == userId || o.StaffId == userId),
+            AppEnum.UserRole.Admin => db.Orders.Where(o => o.StaffId == userId || o.CustomerId == userId),
             _ => throw new ArgumentOutOfRangeException(nameof(role))
         };
 
-        var active = await owned.AsNoTracking()
+        var active = owned.AsNoTracking()
             .Where(o => o.Status == AppEnum.OrderStatus.Unpaid)
             .Include(o => o.OrderTables).ThenInclude(t => t.Table)
             .Include(o => o.OrderDetails).ThenInclude(d => d.Product)
             .Include(o => o.OrderDetails).ThenInclude(d => d.ProductSize)
             .Include(o => o.OrderDetails).ThenInclude(d => d.Toppings)
             .OrderByDescending(o => o.CreatedAt).ThenByDescending(o => o.Id)
-            .AsSplitQuery().ToListAsync(cancellationToken);
+            .AsSplitQuery().ToList();
 
         var historyQuery = owned.AsNoTracking().Where(o => o.Status == AppEnum.OrderStatus.Paid);
         DateTime? start = period switch
@@ -45,9 +45,9 @@ public sealed class MyOrdersService
             DateTime until = now.Date.AddDays(1);
             historyQuery = historyQuery.Where(o => o.CreatedAt >= from && o.CreatedAt < until);
         }
-        var paid = await historyQuery.Include(o => o.OrderTables).ThenInclude(t => t.Table)
+        var paid = historyQuery.Include(o => o.OrderTables).ThenInclude(t => t.Table)
             .OrderByDescending(o => o.CreatedAt).ThenByDescending(o => o.Id)
-            .AsSplitQuery().ToListAsync(cancellationToken);
+            .AsSplitQuery().ToList();
 
         string keyword = (search ?? string.Empty).Trim();
         // Tìm sau khi ánh xạ để hỗ trợ mã hiển thị #MM-0001 và tên bàn tiếng Việt.
@@ -71,5 +71,47 @@ public sealed class MyOrdersService
         if (tables.Length == 0)
             tables = order.OrderType == AppEnum.OrderType.TakeAway ? "Mang đi" : "Chưa gán bàn";
         return new MyOrderHeaderDto(order.Id, order.CreatedAt, tables, order.TotalPrice, order.PaymentMethod);
+    }
+
+    public (bool Success, string Message) CheckoutOrder(int orderId)
+    {
+        using var db = new AppDbContext();
+        var order = db.Orders
+            .Include(o => o.OrderTables)
+                .ThenInclude(ot => ot.Table)
+            .FirstOrDefault(o => o.Id == orderId);
+
+        if (order == null)
+        {
+            return (false, "Không tìm thấy đơn hàng cần thanh toán.");
+        }
+
+        if (order.Status == AppEnum.OrderStatus.Paid)
+        {
+            return (false, "Đơn hàng này đã được thanh toán trước đó.");
+        }
+
+        order.Status = AppEnum.OrderStatus.Paid;
+        order.PaymentMethod ??= AppEnum.PaymentMethod.Cash;
+        order.UpdatedAt = DateTime.Now;
+
+        foreach (var ot in order.OrderTables)
+        {
+            if (ot.Table != null)
+            {
+                bool hasOtherUnpaid = db.OrderTables.Any(
+                    other => other.TableId == ot.TableId
+                          && other.OrderId != order.Id
+                          && other.Order.Status == AppEnum.OrderStatus.Unpaid);
+
+                if (!hasOtherUnpaid)
+                {
+                    ot.Table.Status = AppEnum.TableStatus.Available;
+                }
+            }
+        }
+
+        db.SaveChanges();
+        return (true, "Thanh toán thành công!");
     }
 }

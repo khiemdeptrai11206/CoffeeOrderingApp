@@ -6,7 +6,6 @@ public class User
 {
     public int Id { get; set; }
     public string Name { get; set; } = null!;
-    public string Email { get; set; } = null!;
     public string PasswordHash { get; set; } = null!;   // lưu hash, không lưu mật khẩu thô
     public string? Phone { get; set; }
     public Enum.UserRole Role { get; set; }

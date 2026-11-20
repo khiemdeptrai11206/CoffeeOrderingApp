@@ -20,7 +20,6 @@ partial class OpenTablePage
     private Button _btnConfirm = null!;
     private Button _btnBack = null!;
     // _btnClosePage đã xoá (không còn TopBar riêng)
-    private readonly List<Font> _ownedFonts = new();
 
     private void InitializeComponent()
     {
@@ -30,25 +29,6 @@ partial class OpenTablePage
         Dock = DockStyle.Fill;
         BuildLayout();
         ResumeLayout(true);
-    }
-
-    private Font OwnFont(Font font)
-    {
-        _ownedFonts.Add(font);
-        return font;
-    }
-
-    protected override void Dispose(bool disposing)
-    {
-        base.Dispose(disposing);
-
-        if (disposing)
-        {
-            foreach (var font in _ownedFonts)
-                font.Dispose();
-
-            _ownedFonts.Clear();
-        }
     }
 
     private void BuildLayout()
@@ -61,22 +41,18 @@ partial class OpenTablePage
             AutoScroll = true
         };
 
-        // Khung Wrapper chứa toàn bộ (Header + Card + TipBox)
         _pnlWrapper = new Panel
         {
-            Size = new Size(1110, 670),
+            Size = new Size(1110, 700),
             BackColor = Color.Transparent
         };
 
-        // Header
         var pnlPageHeader = BuildPageHeader();
         pnlPageHeader.Location = new Point(0, 0);
 
-        // Card chính mở bàn
         var pnlCard = BuildOpenCard();
         pnlCard.Location = new Point(0, 88);
 
-        // TipBox bên phải
         var pnlTipBox = BuildTipBox();
         pnlTipBox.Location = new Point(784, 88);
 
@@ -97,12 +73,15 @@ partial class OpenTablePage
 
     private Panel BuildPageHeader()
     {
-        var pnl = new Panel { Size = new Size(900, 72), BackColor = Color.Transparent };
+        var pnl = new Panel { 
+            Size = new Size(900, 72),
+            BackColor = Color.Transparent
+        };
 
         _btnBack = new Button
         {
             Text = "←",
-            Font = OwnFont(AppTheme.Typography.SemiBold(14F)),
+            Font = AppTheme.Typography.SemiBold(14F),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
             Size = new Size(46, 46),
@@ -113,27 +92,19 @@ partial class OpenTablePage
         _btnBack.FlatAppearance.BorderColor = InkBorder;
         _btnBack.FlatAppearance.BorderSize = 2;
 
-        var lblTitle = new Label
-        {
-            Text = "Bàn này còn trống nha",
-            Font = OwnFont(AppTheme.Typography.Display(25F)),
-            ForeColor = InkBorder,
-            BackColor = Color.Transparent,
-            AutoSize = true,
-            Location = new Point(62, 0)
-        };
-
         _lblSub = new Label
         {
-            Text = "Mời anh/chị chọn số người",
-            Font = OwnFont(AppTheme.Typography.Regular(9F)),
+            Text = string.Empty,
+            Font = AppTheme.Typography.Regular(9.5F),
             ForeColor = TextMuted,
             BackColor = Color.Transparent,
-            AutoSize = true,
-            Location = new Point(64, 43)
+            Location = new Point(58, 10),
+            Size = new Size(600, 30),
+            TextAlign = ContentAlignment.MiddleLeft
         };
 
-        pnl.Controls.AddRange(new Control[] { _btnBack, lblTitle, _lblSub });
+        pnl.Controls.Add(_btnBack);
+        pnl.Controls.Add(_lblSub);
         return pnl;
     }
 
@@ -142,29 +113,16 @@ partial class OpenTablePage
         var card = new Panel
         {
             Size = new Size(768, 584),
-            BackColor = SurfacePaper
-        };
-
-        card.Paint += (s, e) =>
-        {
-            var g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-
-            using var shadowBrush = new SolidBrush(InkBorder);
-            g.FillRectangle(shadowBrush, 8, 8, card.Width - 8, card.Height - 8);
-
-            using var paperBrush = new SolidBrush(SurfacePaper);
-            g.FillRectangle(paperBrush, 0, 0, card.Width - 8, card.Height - 8);
-
-            using var borderPen = new Pen(InkBorder, 2);
-            g.DrawRectangle(borderPen, 1, 1, card.Width - 10, card.Height - 10);
+            BackColor = SurfacePaper,
+            BorderStyle = BorderStyle.FixedSingle
         };
 
         var pnlIcon = new Panel
         {
             Size = new Size(88, 88),
             Location = new Point((760 - 88) / 2, 32),
-            BackColor = TealLightBg
+            BackColor = TealLightBg,
+            BorderStyle = BorderStyle.FixedSingle
         };
         pnlIcon.Paint += (s, e) =>
         {
@@ -181,7 +139,7 @@ partial class OpenTablePage
         _lblTableName = new Label
         {
             Text = "Bàn",
-            Font = OwnFont(AppTheme.Typography.Display(18F)),
+            Font = AppTheme.Typography.Display(18F),
             ForeColor = InkBorder,
             BackColor = Color.Transparent,
             Size = new Size(760, 34),
@@ -192,7 +150,7 @@ partial class OpenTablePage
         var lblStatusPill = new Label
         {
             Text = "Đang trống",
-            Font = OwnFont(AppTheme.Typography.SemiBold(8F)),
+            Font = AppTheme.Typography.SemiBold(8F),
             ForeColor = GreenStatusText,
             BackColor = GreenStatusBg,
             Size = new Size(96, 28),
@@ -204,7 +162,7 @@ partial class OpenTablePage
         var lblGuestTitle = new Label
         {
             Text = "Số lượng khách",
-            Font = OwnFont(AppTheme.Typography.SemiBold(9.5F)),
+            Font = AppTheme.Typography.SemiBold(9.5F),
             ForeColor = InkBorder,
             BackColor = Color.Transparent,
             Size = new Size(760, 24),
@@ -215,7 +173,7 @@ partial class OpenTablePage
         var lblGuestDesc = new Label
         {
             Text = "Giúp chúng tôi sắp xếp phục vụ tốt hơn",
-            Font = OwnFont(AppTheme.Typography.Regular(9F)),
+            Font = AppTheme.Typography.Regular(9F),
             ForeColor = TextMuted,
             BackColor = Color.Transparent,
             Size = new Size(760, 22),
@@ -229,7 +187,7 @@ partial class OpenTablePage
         var lblNoteTitle = new Label
         {
             Text = "Ghi chú (không bắt buộc)",
-            Font = OwnFont(AppTheme.Typography.SemiBold(9.5F)),
+            Font = AppTheme.Typography.SemiBold(9.5F),
             ForeColor = InkBorder,
             BackColor = Color.Transparent,
             Location = new Point(100, 382),
@@ -241,7 +199,7 @@ partial class OpenTablePage
             Location = new Point(100, 410),
             Size = new Size(555, 52),
             Multiline = true,
-            Font = OwnFont(AppTheme.Typography.Regular(9.5F)),
+            Font = AppTheme.Typography.Regular(9.5F),
             ForeColor = InkBorder,
             BackColor = Surface,
             BorderStyle = BorderStyle.FixedSingle,
@@ -251,7 +209,7 @@ partial class OpenTablePage
         _btnConfirm = new Button
         {
             Text = "Mở bàn và gọi món ➔",
-            Font = OwnFont(AppTheme.Typography.SemiBold(10F)),
+            Font = AppTheme.Typography.SemiBold(10F),
             ForeColor = Surface,
             BackColor = TealPrimary,
             Size = new Size(555, 58),
@@ -264,22 +222,15 @@ partial class OpenTablePage
         _btnConfirm.FlatAppearance.BorderSize = 2;
         _btnConfirm.FlatAppearance.MouseOverBackColor = TealHover;
         _btnConfirm.FlatAppearance.MouseDownBackColor = TealPressed;
-
-        var pnlButtonShadow = new Panel
-        {
-            Location = new Point(106, 494),
-            Size = new Size(555, 58),
-            BackColor = InkBorder
-        };
+        
 
         card.Controls.AddRange(new Control[]
         {
             pnlIcon, _lblTableName, lblStatusPill,
             lblGuestTitle, lblGuestDesc, pnlStepper,
-            lblNoteTitle, _txtNote, pnlButtonShadow, _btnConfirm
+            lblNoteTitle, _txtNote, _btnConfirm
         });
-
-        pnlButtonShadow.SendToBack();
+        
         _btnConfirm.BringToFront();
 
         return card;
@@ -293,16 +244,10 @@ partial class OpenTablePage
             BackColor = SurfacePaper
         };
 
-        pnl.Paint += (s, e) =>
-        {
-            using var pen = new Pen(InkBorder, 1.5f);
-            e.Graphics.DrawRectangle(pen, 0, 0, pnl.Width - 1, pnl.Height - 1);
-        };
-
         _btnMinus = new Button
         {
             Text = "−",
-            Font = OwnFont(AppTheme.Typography.SemiBold(12F)),
+            Font = AppTheme.Typography.SemiBold(12F),
             ForeColor = InkBorder,
             BackColor = TealLightBg,
             Size = new Size(46, 48),
@@ -316,7 +261,7 @@ partial class OpenTablePage
         _lblGuestCount = new Label
         {
             Text = "2",
-            Font = OwnFont(AppTheme.Typography.Display(13F)),
+            Font = AppTheme.Typography.Display(13F),
             ForeColor = InkBorder,
             BackColor = Surface,
             Size = new Size(88, 48),
@@ -328,7 +273,7 @@ partial class OpenTablePage
         _btnPlus = new Button
         {
             Text = "+",
-            Font = OwnFont(AppTheme.Typography.SemiBold(12F)),
+            Font = AppTheme.Typography.SemiBold(12F),
             ForeColor = InkBorder,
             BackColor = TealLightBg,
             Size = new Size(46, 48),
@@ -351,36 +296,12 @@ partial class OpenTablePage
             BackColor = TipBackground
         };
 
-        pnl.Paint += (s, e) =>
-        {
-            var g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-
-            using var borderPen = new Pen(InkBorder, 1.5f) { DashStyle = DashStyle.Dash };
-            g.DrawRectangle(borderPen, 1, 1, pnl.Width - 3, pnl.Height - 3);
-
-            using var tealPen = new Pen(TealPrimary, 2f);
-
-            // Thân & Miệng cốc
-            g.DrawArc(tealPen, 18, 28, 18, 14, 0, 180);
-            g.DrawLine(tealPen, 18, 27, 18, 34);
-            g.DrawLine(tealPen, 36, 27, 36, 34);
-            g.DrawLine(tealPen, 16, 27, 38, 27);
-
-            // Quai cốc
-            g.DrawArc(tealPen, 34, 28, 7, 8, -90, 180);
-
-            // 2 Làn khói uốn lượn
-            g.DrawArc(tealPen, 21, 19, 5, 6, 90, 180);
-            g.DrawArc(tealPen, 28, 19, 5, 6, 90, 180);
-        };
-
         var lblTipTitle = new Label
         {
             Text = "Mẹo nhỏ",
-            Font = OwnFont(AppTheme.Typography.SemiBold(10F)),
+            Font = AppTheme.Typography.SemiBold(10F),
             ForeColor = TealPrimary,
-            Location = new Point(52, 22),
+            Location = new Point(20, 22),
             AutoSize = true,
             BackColor = Color.Transparent
         };
@@ -388,9 +309,9 @@ partial class OpenTablePage
         var lblTipText = new Label
         {
             Text = "Bạn có thể cập nhật số khách bất cứ lúc nào trong chi tiết bàn.",
-            Font = OwnFont(AppTheme.Typography.Regular(9F)),
+            Font = AppTheme.Typography.Regular(9F),
             ForeColor = TipText,
-            Location = new Point(52, 46),
+            Location = new Point(20, 46),
             Size = new Size(248, 52),
             BackColor = Color.Transparent
         };

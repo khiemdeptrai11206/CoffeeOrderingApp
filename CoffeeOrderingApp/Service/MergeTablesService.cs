@@ -8,11 +8,11 @@ namespace AppQuanLyQuanCaPhe.Service;
 // Chỉ đọc dữ liệu; không gộp đơn hoặc đổi trạng thái bàn.
 public sealed class MergeTablesService
 {
-    public async Task<IReadOnlyList<MergeTableDto>> LoadServingTablesAsync(CancellationToken cancellationToken = default)
+    public IReadOnlyList<MergeTableDto> LoadServingTables()
     {
         using var db = new AppDbContext();
         // Bàn có khách được xác định qua liên kết đơn Unpaid, giống TableService.
-        var rows = await db.OrderTables.AsNoTracking()
+        var rows = db.OrderTables.AsNoTracking()
             .Where(t => t.Order.Status == AppEnum.OrderStatus.Unpaid
                 && t.Table.Status != AppEnum.TableStatus.Inactive
                 && t.Table.Shape != "pha chế")
@@ -26,7 +26,7 @@ public sealed class MergeTablesService
                 Guests = t.Order.GuestCount,
                 Items = t.Order.OrderDetails.Sum(d => (int?)d.Quantity) ?? 0,
                 Amount = t.Order.TotalPrice
-            }).ToListAsync(cancellationToken);
+            }).ToList();
 
         // Tổng hợp decimal trong bộ nhớ để không phụ thuộc phép SUM decimal của SQLite.
         return rows.GroupBy(t => new { t.TableId, t.Code, t.FloorName })

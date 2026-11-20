@@ -1,4 +1,5 @@
 using AppQuanLyQuanCaPhe.Models.Entities;
+using Microsoft.EntityFrameworkCore;
 using Enum = CoffeeOrderingApp.Utils.Enum;
 
 namespace AppQuanLyQuanCaPhe.Data;
@@ -8,23 +9,21 @@ public class DbSeeder
     public static void Seed(AppDbContext db)
     {
         // -------------------------------------------------------------------
-        // Cập nhật Shape cho các bàn cũ nếu đã tồn tại nhưng chưa có Shape
+        // Xóa cột Email và đồng bộ lại Role trong bảng Users của SQLite
         // -------------------------------------------------------------------
-        if (db.Tables.Any(t => t.Shape == null))
-        {
-            foreach (var t in db.Tables.Where(t => t.Shape == null))
-            {
-                t.Shape = t.Capacity switch
-                {
-                    2 => "tròn",
-                    <= 4 => "vuông",
-                    _ => "hcn"
-                };
-            }
-            db.SaveChanges();
-        }
+        DropEmailColumnIfExists(db);
+        NormalizeUserRoles(db);
 
-        if (db.Users.Any()) return;  
+        // -------------------------------------------------------------------
+        // Cập nhật vị trí các bàn cho hợp lý trên mặt bằng quán
+        // -------------------------------------------------------------------
+        SeedOrUpdateTables(db);
+
+        if (db.Users.Any())
+        {
+            SeedOrUpdateProductImages(db);
+            return;
+        }
 
         var now = DateTime.Now;
 
@@ -33,13 +32,10 @@ public class DbSeeder
         // ===================================================================
         var users = new List<User>
         {
-            new() { Name = "Quản lý", Email = "admin@coffee.com", Phone = "0900000001",
+            new() { Name = "Quản lý", Phone = "0900000001",
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword("Admin@123"),
-                    Role = Enum.UserRole.Manager, Status = Enum.UserStatus.Active, Points = 0, CreatedAt = now },
-            new() { Name = "Nhân viên A", Email = "staff@coffee.com", Phone = "0900000002",
-                    PasswordHash = BCrypt.Net.BCrypt.HashPassword("Staff@123"),
-                    Role = Enum.UserRole.Staff, Status = Enum.UserStatus.Active, Points = 0, CreatedAt = now },
-            new() { Name = "Khách hàng B", Email = "customer@coffee.com", Phone = "0900000003",
+                    Role = Enum.UserRole.Admin, Status = Enum.UserStatus.Active, Points = 0, CreatedAt = now },
+            new() { Name = "Khách hàng", Phone = "0900000002",
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword("Customer@123"),
                     Role = Enum.UserRole.Customer, Status = Enum.UserStatus.Active, Points = 50, CreatedAt = now },
         };
@@ -48,32 +44,7 @@ public class DbSeeder
         // ===================================================================
         // 2. Khối Không gian & Bàn ghế (Floors & Tables)
         // ===================================================================
-        var f1 = new Floor { Name = "Tầng 1" };
-        var f2 = new Floor { Name = "Tầng 2" };
-        db.Floors.AddRange(f1, f2);
-
-        // Thứ tự các dòng bàn Tầng 1: Quầy pha chế -> Bàn tròn (2 chỗ) -> Bàn vuông (4 chỗ) -> Bàn chữ nhật (6 chỗ)
-        var f1Tables = new List<DiningTable>
-        {
-            new() { Floor = f1, Name = "Quầy pha chế", Status = Enum.TableStatus.Available, Capacity = 0, Shape = "pha chế", PositionX = 400, PositionY = 40 },
-            new() { Floor = f1, Name = "T1-01",        Status = Enum.TableStatus.Available, Capacity = 2, Shape = "tròn",     PositionX = 40,  PositionY = 40 },
-            new() { Floor = f1, Name = "T1-02",        Status = Enum.TableStatus.Available, Capacity = 2, Shape = "tròn",     PositionX = 160, PositionY = 40 },
-            new() { Floor = f1, Name = "T1-03",        Status = Enum.TableStatus.Available, Capacity = 4, Shape = "vuông",    PositionX = 280, PositionY = 40 },
-            new() { Floor = f1, Name = "T1-04",        Status = Enum.TableStatus.Available, Capacity = 4, Shape = "vuông",    PositionX = 40,  PositionY = 160 },
-            new() { Floor = f1, Name = "T1-05",        Status = Enum.TableStatus.Available, Capacity = 6, Shape = "hcn",      PositionX = 160, PositionY = 160 },
-            new() { Floor = f1, Name = "T1-06",        Status = Enum.TableStatus.Available, Capacity = 6, Shape = "hcn",      PositionX = 280, PositionY = 160 }
-        };
-        db.Tables.AddRange(f1Tables);
-
-        // Thứ tự các dòng bàn Tầng 2: Bàn tròn (2 chỗ) -> Bàn vuông (4 chỗ) -> Bàn chữ nhật (6 chỗ)
-        var f2Tables = new List<DiningTable>
-        {
-            new() { Floor = f2, Name = "T2-01", Status = Enum.TableStatus.Available, Capacity = 2, Shape = "tròn",  PositionX = 40,  PositionY = 40 },
-            new() { Floor = f2, Name = "T2-02", Status = Enum.TableStatus.Available, Capacity = 4, Shape = "vuông", PositionX = 160, PositionY = 40 },
-            new() { Floor = f2, Name = "T2-03", Status = Enum.TableStatus.Available, Capacity = 4, Shape = "vuông", PositionX = 40,  PositionY = 160 },
-            new() { Floor = f2, Name = "T2-04", Status = Enum.TableStatus.Available, Capacity = 6, Shape = "hcn",   PositionX = 160, PositionY = 160 }
-        };
-        db.Tables.AddRange(f2Tables);
+        // Đã được xử lý đầy đủ và tối ưu trong SeedOrUpdateTables() ở trên.
 
         // ===================================================================
         // 3. Khối Thực đơn (Menu: Categories, Products, Sizes, Toppings)
@@ -86,13 +57,13 @@ public class DbSeeder
         db.Categories.AddRange(coffee, tea, smooth, cake);
 
         // Sản phẩm theo từng danh mục
-        var cfDen  = new Product { Category = coffee, Name = "Cà phê đen",     Price = 25000, Description = "Cà phê phin truyền thống", IsAvailable = true, Point = 2, CreatedAt = now };
-        var cfSua  = new Product { Category = coffee, Name = "Cà phê sữa",     Price = 29000, Description = "Cà phê phin với sữa đặc",   IsAvailable = true, Point = 3, CreatedAt = now };
-        var bacXiu = new Product { Category = coffee, Name = "Bạc xỉu",        Price = 32000, Description = "Nhiều sữa, ít cà phê",       IsAvailable = true, Point = 3, CreatedAt = now };
-        var traDao = new Product { Category = tea,    Name = "Trà đào cam sả", Price = 45000, Description = "Trà đào, cam, sả tươi",      IsAvailable = true, Point = 4, CreatedAt = now };
-        var traVai = new Product { Category = tea,    Name = "Trà vải",        Price = 42000, Description = "Trà vải thanh mát",          IsAvailable = true, Point = 4, CreatedAt = now };
-        var stBo   = new Product { Category = smooth, Name = "Sinh tố bơ",     Price = 48000, Description = "Bơ sáp xay sữa",             IsAvailable = true, Point = 5, CreatedAt = now };
-        var tiramisu = new Product { Category = cake, Name = "Bánh tiramisu",  Price = 55000, Description = "Bánh ngọt vị cà phê",        IsAvailable = true, Point = 5, CreatedAt = now };
+        var cfDen  = new Product { Category = coffee, Name = "Cà phê đen",     Price = 25000, Image = "cafe-den.png",       Description = "Cà phê phin truyền thống", IsAvailable = true, Point = 2, CreatedAt = now };
+        var cfSua  = new Product { Category = coffee, Name = "Cà phê sữa",     Price = 29000, Image = "cafe-sua.png",       Description = "Cà phê phin với sữa đặc",   IsAvailable = true, Point = 3, CreatedAt = now };
+        var bacXiu = new Product { Category = coffee, Name = "Bạc xỉu",        Price = 32000, Image = "bac-xiu.png",        Description = "Nhiều sữa, ít cà phê",       IsAvailable = true, Point = 3, CreatedAt = now };
+        var traDao = new Product { Category = tea,    Name = "Trà đào cam sả", Price = 45000, Image = "tra-dao-cam-sa.png", Description = "Trà đào, cam, sả tươi",      IsAvailable = true, Point = 4, CreatedAt = now };
+        var traVai = new Product { Category = tea,    Name = "Trà vải",        Price = 42000, Image = "tra-vai.png",        Description = "Trà vải thanh mát",          IsAvailable = true, Point = 4, CreatedAt = now };
+        var stBo   = new Product { Category = smooth, Name = "Sinh tố bơ",     Price = 48000, Image = "sinh-to-bo.png",     Description = "Bơ sáp xay sữa",             IsAvailable = true, Point = 5, CreatedAt = now };
+        var tiramisu = new Product { Category = cake, Name = "Bánh tiramisu",  Price = 55000, Image = "tiramisu.png",       Description = "Bánh ngọt vị cà phê",        IsAvailable = true, Point = 5, CreatedAt = now };
         var products = new[] { cfDen, cfSua, bacXiu, traDao, traVai, stBo, tiramisu };
         db.Products.AddRange(products);
 
@@ -131,5 +102,265 @@ public class DbSeeder
                           StartDate = now.Date, ExpiredDate = now.Date.AddMonths(1), IsActive = true, CreatedAt = now });
 
         db.SaveChanges();
+    }
+
+    /// <summary>
+    /// Đồng bộ hoặc tạo mới danh sách bàn Tầng 1 và Tầng 2 với tọa độ chuẩn, không bị chồng đè.
+    /// </summary>
+    private static void SeedOrUpdateTables(AppDbContext db)
+    {
+        var f1 = db.Floors.FirstOrDefault(f => f.Name == "Tầng 1");
+        if (f1 == null)
+        {
+            f1 = new Floor { Name = "Tầng 1" };
+            db.Floors.Add(f1);
+            db.SaveChanges();
+        }
+
+        var f2 = db.Floors.FirstOrDefault(f => f.Name == "Tầng 2");
+        if (f2 == null)
+        {
+            f2 = new Floor { Name = "Tầng 2" };
+            db.Floors.Add(f2);
+            db.SaveChanges();
+        }
+
+        var f3 = db.Floors.FirstOrDefault(f => f.Name == "Tầng 3" || f.Name == "Sân thượng");
+        if (f3 == null)
+        {
+            f3 = new Floor { Name = "Tầng 3" };
+            db.Floors.Add(f3);
+            db.SaveChanges();
+        }
+        else if (f3.Name != "Tầng 3")
+        {
+            f3.Name = "Tầng 3";
+            db.SaveChanges();
+        }
+
+        // Danh sách định nghĩa bàn chuẩn cho Tầng 1 (bố cục thực tế quán cà phê: không cấn quầy bar, phủ đều sảnh)
+        var floor1Definitions = new (string Name, string Shape, int Capacity, double X, double Y)[]
+        {
+            ("Quầy pha chế", "pha chế", 0, 700, 50),
+
+            // ── KHU TRONG NHÀ (Bên trái: bố trí so le ziczac 2 hàng) ───────
+            ("T1-01", "tròn",  2, 90,  150),
+            ("T1-02", "vuông", 4, 90,  320),
+            ("T1-03", "tròn",  2, 90,  490),
+            ("T1-04", "vuông", 4, 270, 230),  // So le giữa T1-01 và T1-02
+            ("T1-05", "hcn",   6, 280, 410),  // So le giữa T1-02 và T1-03
+
+            // ── SẢNH CHÍNH & KHU BÊN PHẢI (Lùi sâu xuống Y >= 320, cách xa quầy bar) ───
+            ("T1-06", "tròn",  2, 520,  320),
+            ("T1-07", "vuông", 4, 740,  320),
+            ("T1-08", "hcn",   6, 630,  480),  // So le ở giữa hàng dưới
+            ("T1-09", "hcn",   6, 1000, 320),  // Phủ không gian bên phải
+            ("T1-10", "tròn",  2, 1160, 440)   // Góc phải gần cửa vào
+        };
+
+        foreach (var def in floor1Definitions)
+        {
+            var table = db.Tables.FirstOrDefault(t => t.FloorId == f1.Id && t.Name == def.Name);
+            if (table != null)
+            {
+                table.Shape = def.Shape;
+                table.Capacity = def.Capacity;
+                table.PositionX = def.X;
+                table.PositionY = def.Y;
+            }
+            else
+            {
+                db.Tables.Add(new DiningTable
+                {
+                    Floor = f1,
+                    Name = def.Name,
+                    Shape = def.Shape,
+                    Capacity = def.Capacity,
+                    PositionX = def.X,
+                    PositionY = def.Y,
+                    Status = Enum.TableStatus.Available
+                });
+            }
+        }
+
+        // Danh sách định nghĩa bàn chuẩn cho Tầng 2
+        var floor2Definitions = new (string Name, string Shape, int Capacity, double X, double Y)[]
+        {
+            ("T2-01", "tròn",  2, 160, 180),
+            ("T2-02", "tròn",  2, 160, 380),
+            ("T2-03", "vuông", 4, 520, 180),
+            ("T2-04", "vuông", 4, 520, 380),
+            ("T2-05", "hcn",   6, 880, 280)
+        };
+
+        foreach (var def in floor2Definitions)
+        {
+            var table = db.Tables.FirstOrDefault(t => t.FloorId == f2.Id && t.Name == def.Name);
+            if (table != null)
+            {
+                table.Shape = def.Shape;
+                table.Capacity = def.Capacity;
+                table.PositionX = def.X;
+                table.PositionY = def.Y;
+            }
+            else
+            {
+                db.Tables.Add(new DiningTable
+                {
+                    Floor = f2,
+                    Name = def.Name,
+                    Shape = def.Shape,
+                    Capacity = def.Capacity,
+                    PositionX = def.X,
+                    PositionY = def.Y,
+                    Status = Enum.TableStatus.Available
+                });
+            }
+        }
+
+        // Danh sách định nghĩa bàn chuẩn cho Tầng 3
+        var floor3Definitions = new (string Name, string Shape, int Capacity, double X, double Y)[]
+        {
+            ("T3-01", "tròn",  2, 130, 170),
+            ("T3-02", "vuông", 4, 130, 390),
+            ("T3-03", "vuông", 4, 460, 220),
+            ("T3-04", "hcn",   6, 460, 430),
+            ("T3-05", "tròn",  2, 820, 200),
+            ("T3-06", "hcn",   6, 900, 410)
+        };
+
+        foreach (var def in floor3Definitions)
+        {
+            var table = db.Tables.FirstOrDefault(t => t.FloorId == f3.Id && t.Name == def.Name);
+            if (table != null)
+            {
+                table.Shape = def.Shape;
+                table.Capacity = def.Capacity;
+                table.PositionX = def.X;
+                table.PositionY = def.Y;
+            }
+            else
+            {
+                db.Tables.Add(new DiningTable
+                {
+                    Floor = f3,
+                    Name = def.Name,
+                    Shape = def.Shape,
+                    Capacity = def.Capacity,
+                    PositionX = def.X,
+                    PositionY = def.Y,
+                    Status = Enum.TableStatus.Available
+                });
+            }
+        }
+
+        db.SaveChanges();
+    }
+
+    /// <summary>
+    /// Đồng bộ tên file hình ảnh cho các sản phẩm đã tồn tại trong CSDL.
+    /// </summary>
+    private static void SeedOrUpdateProductImages(AppDbContext db)
+    {
+        var imageMap = new Dictionary<string, string>(StringComparer.CurrentCultureIgnoreCase)
+        {
+            ["Cà phê đen"]     = "cafe-den.png",
+            ["Cà phê sữa"]     = "cafe-sua.png",
+            ["Bạc xỉu"]        = "bac-xiu.png",
+            ["Trà đào cam sả"] = "tra-dao-cam-sa.png",
+            ["Trà vải"]        = "tra-vai.png",
+            ["Sinh tố bơ"]     = "sinh-to-bo.png",
+            ["Bánh tiramisu"]  = "tiramisu.png"
+        };
+
+        var products = db.Products.ToList();
+        bool changed = false;
+
+        foreach (var product in products)
+        {
+            if (imageMap.TryGetValue(product.Name, out var imageName) && product.Image != imageName)
+            {
+                product.Image = imageName;
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
+            db.SaveChanges();
+        }
+    }
+
+    /// <summary>
+    /// Xóa cột Email và index IX_Users_Email khỏi bảng Users trong SQLite nếu còn tồn tại.
+    /// </summary>
+    private static void DropEmailColumnIfExists(AppDbContext db)
+    {
+        try
+        {
+            var conn = db.Database.GetDbConnection();
+            bool wasClosed = conn.State != System.Data.ConnectionState.Open;
+            if (wasClosed) conn.Open();
+
+            bool hasEmail = false;
+            using (var cmd = conn.CreateCommand())
+            {
+                cmd.CommandText = "PRAGMA table_info(Users);";
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read())
+                {
+                    var colName = reader["name"]?.ToString();
+                    if (string.Equals(colName, "Email", StringComparison.OrdinalIgnoreCase))
+                    {
+                        hasEmail = true;
+                        break;
+                    }
+                }
+            }
+
+            if (hasEmail)
+            {
+                using var dropIdx = conn.CreateCommand();
+                dropIdx.CommandText = "DROP INDEX IF EXISTS IX_Users_Email;";
+                dropIdx.ExecuteNonQuery();
+
+                using var dropCol = conn.CreateCommand();
+                dropCol.CommandText = "ALTER TABLE Users DROP COLUMN Email;";
+                dropCol.ExecuteNonQuery();
+            }
+
+            if (wasClosed) conn.Close();
+        }
+        catch
+        {
+            // Bỏ qua nếu bảng Users chưa được tạo
+        }
+    }
+
+    /// <summary>
+    /// Chuyển đổi các giá trị Role cũ ('Manager', 'Staff') trong bảng Users sang 2 Role chuẩn ('Admin', 'Customer')
+    /// và đồng bộ mật khẩu mẫu của tài khoản 0900000002.
+    /// </summary>
+    private static void NormalizeUserRoles(AppDbContext db)
+    {
+        try
+        {
+            db.Database.ExecuteSqlRaw(@"
+                UPDATE Users SET Role = 'Admin' WHERE Role = 'Manager';
+                UPDATE Users SET Role = 'Customer' WHERE Role = 'Staff';
+            ");
+
+            var user2 = db.Users.FirstOrDefault(u => u.Phone == "0900000002");
+            if (user2 != null && user2.Name == "Nhân viên A")
+            {
+                user2.Name = "Khách hàng";
+                user2.PasswordHash = BCrypt.Net.BCrypt.HashPassword("Customer@123");
+                db.SaveChanges();
+            }
+        }
+        catch
+        {
+            // Bỏ qua nếu bảng Users chưa tồn tại
+        }
     }
 }

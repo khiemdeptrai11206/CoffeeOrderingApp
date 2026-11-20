@@ -1,6 +1,8 @@
 #nullable enable
-using System.ComponentModel;
+using System;
+using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using CoffeeOrderingApp.Utils;
 
@@ -8,366 +10,676 @@ namespace CoffeeOrderingApp.Views.POS;
 
 public partial class OrderPage
 {
-    private IContainer? components;
-    private Panel _scrollPanel = null!, _pnlLeftContent = null!, _pnlRightSidebar = null!;
-    private TableLayoutPanel _rootLayout = null!, _menuLayout = null!, _headerLayout = null!;
-    private TableLayoutPanel _sidebarLayout = null!, _orderHeaderLayout = null!, _footerLayout = null!;
-    private FlowLayoutPanel _flpCategories = null!, _flpProducts = null!;
-    private TextBox _txtSearch = null!, _txtNote = null!;
-    private Button _btnBack = null!, _btnClear = null!, _btnCheckout = null!;
-    private Label _lblTitle = null!, _lblSubTitle = null!, _lblOrderTitle = null!, _lblOrderSub = null!;
-    private Label _lblSubtotalText = null!, _lblSubtotal = null!, _lblTotalText = null!, _lblTotal = null!;
-    private DataGridView _cartGrid = null!;
-    private DataGridViewTextBoxColumn _itemNameColumn = null!, _unitPriceColumn = null!, _quantityColumn = null!;
-    private DataGridViewButtonColumn _decreaseColumn = null!, _increaseColumn = null!;
+    private Panel _pnlLeftContent = null!;
+    private Panel _pnlRightSidebar = null!;
 
-    protected override void Dispose(bool disposing)
-    {
-        if (disposing) components?.Dispose();
-        base.Dispose(disposing);
-        if (disposing)
-        {
-            _categoryFont.Dispose();
-            _productNameFont.Dispose();
-            _productInitialsFont.Dispose();
-        }
-    }
+    private FlowLayoutPanel _flpCategories = null!;
+    private FlowLayoutPanel _flpProducts = null!;
+    private TextBox _txtSearch = null!;
 
-    #region Windows Form Designer generated code
+    // Header controls
+    private Button _btnBack = null!;
+    private Label _lblTitle = null!;
+
+    // Sidebar controls
+    private Label _lblOrderSubtitle = null!;
+    private FlowLayoutPanel _flpOrderItems = null!;
+    private Label _lblSubtotal = null!;
+    private Label _lblTotal = null!;
+    private Button _btnCheckout = null!;
+    private Button _btnClear = null!;
+    private TextBox _txtNote = null!;
+
+    private static Font ThemeFont(float size, bool bold = false) =>
+        bold ? AppTheme.Typography.SemiBold(size) : AppTheme.Typography.Regular(size);
+
     private void InitializeComponent()
     {
-        components = new Container();
-        _scrollPanel = new Panel();
-        _rootLayout = new TableLayoutPanel();
-        _pnlLeftContent = new Panel();
-        _pnlRightSidebar = new Panel();
-        _menuLayout = new TableLayoutPanel();
-        _headerLayout = new TableLayoutPanel();
-        _sidebarLayout = new TableLayoutPanel();
-        _orderHeaderLayout = new TableLayoutPanel();
-        _footerLayout = new TableLayoutPanel();
-        _flpCategories = new FlowLayoutPanel();
-        _flpProducts = new FlowLayoutPanel();
-        _txtSearch = new TextBox();
-        _txtNote = new TextBox();
-        _btnBack = new Button();
-        _btnClear = new Button();
-        _btnCheckout = new Button();
-        _lblTitle = new Label();
-        _lblSubTitle = new Label();
-        _lblOrderTitle = new Label();
-        _lblOrderSub = new Label();
-        _lblSubtotalText = new Label();
-        _lblSubtotal = new Label();
-        _lblTotalText = new Label();
-        _lblTotal = new Label();
-        _cartGrid = new DataGridView();
-        _itemNameColumn = new DataGridViewTextBoxColumn();
-        _unitPriceColumn = new DataGridViewTextBoxColumn();
-        _decreaseColumn = new DataGridViewButtonColumn();
-        _quantityColumn = new DataGridViewTextBoxColumn();
-        _increaseColumn = new DataGridViewButtonColumn();
-        DataGridViewCellStyle headerStyle = new DataGridViewCellStyle();
-        DataGridViewCellStyle bodyStyle = new DataGridViewCellStyle();
-        DataGridViewCellStyle moneyStyle = new DataGridViewCellStyle();
-        DataGridViewCellStyle quantityStyle = new DataGridViewCellStyle();
         SuspendLayout();
-        _scrollPanel.SuspendLayout();
-        _rootLayout.SuspendLayout();
-        _pnlLeftContent.SuspendLayout();
-        _pnlRightSidebar.SuspendLayout();
-        _menuLayout.SuspendLayout();
-        _headerLayout.SuspendLayout();
-        _sidebarLayout.SuspendLayout();
-        _orderHeaderLayout.SuspendLayout();
-        _footerLayout.SuspendLayout();
-        ((ISupportInitialize)_cartGrid).BeginInit();
-
-        // Bố cục cố định: thực đơn bên trái, đơn hiện tại bên phải.
-        _scrollPanel.Name = "scrollPanel";
-        _scrollPanel.Dock = DockStyle.Fill;
-        _scrollPanel.AutoScroll = true;
-        _scrollPanel.AutoScrollMinSize = new Size(1080, 640);
-        _scrollPanel.Controls.Add(_rootLayout);
-        _rootLayout.Name = "rootLayout";
-        _rootLayout.Dock = DockStyle.Fill;
-        _rootLayout.MinimumSize = new Size(1080, 640);
-        _rootLayout.Margin = Padding.Empty;
-        _rootLayout.ColumnCount = 2;
-        _rootLayout.RowCount = 1;
-        _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 65F));
-        _rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 35F));
-        _rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        _rootLayout.Controls.Add(_pnlLeftContent, 0, 0);
-        _rootLayout.Controls.Add(_pnlRightSidebar, 1, 0);
-        _pnlLeftContent.Dock = DockStyle.Fill;
-        _pnlLeftContent.Margin = Padding.Empty;
-        _pnlLeftContent.Padding = new Padding(AppTheme.Spacing.XLarge);
-        _pnlLeftContent.BackColor = AppTheme.Colors.CreamBg;
-        _pnlLeftContent.Controls.Add(_menuLayout);
-        _pnlRightSidebar.Dock = DockStyle.Fill;
-        _pnlRightSidebar.Margin = Padding.Empty;
-        _pnlRightSidebar.Padding = new Padding(AppTheme.Spacing.MediumLarge);
-        _pnlRightSidebar.BackColor = AppTheme.Colors.SurfacePaper;
-        _pnlRightSidebar.BorderStyle = BorderStyle.FixedSingle;
-        _pnlRightSidebar.Controls.Add(_sidebarLayout);
-
-        _menuLayout.Dock = DockStyle.Fill;
-        _menuLayout.Margin = Padding.Empty;
-        _menuLayout.ColumnCount = 1;
-        _menuLayout.RowCount = 4;
-        _menuLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        _menuLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 96F));
-        _menuLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 64F));
-        _menuLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
-        _menuLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        _menuLayout.Controls.Add(_headerLayout, 0, 0);
-        _menuLayout.Controls.Add(_flpCategories, 0, 1);
-        _menuLayout.Controls.Add(_txtSearch, 0, 2);
-        _menuLayout.Controls.Add(_flpProducts, 0, 3);
-        _headerLayout.Dock = DockStyle.Fill;
-        _headerLayout.Margin = Padding.Empty;
-        _headerLayout.ColumnCount = 2;
-        _headerLayout.RowCount = 2;
-        _headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110F));
-        _headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        _headerLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 54F));
-        _headerLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        _headerLayout.Controls.Add(_btnBack, 0, 0);
-        _headerLayout.Controls.Add(_lblTitle, 1, 0);
-        _headerLayout.Controls.Add(_lblSubTitle, 1, 1);
-        _btnBack.Name = "backButton";
-        _btnBack.Text = "Quay lại";
-        _btnBack.Dock = DockStyle.Fill;
-        _btnBack.Margin = new Padding(0, 4, AppTheme.Spacing.MediumLarge, 4);
-        _btnBack.FlatStyle = FlatStyle.Flat;
-        _btnBack.FlatAppearance.BorderColor = AppTheme.Colors.Border;
-        _btnBack.BackColor = AppTheme.Colors.SurfacePaper;
-        _btnBack.UseVisualStyleBackColor = false;
-        _btnBack.Cursor = Cursors.Hand;
-        _lblTitle.Text = "Anh/chị gọi gì ạ?";
-        _lblTitle.Dock = DockStyle.Fill;
-        _lblTitle.Margin = Padding.Empty;
-        _lblTitle.Font = AppTheme.Typography.SemiBold(23F);
-        _lblTitle.TextAlign = ContentAlignment.MiddleLeft;
-        _lblTitle.AutoEllipsis = true;
-        _lblSubTitle.Text = "Món ngon đang chờ được chọn";
-        _lblSubTitle.Dock = DockStyle.Fill;
-        _lblSubTitle.Margin = Padding.Empty;
-        _lblSubTitle.ForeColor = AppTheme.Colors.TextMuted;
-        _lblSubTitle.AutoEllipsis = true;
-        _flpCategories.Name = "categoriesPanel";
-        _flpCategories.Dock = DockStyle.Fill;
-        _flpCategories.Margin = Padding.Empty;
-        _flpCategories.FlowDirection = FlowDirection.LeftToRight;
-        _flpCategories.WrapContents = false;
-        _flpCategories.AutoScroll = true;
-        _txtSearch.Name = "searchTextBox";
-        _txtSearch.Dock = DockStyle.Top;
-        _txtSearch.Margin = new Padding(0, 0, AppTheme.Spacing.Medium, 0);
-        _txtSearch.PlaceholderText = "Tìm món theo tên...";
-        _txtSearch.BorderStyle = BorderStyle.FixedSingle;
-        _txtSearch.BackColor = AppTheme.Colors.SurfacePaper;
-        _flpProducts.Name = "productsPanel";
-        _flpProducts.Dock = DockStyle.Fill;
-        _flpProducts.Margin = Padding.Empty;
-        _flpProducts.FlowDirection = FlowDirection.LeftToRight;
-        _flpProducts.WrapContents = true;
-        _flpProducts.AutoScroll = true;
-
-        _sidebarLayout.Dock = DockStyle.Fill;
-        _sidebarLayout.Margin = Padding.Empty;
-        _sidebarLayout.ColumnCount = 1;
-        _sidebarLayout.RowCount = 3;
-        _sidebarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        _sidebarLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 88F));
-        _sidebarLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        _sidebarLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 232F));
-        _sidebarLayout.Controls.Add(_orderHeaderLayout, 0, 0);
-        _sidebarLayout.Controls.Add(_cartGrid, 0, 1);
-        _sidebarLayout.Controls.Add(_footerLayout, 0, 2);
-        _orderHeaderLayout.Dock = DockStyle.Fill;
-        _orderHeaderLayout.Margin = Padding.Empty;
-        _orderHeaderLayout.ColumnCount = 2;
-        _orderHeaderLayout.RowCount = 2;
-        _orderHeaderLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        _orderHeaderLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110F));
-        _orderHeaderLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
-        _orderHeaderLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        _orderHeaderLayout.Controls.Add(_lblOrderTitle, 0, 0);
-        _orderHeaderLayout.Controls.Add(_btnClear, 1, 0);
-        _orderHeaderLayout.Controls.Add(_lblOrderSub, 0, 1);
-        _orderHeaderLayout.SetColumnSpan(_lblOrderSub, 2);
-        _lblOrderTitle.Text = "Đơn hiện tại";
-        _lblOrderTitle.Dock = DockStyle.Fill;
-        _lblOrderTitle.Margin = Padding.Empty;
-        _lblOrderTitle.Font = AppTheme.Typography.SemiBold(16F);
-        _lblOrderTitle.TextAlign = ContentAlignment.MiddleLeft;
-        _lblOrderSub.Text = "0 món";
-        _lblOrderSub.Dock = DockStyle.Fill;
-        _lblOrderSub.Margin = Padding.Empty;
-        _lblOrderSub.ForeColor = AppTheme.Colors.TextMuted;
-        _btnClear.Name = "clearCartButton";
-        _btnClear.Text = "Xóa giỏ";
-        _btnClear.Dock = DockStyle.Fill;
-        _btnClear.Margin = new Padding(AppTheme.Spacing.Small, 4, 0, 4);
-        _btnClear.FlatStyle = FlatStyle.Flat;
-        _btnClear.FlatAppearance.BorderColor = AppTheme.Colors.Border;
-        _btnClear.BackColor = AppTheme.Colors.PrimaryLight;
-        _btnClear.ForeColor = AppTheme.Colors.RedAccent;
-        _btnClear.UseVisualStyleBackColor = false;
-        _btnClear.Enabled = false;
-
-        headerStyle.BackColor = AppTheme.Colors.PrimaryLight;
-        headerStyle.ForeColor = AppTheme.Colors.TextMuted;
-        headerStyle.Font = AppTheme.Typography.SemiBold(9F);
-        bodyStyle.BackColor = AppTheme.Colors.SurfacePaper;
-        bodyStyle.ForeColor = AppTheme.Colors.TextPrimary;
-        bodyStyle.SelectionBackColor = AppTheme.Colors.TealLightBg;
-        bodyStyle.SelectionForeColor = AppTheme.Colors.TextPrimary;
-        bodyStyle.Font = AppTheme.Typography.Regular(9F);
-        bodyStyle.WrapMode = DataGridViewTriState.True;
-        bodyStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
-        bodyStyle.Padding = new Padding(4);
-        moneyStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-        quantityStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-        _cartGrid.Name = "cartGrid";
-        _cartGrid.Dock = DockStyle.Fill;
-        _cartGrid.Margin = new Padding(0, 0, 0, AppTheme.Spacing.Medium);
-        _cartGrid.BackgroundColor = AppTheme.Colors.SurfacePaper;
-        _cartGrid.BorderStyle = BorderStyle.FixedSingle;
-        _cartGrid.GridColor = AppTheme.Colors.Border;
-        _cartGrid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-        _cartGrid.EnableHeadersVisualStyles = false;
-        _cartGrid.ColumnHeadersDefaultCellStyle = headerStyle;
-        _cartGrid.ColumnHeadersHeight = 36;
-        _cartGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-        _cartGrid.DefaultCellStyle = bodyStyle;
-        _cartGrid.RowTemplate.MinimumHeight = 48;
-        _cartGrid.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
-        _cartGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-        _cartGrid.ReadOnly = true;
-        _cartGrid.RowHeadersVisible = false;
-        _cartGrid.AllowUserToAddRows = false;
-        _cartGrid.AllowUserToDeleteRows = false;
-        _cartGrid.AllowUserToResizeRows = false;
-        _cartGrid.AllowUserToOrderColumns = false;
-        _cartGrid.MultiSelect = false;
-        _cartGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        _itemNameColumn.Name = "itemNameColumn";
-        _itemNameColumn.HeaderText = "Món";
-        _itemNameColumn.MinimumWidth = 110;
-        _itemNameColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
-        _unitPriceColumn.Name = "unitPriceColumn";
-        _unitPriceColumn.HeaderText = "Đơn giá";
-        _unitPriceColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-        _unitPriceColumn.Width = 90;
-        _unitPriceColumn.DefaultCellStyle = moneyStyle;
-        _unitPriceColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
-        _decreaseColumn.Name = "decreaseColumn";
-        _decreaseColumn.HeaderText = "";
-        _decreaseColumn.Text = "−";
-        _decreaseColumn.UseColumnTextForButtonValue = true;
-        _decreaseColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-        _decreaseColumn.Width = 32;
-        _decreaseColumn.FlatStyle = FlatStyle.Flat;
-        _decreaseColumn.DefaultCellStyle = quantityStyle;
-        _quantityColumn.Name = "quantityColumn";
-        _quantityColumn.HeaderText = "SL";
-        _quantityColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-        _quantityColumn.Width = 38;
-        _quantityColumn.DefaultCellStyle = quantityStyle;
-        _quantityColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
-        _increaseColumn.Name = "increaseColumn";
-        _increaseColumn.HeaderText = "";
-        _increaseColumn.Text = "+";
-        _increaseColumn.UseColumnTextForButtonValue = true;
-        _increaseColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-        _increaseColumn.Width = 32;
-        _increaseColumn.FlatStyle = FlatStyle.Flat;
-        _increaseColumn.DefaultCellStyle = quantityStyle;
-        _cartGrid.Columns.AddRange(_itemNameColumn, _unitPriceColumn, _decreaseColumn, _quantityColumn, _increaseColumn);
-
-        _footerLayout.Dock = DockStyle.Fill;
-        _footerLayout.Margin = Padding.Empty;
-        _footerLayout.ColumnCount = 2;
-        _footerLayout.RowCount = 4;
-        _footerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40F));
-        _footerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60F));
-        _footerLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 76F));
-        _footerLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
-        _footerLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));
-        _footerLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        _footerLayout.Controls.Add(_txtNote, 0, 0);
-        _footerLayout.SetColumnSpan(_txtNote, 2);
-        _footerLayout.Controls.Add(_lblSubtotalText, 0, 1);
-        _footerLayout.Controls.Add(_lblSubtotal, 1, 1);
-        _footerLayout.Controls.Add(_lblTotalText, 0, 2);
-        _footerLayout.Controls.Add(_lblTotal, 1, 2);
-        _footerLayout.Controls.Add(_btnCheckout, 0, 3);
-        _footerLayout.SetColumnSpan(_btnCheckout, 2);
-        _txtNote.Name = "noteTextBox";
-        _txtNote.Dock = DockStyle.Fill;
-        _txtNote.Margin = new Padding(0, 0, 0, AppTheme.Spacing.Medium);
-        _txtNote.Multiline = true;
-        _txtNote.ScrollBars = ScrollBars.Vertical;
-        _txtNote.PlaceholderText = "Thêm ghi chú cho đơn...";
-        _txtNote.BorderStyle = BorderStyle.FixedSingle;
-        _txtNote.BackColor = AppTheme.Colors.CreamBg;
-        _lblSubtotalText.Text = "Tạm tính";
-        _lblSubtotalText.Dock = DockStyle.Fill;
-        _lblSubtotalText.Margin = Padding.Empty;
-        _lblSubtotalText.TextAlign = ContentAlignment.MiddleLeft;
-        _lblSubtotal.Text = "0 đ";
-        _lblSubtotal.Dock = DockStyle.Fill;
-        _lblSubtotal.Margin = Padding.Empty;
-        _lblSubtotal.TextAlign = ContentAlignment.MiddleRight;
-        _lblSubtotal.Font = AppTheme.Typography.SemiBold(10F);
-        _lblTotalText.Text = "Tổng cộng";
-        _lblTotalText.Dock = DockStyle.Fill;
-        _lblTotalText.Margin = Padding.Empty;
-        _lblTotalText.TextAlign = ContentAlignment.MiddleLeft;
-        _lblTotalText.Font = AppTheme.Typography.SemiBold(12F);
-        _lblTotal.Text = "0 đ";
-        _lblTotal.Dock = DockStyle.Fill;
-        _lblTotal.Margin = Padding.Empty;
-        _lblTotal.TextAlign = ContentAlignment.MiddleRight;
-        _lblTotal.Font = AppTheme.Typography.SemiBold(16F);
-        _lblTotal.ForeColor = AppTheme.Colors.TealPrimary;
-        _btnCheckout.Name = "checkoutButton";
-        _btnCheckout.Text = "Kiểm tra đơn";
-        _btnCheckout.Dock = DockStyle.Fill;
-        _btnCheckout.Margin = new Padding(0, AppTheme.Spacing.Small, 0, 0);
-        _btnCheckout.FlatStyle = FlatStyle.Flat;
-        _btnCheckout.FlatAppearance.BorderSize = 0;
-        _btnCheckout.BackColor = AppTheme.Colors.TealPrimary;
-        _btnCheckout.ForeColor = Color.White;
-        _btnCheckout.Font = AppTheme.Typography.SemiBold(11F);
-        _btnCheckout.UseVisualStyleBackColor = false;
-        _btnCheckout.Enabled = false;
-
-        AutoScaleDimensions = new SizeF(96F, 96F);
-        AutoScaleMode = AutoScaleMode.Dpi;
-        Font = AppTheme.Typography.Regular(10F);
-        ForeColor = AppTheme.Colors.TextPrimary;
-        BackColor = AppTheme.Colors.CreamBg;
-        Name = "OrderPage";
-        Size = new Size(1450, 844);
+        DoubleBuffered = true;
         Dock = DockStyle.Fill;
-        Controls.Add(_scrollPanel);
-        ((ISupportInitialize)_cartGrid).EndInit();
-        _footerLayout.ResumeLayout(false);
-        _footerLayout.PerformLayout();
-        _orderHeaderLayout.ResumeLayout(false);
-        _sidebarLayout.ResumeLayout(false);
-        _headerLayout.ResumeLayout(false);
-        _menuLayout.ResumeLayout(false);
-        _menuLayout.PerformLayout();
-        _pnlRightSidebar.ResumeLayout(false);
-        _pnlLeftContent.ResumeLayout(false);
-        _rootLayout.ResumeLayout(false);
-        _scrollPanel.ResumeLayout(false);
         ResumeLayout(false);
     }
-    #endregion
+
+    private void BuildLayout()
+    {
+        var root = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 2,
+            RowCount = 1,
+            Margin = Padding.Empty,
+            Padding = Padding.Empty,
+            BackColor = AppTheme.Colors.CreamBg
+        };
+
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 70F));
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30F));
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+        _pnlLeftContent = new Panel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = AppTheme.Colors.CreamBg,
+            Padding = new Padding(30, 18, 25, 15)
+        };
+
+        BuildLeftContent();
+        root.Controls.Add(_pnlLeftContent, 0, 0);
+
+        _pnlRightSidebar = new Panel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = AppTheme.Colors.SurfacePaper,
+            Padding = new Padding(2, 0, 0, 0)
+        };
+
+        BuildRightSidebar();
+
+        var verticalLine = new Panel
+        {
+            Dock = DockStyle.Left,
+            Width = 2,
+            BackColor = AppTheme.Colors.InkBorder
+        };
+
+        _pnlRightSidebar.Controls.Add(verticalLine);
+        verticalLine.BringToFront();
+
+        root.Controls.Add(_pnlRightSidebar, 1, 0);
+
+        Controls.Add(root);
+    }
+
+    // LEFT CONTENT (DANH SÁCH MÓN ĂN)
+    private void BuildLeftContent()
+    {
+        var layout = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 3,
+            Margin = Padding.Empty,
+            Padding = Padding.Empty,
+            BackColor = Color.Transparent
+        };
+
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 92));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 60));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+        var header = BuildPageHeader();
+        var filters = BuildFilterBar();
+
+        _flpProducts = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            AutoScroll = true,
+            WrapContents = true,
+            FlowDirection = FlowDirection.LeftToRight,
+            Padding = new Padding(0, 10, 5, 10),
+            BackColor = Color.Transparent
+        };
+
+        layout.Controls.Add(header, 0, 0);
+        layout.Controls.Add(filters, 0, 1);
+        layout.Controls.Add(_flpProducts, 0, 2);
+
+        _pnlLeftContent.Controls.Add(layout);
+    }
+
+    private Panel BuildPageHeader()
+    {
+        var pnl = new Panel
+        {
+            Dock = DockStyle.Fill,
+            Height = 90,
+            BackColor = Color.Transparent
+        };
+
+        _btnBack = new Button
+        {
+            Text = "←",
+            Font = ThemeFont(14F, bold: true),
+            ForeColor = AppTheme.Colors.InkBorder,
+            BackColor = AppTheme.Colors.SurfacePaper,
+            Size = new Size(46, 46),
+            Location = new Point(0, 10),
+            FlatStyle = FlatStyle.Flat,
+            Cursor = Cursors.Hand
+        };
+        _btnBack.FlatAppearance.BorderColor = AppTheme.Colors.InkBorder;
+        _btnBack.FlatAppearance.BorderSize = 2;
+        
+        _lblTitle = new Label
+        {
+            Text = "Anh/chị gọi gì ạ?",
+            Font = ThemeFont(25F, bold: true),
+            ForeColor = AppTheme.Colors.InkBorder,
+            AutoSize = true,
+            Location = new Point(62, 5)
+        };
+        
+        pnl.Controls.AddRange(new Control[] { _btnBack, _lblTitle });
+
+        
+        return pnl;
+    }
+
+    private Panel BuildFilterBar()
+    {
+        var pnl = new Panel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = Color.Transparent
+        };
+
+        _flpCategories = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Left,
+            Width = 510,
+            AutoScroll = true,
+            Height = 50,
+            Padding = new Padding(0, 8, 0, 0),
+            WrapContents = false,
+            BackColor = Color.Transparent
+        };
+
+        _txtSearch = new TextBox
+        {
+            Width = 220,
+            Height = 38,
+            Anchor = AnchorStyles.Top | AnchorStyles.Right,
+            Font = ThemeFont(10F),
+            ForeColor = AppTheme.Colors.TextMuted,
+            BackColor = AppTheme.Colors.SurfacePaper,
+            BorderStyle = BorderStyle.FixedSingle,
+            PlaceholderText = "Tìm món..."
+        };
+
+        void PositionSearch()
+        {
+            _txtSearch.Location = new Point(
+                pnl.ClientSize.Width - _txtSearch.Width - 2, 10);
+            _flpCategories.Width = Math.Max(0, _txtSearch.Left - 10);
+        }
+
+        pnl.Resize += (s, e) => PositionSearch();
+
+        pnl.Controls.Add(_flpCategories);
+        pnl.Controls.Add(_txtSearch);
+
+        PositionSearch();
+
+        return pnl;
+    }
+
+    private Button CreateCategoryButton(string text, bool isActive)
+    {
+        var btn = new Button
+        {
+            Text = text,
+            Font = ThemeFont(9.5F, bold: true),
+            Size = new Size(110, 40),
+            FlatStyle = FlatStyle.Flat,
+            Margin = new Padding(0, 0, 10, 0),
+            Cursor = Cursors.Hand
+        };
+        btn.FlatAppearance.BorderSize = 2;
+
+        if (isActive)
+        {
+            btn.BackColor = AppTheme.Colors.RedAccent;
+            btn.ForeColor = AppTheme.Colors.Surface;
+            btn.FlatAppearance.BorderColor = AppTheme.Colors.InkBorder;
+        }
+        else
+        {
+            btn.BackColor = AppTheme.Colors.Surface;
+            btn.ForeColor = AppTheme.Colors.InkBorder;
+            btn.FlatAppearance.BorderColor = AppTheme.Colors.InkBorder;
+        }
+        return btn;
+    }
+
+    private Panel BuildProductCard(
+        string shortName,
+        string name,
+        string price,
+        Image? productImage,
+        Action addProduct)
+    {
+        var card = new Panel
+        {
+            Size = new Size(400, 390),
+            Margin = new Padding(0, 0, 10, 12),
+            BackColor = Color.Transparent
+        };
+
+        // Main card
+        var mainCard = new Panel
+        {
+            Location = Point.Empty,
+            Size = new Size(394, 384),
+            BackColor = AppTheme.Colors.SurfacePaper,
+            BorderStyle = BorderStyle.FixedSingle
+        };
+
+        // Image / color section (tăng chiều cao lên 310px gần chuẩn tỉ lệ 1:1 với chiều rộng 394px để không bị cắt mất đầu ly nước)
+        var topColor = new Panel
+        {
+            Dock = DockStyle.Top,
+            Height = 310,
+            BackColor = productImage != null ? AppTheme.Colors.CreamBg : AppTheme.Colors.RedAccent
+        };
+
+        if (productImage != null)
+        {
+            topColor.Paint += (s, e) =>
+            {
+                var g = e.Graphics;
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+
+                int destW = topColor.ClientSize.Width;
+                int destH = topColor.ClientSize.Height;
+                if (destW <= 0 || destH <= 0) return;
+
+                // Vẽ ảnh kiểu Center-Crop (Cover) để phủ kín khung ảnh hoặc Zoom mượt
+                float scale = Math.Max((float)destW / productImage.Width, (float)destH / productImage.Height);
+                int drawW = (int)Math.Ceiling(productImage.Width * scale);
+                int drawH = (int)Math.Ceiling(productImage.Height * scale);
+                int drawX = (destW - drawW) / 2;
+                int drawY = (destH - drawH) / 2;
+
+                g.DrawImage(productImage, new Rectangle(drawX, drawY, drawW, drawH));
+            };
+        }
+        else
+        {
+            var lblInitials = new Label
+            {
+                Text = shortName,
+                Font = ThemeFont(22F, bold: true),
+                ForeColor = AppTheme.Colors.Surface,
+                BackColor = Color.Transparent,
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleCenter
+            };
+            topColor.Controls.Add(lblInitials);
+        }
+
+        // Add button
+        var btnAdd = new Button
+        {
+            Text = "+",
+            Font = ThemeFont(16F, bold: true),
+            ForeColor = AppTheme.Colors.TealPrimary,
+            BackColor = AppTheme.Colors.Surface,
+            Size = new Size(36, 36),
+            Location = new Point(348, 264),
+            FlatStyle = FlatStyle.Flat,
+            Cursor = Cursors.Hand,
+            TextAlign = ContentAlignment.MiddleCenter,
+
+            UseCompatibleTextRendering = true,
+            Padding = new Padding(1, 0, 0, 3)
+        };
+
+        btnAdd.FlatAppearance.BorderColor = AppTheme.Colors.InkBorder;
+        btnAdd.FlatAppearance.BorderSize = 1;
+        btnAdd.Click += (_, _) => addProduct();
+        topColor.Controls.Add(btnAdd);
+        btnAdd.BringToFront();
+
+        // Product information
+        var pnlInfo = new Panel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = AppTheme.Colors.SurfacePaper,
+            Padding = new Padding(10, 8, 10, 5)
+        };
+
+        var lblName = new Label
+        {
+            Text = name,
+            Font = ThemeFont(11F, bold: true),
+            ForeColor = AppTheme.Colors.InkBorder,
+            Location = new Point(5, 8),
+            AutoSize = true
+        };
+
+        var lblPrice = new Label
+        {
+            Text = price,
+            Font = ThemeFont(10F, bold: true),
+            ForeColor = AppTheme.Colors.TealPrimary,
+            Location = new Point(5, 34),
+            AutoSize = true
+        };
+
+        pnlInfo.Controls.Add(lblName);
+        pnlInfo.Controls.Add(lblPrice);
+
+        mainCard.Controls.Add(pnlInfo);
+        mainCard.Controls.Add(topColor);
+
+        card.Controls.Add(mainCard);
+
+        mainCard.BringToFront();
+
+        return card;
+    }
+
+    // RIGHT SIDEBAR (ĐƠN HÀNG)
+    private void BuildRightSidebar()
+    {
+        var layout = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 3,
+            Padding = new Padding(20, 10, 18, 0),
+            BackColor = AppTheme.Colors.SurfacePaper
+        };
+
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 92));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 210));
+
+        // Header
+        var pnlHeader = new Panel
+        {
+            Dock = DockStyle.Fill
+        };
+
+        var lblOrderTitle = new Label
+        {
+            Text = "Đơn hiện tại",
+            Font = ThemeFont(16F, bold: true),
+            Location = new Point(0, 10),
+            AutoSize = true
+        };
+
+        _lblOrderSubtitle = new Label
+        {
+            Text = "0 món đã chọn",
+            Font = ThemeFont(9F),
+            ForeColor = AppTheme.Colors.TextMuted,
+            Location = new Point(2, 48),
+            AutoSize = true
+        };
+
+        _btnClear = new Button
+        {
+            Text = "🗑",
+            Size = new Size(36, 36),
+            BackColor = AppTheme.Colors.PrimaryLight,
+            ForeColor = AppTheme.Colors.RedAccent,
+            FlatStyle = FlatStyle.Flat,
+            Anchor = AnchorStyles.Top | AnchorStyles.Right,
+            Location = new Point(300, 10),
+            Cursor = Cursors.Hand
+        };
+
+        _btnClear.FlatAppearance.BorderSize = 0;
+
+        pnlHeader.Controls.AddRange(new Control[]
+        {
+            lblOrderTitle, _lblOrderSubtitle, _btnClear
+        });
+
+        pnlHeader.Resize += (s, e) =>
+        {
+            _btnClear.Left = pnlHeader.ClientSize.Width - _btnClear.Width;
+        };
+
+        // Order items
+        _flpOrderItems = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            AutoScroll = true,
+            FlowDirection = FlowDirection.TopDown,
+            WrapContents = false,
+            Padding = new Padding(0, 10, 0, 0),
+            BackColor = Color.Transparent
+        };
+
+        // Footer
+        var pnlFooter = new Panel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = AppTheme.Colors.SurfacePaper
+        };
+
+        _txtNote = new TextBox
+        {
+            PlaceholderText = "Thêm ghi chú cho đơn...",
+            Font = ThemeFont(9F),
+            ForeColor = AppTheme.Colors.TextMuted,
+            BackColor = AppTheme.Colors.CreamBg,
+            BorderStyle = BorderStyle.None,
+            Location = new Point(0, 5),
+            Height = 40,
+            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+        };
+
+        var lblSubText = new Label
+        {
+            Text = "Tạm tính",
+            Location = new Point(0, 65),
+            AutoSize = true
+        };
+
+        _lblSubtotal = new Label
+        {
+            Text = "0 đ",
+            Font = ThemeFont(10F, bold: true),
+            Location = new Point(180, 65),
+            AutoSize = true,
+            Anchor = AnchorStyles.Top | AnchorStyles.Right
+        };
+
+        var lblTotalText = new Label
+        {
+            Text = "Tổng cộng",
+            Font = ThemeFont(12F),
+            Location = new Point(0, 105),
+            AutoSize = true
+        };
+
+        _lblTotal = new Label
+        {
+            Text = "0 đ",
+            Font = ThemeFont(16F, bold: true),
+            ForeColor = AppTheme.Colors.TealPrimary,
+            Location = new Point(160, 100),
+            AutoSize = true,
+            Anchor = AnchorStyles.Top | AnchorStyles.Right
+        };
+
+        _btnCheckout = new Button
+        {
+            Text = "Kiểm tra đơn →",
+            Font = ThemeFont(11F, bold: true),
+            ForeColor = AppTheme.Colors.Surface,
+            BackColor = AppTheme.Colors.TealPrimary,
+            Height = 52,
+            Location = new Point(0, 145),
+            FlatStyle = FlatStyle.Flat,
+            Cursor = Cursors.Hand
+        };
+
+        _btnCheckout.FlatAppearance.BorderColor =
+            AppTheme.Colors.InkBorder;
+
+        _btnCheckout.FlatAppearance.BorderSize = 2;
+
+        pnlFooter.Controls.AddRange(new Control[]
+        {
+            _txtNote, lblSubText, _lblSubtotal,
+            lblTotalText, _lblTotal, _btnCheckout
+        });
+
+        void PositionFooter()
+        {
+            _txtNote.Width = pnlFooter.ClientSize.Width;
+            _lblSubtotal.Left = pnlFooter.ClientSize.Width - _lblSubtotal.Width;
+            _lblTotal.Left = pnlFooter.ClientSize.Width - _lblTotal.Width;
+            _btnCheckout.Width = pnlFooter.ClientSize.Width;
+        }
+
+        pnlFooter.Resize += (_, _) => PositionFooter();
+        _lblSubtotal.SizeChanged += (_, _) => PositionFooter();
+        _lblTotal.SizeChanged += (_, _) => PositionFooter();
+        PositionFooter();
+
+        layout.Controls.Add(pnlHeader, 0, 0);
+        layout.Controls.Add(_flpOrderItems, 0, 1);
+        layout.Controls.Add(pnlFooter, 0, 2);
+
+        _pnlRightSidebar.Controls.Add(layout);
+    }
+
+    private Panel BuildOrderItem(
+        string name, string price, string shortName, Image? productImage, int qty, Action decrease, Action increase)
+    {
+        var pnl = new Panel { Height = 80, Margin = new Padding(0, 0, 0, 10) };
+
+        // Icon / ảnh thu nhỏ đại diện món
+        Control pnlIcon;
+        if (productImage != null)
+        {
+            var pic = new Panel
+            {
+                Size = new Size(46, 46),
+                Location = new Point(0, 12),
+                BackColor = AppTheme.Colors.TealLightBg,
+                BorderStyle = BorderStyle.FixedSingle
+            };
+            pic.Paint += (s, e) =>
+            {
+                e.Graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                int w = pic.ClientSize.Width;
+                int h = pic.ClientSize.Height;
+                if (w > 0 && h > 0)
+                {
+                    e.Graphics.DrawImage(productImage, new Rectangle(0, 0, w, h));
+                }
+            };
+            pnlIcon = pic;
+        }
+        else
+        {
+            pnlIcon = new Label
+            {
+                Text = shortName,
+                Font = ThemeFont(9.5F, bold: true),
+                ForeColor = AppTheme.Colors.TealPrimary,
+                BackColor = AppTheme.Colors.TealLightBg,
+                Size = new Size(46, 46),
+                Location = new Point(0, 12),
+                TextAlign = ContentAlignment.MiddleCenter,
+                BorderStyle = BorderStyle.FixedSingle
+            };
+        }
+
+        var lblName = new Label
+        {
+            Text = name,
+            Font = ThemeFont(10F, bold: true),
+            ForeColor = AppTheme.Colors.InkBorder,
+            Location = new Point(58, 14),
+            Height = 22,
+            AutoEllipsis = true
+        };
+
+        var lblPrice = new Label
+        {
+            Text = price,
+            Font = ThemeFont(9F),
+            ForeColor = AppTheme.Colors.TealPrimary,
+            Location = new Point(58, 38),
+            AutoSize = true
+        };
+
+        // Bộ tăng/giảm số lượng
+        var pnlQty = new Panel
+        {
+            Size = new Size(96, 30),
+            BackColor = AppTheme.Colors.Surface,
+            BorderStyle = BorderStyle.FixedSingle
+        };
+
+        var btnMinus = new Button
+        {
+            Text = "−",
+            Font = ThemeFont(10F),
+            ForeColor = AppTheme.Colors.TextPrimary,
+            BackColor = AppTheme.Colors.Surface,
+            Size = new Size(28, 28),
+            Location = new Point(0, 0),
+            FlatStyle = FlatStyle.Flat,
+            Cursor = Cursors.Hand
+        };
+        btnMinus.FlatAppearance.BorderSize = 0;
+        btnMinus.Click += (_, _) => decrease();
+
+        var lblQty = new Label
+        {
+            Text = qty.ToString(),
+            Font = ThemeFont(10F, bold: true),
+            ForeColor = AppTheme.Colors.InkBorder,
+            Size = new Size(38, 28),
+            Location = new Point(28, 0),
+            TextAlign = ContentAlignment.MiddleCenter
+        };
+
+        var btnPlus = new Button
+        {
+            Text = "+",
+            Font = ThemeFont(10F),
+            ForeColor = AppTheme.Colors.TealPrimary,
+            BackColor = AppTheme.Colors.Surface,
+            Size = new Size(28, 28),
+            Location = new Point(66, 0),
+            FlatStyle = FlatStyle.Flat,
+            Cursor = Cursors.Hand
+        };
+        btnPlus.FlatAppearance.BorderSize = 0;
+        btnPlus.Click += (_, _) => increase();
+
+        pnlQty.Controls.AddRange(new Control[] { btnMinus, lblQty, btnPlus });
+
+        var dash = new Panel
+        {
+            Location = new Point(0, 78),
+            Size = new Size(350, 2)
+        };
+
+        dash.Paint += (s, e) =>
+        {
+            using var pen = new Pen(AppTheme.Colors.Border, 1.5f) { DashStyle = DashStyle.Dash };
+            e.Graphics.DrawLine(pen, 0, 1, dash.Width, 1);
+        };
+
+        pnl.Controls.AddRange(new Control[] { pnlIcon, lblName, lblPrice, pnlQty, dash });
+
+        void PositionRow()
+        {
+            pnl.Width = Math.Max(1, _flpOrderItems.ClientSize.Width -
+                _flpOrderItems.Padding.Horizontal - SystemInformation.VerticalScrollBarWidth);
+            pnlQty.Location = new Point(Math.Max(0, pnl.Width - pnlQty.Width), 20);
+            lblName.Width = Math.Max(0, pnlQty.Left - lblName.Left - 5);
+            dash.Width = pnl.Width;
+        }
+
+        _flpOrderItems.SizeChanged += ResizeRow;
+        pnl.Disposed += (_, _) => _flpOrderItems.SizeChanged -= ResizeRow;
+        PositionRow();
+        return pnl;
+
+        void ResizeRow(object? sender, EventArgs e) => PositionRow();
+    }
 }

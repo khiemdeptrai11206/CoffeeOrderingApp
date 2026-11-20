@@ -13,6 +13,11 @@ internal static class Program
     {
         ApplicationConfiguration.Initialize();
 
+        using (var db = new AppDbContext())
+        {
+            DbSeeder.Seed(db);
+        }
+
         using (var loginView = new LoginPage())
         {
             var presenter = new LoginPresenter(loginView);

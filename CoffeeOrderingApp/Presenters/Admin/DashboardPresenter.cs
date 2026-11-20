@@ -24,9 +24,9 @@ public sealed class DashboardPresenter : IDisposable
         _view.ViewClosed += OnViewClosed;
     }
 
-    private async void OnLoadRequested(object? sender, EventArgs e) => await LoadAsync();
+    private void OnLoadRequested(object? sender, EventArgs e) => Load();
 
-    public async Task LoadAsync()
+    public void Load()
     {
         if (_disposed || _isLoading || _isLoggingOut) return;
         _isLoading = true;
@@ -35,16 +35,14 @@ public sealed class DashboardPresenter : IDisposable
             var user = UserSession.CurrentUser;
             string role = user?.Role switch
             {
-                AppEnum.UserRole.Manager => "Quản lý",
-                AppEnum.UserRole.Staff => "Nhân viên",
+                AppEnum.UserRole.Admin => "Quản lý",
                 AppEnum.UserRole.Customer => "Khách hàng",
                 _ => "—"
             };
             _view.ShowUserProfile(user?.Name ?? "Chưa đăng nhập", role);
             _view.ShowLoading();
 
-            var data = await _dashboardService.LoadAsync(DateTime.Now);
-            // Không cập nhật View nếu đã đóng hoặc đang đăng xuất trong lúc tải.
+            var data = _dashboardService.Load(DateTime.Now);
             if (_disposed || _isLoggingOut) return;
             decimal average = data.OrderCount == 0 ? 0 : data.Revenue / data.OrderCount;
             decimal? growth = data.YesterdayRevenue == 0 ? null

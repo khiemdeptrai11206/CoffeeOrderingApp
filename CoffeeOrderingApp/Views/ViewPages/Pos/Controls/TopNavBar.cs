@@ -11,8 +11,6 @@ public class TopNavBar : UserControl
     public event EventHandler? TablesClicked;
     public event EventHandler? HistoryClicked;
 
-    private readonly List<Font> _ownedFonts = new();
-
     private readonly Label _brandLabel;
     private readonly Label _tablesLabel;
     private readonly Label _historyLabel;
@@ -73,15 +71,13 @@ public class TopNavBar : UserControl
         brand.Controls.Add(logoLabel, 0, 0);
         brand.Controls.Add(_brandLabel, 1, 0);
 
-        _tablesLabel = CreateTabLabel("▦  Sơ đồ bàn");
-        _historyLabel = CreateTabLabel("▤  Lịch sử đơn");
+        _tablesLabel = CreateTabLabel("Sơ đồ bàn");
+        _historyLabel = CreateTabLabel("Lịch sử đơn");
 
         _tablesLabel.Click += (_, _) => TablesClicked?.Invoke(this, EventArgs.Empty);
         _historyLabel.Click += (_, _) => HistoryClicked?.Invoke(this, EventArgs.Empty);
-
-        _tablesLabel.MouseEnter += (_, _) => SetNavHover(tables: true);
+        
         _tablesLabel.MouseLeave += (_, _) => ApplyNavStyle();
-        _historyLabel.MouseEnter += (_, _) => SetNavHover(tables: false);
         _historyLabel.MouseLeave += (_, _) => ApplyNavStyle();
 
         var nav = new FlowLayoutPanel
@@ -277,24 +273,10 @@ public class TopNavBar : UserControl
             Font = AppTheme.Typography.SemiBold(10.5F),
             Cursor = Cursors.Hand,
             TextAlign = ContentAlignment.MiddleCenter,
-            UseMnemonic = false,
             Margin = new Padding(0, 0, 8, 0)
         };
     }
-
-    private void SetNavHover(bool tables)
-    {
-        if (tables && _historySelected)
-        {
-            _tablesLabel.BackColor = AppTheme.Colors.CreamBg;
-            _tablesLabel.ForeColor = AppTheme.Colors.TextPrimary;
-        }
-        else if (!tables && !_historySelected)
-        {
-            _historyLabel.BackColor = AppTheme.Colors.CreamBg;
-            _historyLabel.ForeColor = AppTheme.Colors.TextPrimary;
-        }
-    }
+    
 
     private void ApplyNavStyle()
     {

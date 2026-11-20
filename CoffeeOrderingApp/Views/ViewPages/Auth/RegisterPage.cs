@@ -95,11 +95,15 @@ public partial class RegisterPage : AuthPageBase, IRegisterView
             AutoSize = true,
             Location = new Point(0, y)
         };
-        backLink.LinkClicked += (_, _) => Close();
+        backLink.LinkClicked += (_, _) => RequestBackToHost();
         ContentPanel.Controls.Add(backLink);
 
         ContentPanel.Size = new Size(AppTheme.Sizes.ContentWidth, backLink.Bottom + 16);
         CenterContent();
     }
 
+    public void CloseView()
+    {
+        RequestBackToHost();
+    }
 }
