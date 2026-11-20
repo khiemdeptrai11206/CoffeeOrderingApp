@@ -1,6 +1,8 @@
 using System.Globalization;
 using AppQuanLyQuanCaPhe.Views.ViewInterfaces;
 using CoffeeOrderingApp.Models.DTO;
+using CoffeeOrderingApp.Presenters;
+using AppQuanLyQuanCaPhe.Service;
 using CoffeeOrderingApp.Utils;
 
 namespace CoffeeOrderingApp.Views.Admin;
@@ -10,6 +12,7 @@ public partial class DashboardPage : Form, IDashboardView
     private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
     private bool _isLoggingOut, _viewClosed, _loading;
     private bool _showingStockAlerts;
+    private InventoryPage? _inventoryPage;
 
     public event EventHandler? LoggedOut;
     public event EventHandler? LoadRequested;
@@ -42,6 +45,7 @@ public partial class DashboardPage : Form, IDashboardView
         ShowAdminSection(showStockAlerts: false);
         Shown += (_, _) => LoadRequested?.Invoke(this, EventArgs.Empty);
         Disposed += NotifyViewClosed;
+        Disposed += (_, _) => _inventoryPage?.Dispose();
         FormClosed += (_, _) =>
         {
             NotifyViewClosed(this, EventArgs.Empty);
@@ -100,20 +104,39 @@ public partial class DashboardPage : Form, IDashboardView
 
     private static string Money(decimal value) => value.ToString("N0", Vietnamese) + "đ";
 
-    private static string Initials(string name)
-    {
-        string[] words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (words.Length == 0) return "?";
-        return words.Length == 1
-            ? words[0][..Math.Min(2, words[0].Length)].ToUpper(Vietnamese)
-            : $"{words[0][0]}{words[^1][0]}".ToUpper(Vietnamese);
-    }
-
     public void ShowUserProfile(string name, string role)
     {
-        accountName.Text = name;
-        roleBadge.Text = role;
-        avatar.Text = Initials(name);
+        accountBar.ShowUserProfile(name, role);
+        _inventoryPage?.ShowUserProfile(name, role);
+    }
+
+    private void Sidebar_InventoryRequested(object? sender, EventArgs e)
+    {
+        if (_isLoggingOut) return;
+        if (_inventoryPage is { IsDisposed: false })
+        {
+            _inventoryPage.Activate();
+            return;
+        }
+
+        var page = new InventoryPage();
+        var presenter = new InventoryPresenter(page, new InventoryService());
+        page.Disposed += (_, _) => presenter.Dispose();
+        page.ShowUserProfile(accountBar.ProfileName, accountBar.ProfileRole);
+        page.OverviewRequested += (_, _) => page.Close();
+        page.LogoutRequested += LogoutButton_Click;
+        page.FormClosed += (_, _) =>
+        {
+            _inventoryPage = null;
+            if (!_isLoggingOut && !_viewClosed && !IsDisposed)
+            {
+                Show();
+                Activate();
+            }
+        };
+        _inventoryPage = page;
+        page.Show();
+        Hide();
     }
 
     private void ResetDashboard()
