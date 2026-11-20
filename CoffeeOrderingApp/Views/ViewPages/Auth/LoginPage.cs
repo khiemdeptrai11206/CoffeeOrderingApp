@@ -140,16 +140,14 @@ public partial class LoginPage : AuthPageBase, ILoginView
     {
         if (UserSession.CurrentUser?.Role == CoffeeOrderingApp.Utils.Enum.UserRole.Admin)
         {
-            var dashboard = new CoffeeOrderingApp.Views.Admin.DashboardPage();
-            var dashboardPresenter = new DashboardPresenter(dashboard, new DashboardService(), new AuthService());
-            dashboard.Disposed += (_, _) => dashboardPresenter.Dispose();
-            dashboard.LoggedOut += (_, _) =>
+            var adminLayout = new CoffeeOrderingApp.Views.Admin.AdminLayoutForm();
+            adminLayout.LoggedOut += (_, _) =>
             {
                 ResetForm();
                 Show();
                 Activate();
             };
-            dashboard.Show();
+            adminLayout.Show();
             Hide();
             return;
         }

@@ -4,29 +4,31 @@ using AppQuanLyQuanCaPhe.Views.ViewInterfaces;
 
 namespace CoffeeOrderingApp.Views.Admin;
 
-public partial class InventoryPage : Form, IInventoryView
+public partial class InventoryPage : UserControl, IInventoryView
 {
     private IReadOnlyList<InventoryItemDto> _items = Array.Empty<InventoryItemDto>();
-    private bool _loading, _bindingCategories, _viewClosed, _updatingLayout;
+    private bool _activated, _loading, _bindingCategories, _viewClosed, _updatingLayout;
     private readonly Font _compactMetricFont = AppTheme.Typography.SemiBoldFace(18F);
     private readonly Font _compactStockFont = AppTheme.Typography.Regular(13F);
     private Font? _fullMetricFont, _fullStockFont;
     public event EventHandler? LoadRequested;
     public event EventHandler? ViewClosed;
-    public event EventHandler? OverviewRequested;
-    public event EventHandler? LogoutRequested;
 
     public InventoryPage()
     {
         InitializeComponent();
+        DoubleBuffered = true;
         categoryComboBox.SelectedIndex = 0;
-        Shown += (_, _) => LoadRequested?.Invoke(this, EventArgs.Empty);
-        FormClosed += NotifyViewClosed;
         Disposed += NotifyViewClosed;
         Disposed += (_, _) => { _compactMetricFont.Dispose(); _compactStockFont.Dispose(); };
     }
 
-    public void ShowUserProfile(string name, string role) => accountBar.ShowUserProfile(name, role);
+    public void EnsureLoaded()
+    {
+        if (_activated || IsDisposed || DesignMode) return;
+        _activated = true;
+        LoadRequested?.Invoke(this, EventArgs.Empty);
+    }
 
     private void ContentPanel_Layout(object? sender, LayoutEventArgs e)
     {
@@ -158,8 +160,6 @@ public partial class InventoryPage : Form, IInventoryView
         e.CellStyle.Font = lowStock ? nameColumn.DefaultCellStyle.Font : inventoryGrid.DefaultCellStyle.Font;
     }
 
-    private void AdminNavigation_OverviewRequested(object? sender, EventArgs e) => OverviewRequested?.Invoke(this, e);
-    private void AccountBar_LogoutRequested(object? sender, EventArgs e) => LogoutRequested?.Invoke(this, e);
     private void Filters_Changed(object? sender, EventArgs e) => ApplyFilters();
     private void RefreshButton_Click(object? sender, EventArgs e)
     {

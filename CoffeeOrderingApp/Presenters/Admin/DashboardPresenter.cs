@@ -2,8 +2,6 @@ using System.Text;
 using CoffeeOrderingApp.Models.DTO;
 using AppQuanLyQuanCaPhe.Service;
 using AppQuanLyQuanCaPhe.Views.ViewInterfaces;
-using CoffeeOrderingApp.Utils;
-using AppEnum = CoffeeOrderingApp.Utils.Enum;
 
 namespace CoffeeOrderingApp.Presenters;
 
@@ -11,21 +9,17 @@ public sealed class DashboardPresenter : IDisposable
 {
     private readonly IDashboardView _view;
     private readonly DashboardService _dashboardService;
-    private readonly AuthService _authService;
     private bool _isLoading;
-    private bool _isLoggingOut;
     private bool _disposed;
     private DashboardDto? _report;
 
-    public DashboardPresenter(IDashboardView view, DashboardService dashboardService, AuthService authService)
+    public DashboardPresenter(IDashboardView view, DashboardService dashboardService)
     {
         _view = view ?? throw new ArgumentNullException(nameof(view));
         _dashboardService = dashboardService ?? throw new ArgumentNullException(nameof(dashboardService));
-        _authService = authService ?? throw new ArgumentNullException(nameof(authService));
         _view.LoadRequested += OnLoadRequested;
         _view.ExportRequested += OnExportRequested;
         _view.StockAlertsRequested += OnStockAlertsRequested;
-        _view.LogoutRequested += OnLogoutRequested;
         _view.ViewClosed += OnViewClosed;
     }
 
@@ -33,23 +27,15 @@ public sealed class DashboardPresenter : IDisposable
 
     public void Load()
     {
-        if (_disposed || _isLoading || _isLoggingOut) return;
+        if (_disposed || _isLoading) return;
         _isLoading = true;
         _report = null;
         try
         {
-            var user = UserSession.CurrentUser;
-            string role = user?.Role switch
-            {
-                AppEnum.UserRole.Admin => "Quản lý",
-                AppEnum.UserRole.Customer => "Khách hàng",
-                _ => "—"
-            };
-            _view.ShowUserProfile(user?.Name ?? "Chưa đăng nhập", role);
             _view.ShowLoading();
 
             var data = _dashboardService.Load(_view.ReportDate, _view.ReportPeriod);
-            if (_disposed || _isLoggingOut) return;
+            if (_disposed) return;
             decimal average = data.OrderCount == 0 ? 0 : data.Revenue / data.OrderCount;
             decimal? growth = data.PreviousRevenue == 0 ? null
                 : (data.Revenue - data.PreviousRevenue) / data.PreviousRevenue * 100;
@@ -59,7 +45,7 @@ public sealed class DashboardPresenter : IDisposable
         catch (Exception ex)
         {
             System.Diagnostics.Trace.TraceError("Dashboard load failed: {0}", ex);
-            if (!_disposed && !_isLoggingOut)
+            if (!_disposed)
                 _view.ShowLoadError("Không thể tải báo cáo bán hàng. Vui lòng kiểm tra kết nối database và mở lại trang.");
         }
         finally
@@ -70,13 +56,13 @@ public sealed class DashboardPresenter : IDisposable
 
     private void OnStockAlertsRequested(object? sender, EventArgs e)
     {
-        if (_disposed || _isLoggingOut) return;
+        if (_disposed) return;
         _view.ShowStockAlertsUnavailable("Cơ sở dữ liệu chưa lưu số lượng tồn và ngưỡng tối thiểu.");
     }
 
     private void OnExportRequested(object? sender, EventArgs e)
     {
-        if (_disposed || _isLoading || _isLoggingOut || _report is not { } report) return;
+        if (_disposed || _isLoading || _report is not { } report) return;
         try
         {
             string? path = _view.SelectExportPath($"BaoCao_{report.StartDate:yyyyMMdd}_{report.EndDate:yyyyMMdd}.csv");
@@ -107,30 +93,6 @@ public sealed class DashboardPresenter : IDisposable
         }
     }
 
-    private void OnLogoutRequested(object? sender, EventArgs e)
-    {
-        if (_disposed || _isLoggingOut) return;
-        _isLoggingOut = true;
-        try
-        {
-            var (success, message) = _authService.logout();
-            if (!success)
-            {
-                _isLoggingOut = false;
-                _view.ShowErrorMessage(message);
-                return;
-            }
-            _view.CompleteLogout();
-        }
-        catch (Exception ex)
-        {
-            _isLoggingOut = false;
-            System.Diagnostics.Trace.TraceError("Dashboard logout failed: {0}", ex);
-            if (!_disposed)
-                _view.ShowErrorMessage("Không thể đăng xuất. Vui lòng thử lại.");
-        }
-    }
-
     private void OnViewClosed(object? sender, EventArgs e) => Dispose();
 
     public void Dispose()
@@ -140,7 +102,6 @@ public sealed class DashboardPresenter : IDisposable
         _view.LoadRequested -= OnLoadRequested;
         _view.ExportRequested -= OnExportRequested;
         _view.StockAlertsRequested -= OnStockAlertsRequested;
-        _view.LogoutRequested -= OnLogoutRequested;
         _view.ViewClosed -= OnViewClosed;
     }
 }
