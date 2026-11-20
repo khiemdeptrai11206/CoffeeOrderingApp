@@ -7,45 +7,47 @@ namespace AppQuanLyQuanCaPhe.Service;
 
 public sealed class DashboardService
 {
-    public DashboardDto Load(DateTime now)
+    public DashboardDto Load(DateTime date, DashboardPeriod period)
     {
-        using var db = new AppDbContext();
-        DateTime today = now.Date;
-        DateTime yesterday = today.AddDays(-1);
-        DateTime yesterdayCutoff = now.AddDays(-1);
+        DateTime start = period switch
+        {
+            DashboardPeriod.Month => new DateTime(date.Year, date.Month, 1),
+            DashboardPeriod.Year => new DateTime(date.Year, 1, 1),
+            _ => date.Date
+        };
+        var (previousStart, end) = period switch
+        {
+            DashboardPeriod.Month => (start.AddMonths(-1), start.AddMonths(1)),
+            DashboardPeriod.Year => (start.AddYears(-1), start.AddYears(1)),
+            _ => (start.AddDays(-1), start.AddDays(1))
+        };
 
-        // Chưa có PaidAt trong schema: dùng CreatedAt cho các đơn đã thanh toán.
-        // SQLite không hỗ trợ mọi phép tổng hợp decimal; chỉ lấy cột cần thiết
-        // rồi cộng bằng decimal trong bộ nhớ để giữ độ chính xác tiền tệ.
+        using var db = new AppDbContext();
+        // Schema chưa có PaidAt. Các đơn đã thanh toán được chia kỳ theo CreatedAt.
         var orders = db.Orders.AsNoTracking()
-            .Where(o => o.Status == AppEnum.OrderStatus.Paid
-                && o.CreatedAt >= yesterday && o.CreatedAt <= now)
+            .Where(o => o.Status == AppEnum.OrderStatus.Paid &&
+                o.CreatedAt >= previousStart && o.CreatedAt < end)
             .Select(o => new { o.CreatedAt, o.TotalPrice })
             .ToList();
 
-        var todayOrders = orders.Where(o => o.CreatedAt >= today).ToList();
-        decimal[] hourly = new decimal[24];
-        foreach (var order in todayOrders)
-            hourly[order.CreatedAt.Hour] += order.TotalPrice;
+        var currentOrders = orders.Where(o => o.CreatedAt >= start).ToList();
+        var previousRevenue = orders.Where(o => o.CreatedAt < start).Sum(o => o.TotalPrice);
 
-        var details = db.OrderDetails.AsNoTracking()
-            .Where(d => d.Order.Status == AppEnum.OrderStatus.Paid
-                && d.Order.CreatedAt >= today && d.Order.CreatedAt <= now)
+        // Tính tổng decimal trong bộ nhớ để giữ độ chính xác tiền tệ trên SQLite.
+        var bestSellers = db.OrderDetails.AsNoTracking()
+            .Where(d => d.Order.Status == AppEnum.OrderStatus.Paid &&
+                d.Order.CreatedAt >= start && d.Order.CreatedAt < end)
             .Select(d => new { d.ProductId, d.Product.Name, d.Quantity, d.UnitPrice })
-            .ToList();
-
-        // Doanh số món theo giá lưu lúc bán, trước giảm giá hóa đơn, không gồm topping.
-        var bestSellers = details.GroupBy(d => new { d.ProductId, d.Name })
+            .ToList()
+            .GroupBy(d => new { d.ProductId, d.Name })
             .Select(g => new DashboardProductDto(g.Key.ProductId, g.Key.Name,
                 g.Sum(d => d.Quantity), g.Sum(d => d.Quantity * d.UnitPrice)))
-            .OrderByDescending(p => p.Quantity)
-            .ThenByDescending(p => p.Revenue)
+            .OrderByDescending(p => p.Revenue)
+            .ThenByDescending(p => p.Quantity)
             .ThenBy(p => p.ProductId)
             .Take(4).ToList();
 
-        return new DashboardDto(now, todayOrders.Sum(o => o.TotalPrice),
-            orders.Where(o => o.CreatedAt < today && o.CreatedAt <= yesterdayCutoff)
-                .Sum(o => o.TotalPrice),
-            todayOrders.Count, hourly, bestSellers);
+        return new DashboardDto(start, end.AddDays(-1), currentOrders.Sum(o => o.TotalPrice),
+            previousRevenue, currentOrders.Count, bestSellers);
     }
 }
