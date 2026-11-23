@@ -9,7 +9,7 @@ partial class AdminNavigation
     private IContainer? components;
     private TableLayoutPanel brandLayout = null!, navigationLayout = null!;
     private Label coffeeMark = null!, appName = null!, caption = null!, supportLabel = null!;
-    private Label invoicesLabel = null!;
+    private Button invoicesButton = null!;
     private Button overviewButton = null!, inventoryButton = null!, warningButton = null!, reportsButton = null!;
 
     protected override void Dispose(bool disposing)
@@ -24,7 +24,7 @@ partial class AdminNavigation
         brandLayout = new TableLayoutPanel(); navigationLayout = new TableLayoutPanel();
         coffeeMark = new Label(); appName = new Label(); caption = new Label(); supportLabel = new Label();
         warningButton = new Button();
-        invoicesLabel = new Label(); reportsButton = new Button();
+        invoicesButton = new Button(); reportsButton = new Button();
         overviewButton = new Button(); inventoryButton = new Button();
         SuspendLayout(); brandLayout.SuspendLayout(); navigationLayout.SuspendLayout();
 
@@ -55,7 +55,7 @@ partial class AdminNavigation
         navigationLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 54F));
         navigationLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 54F));
         navigationLayout.Controls.Add(overviewButton, 0, 0); navigationLayout.Controls.Add(inventoryButton, 0, 1);
-        navigationLayout.Controls.Add(warningButton, 0, 2); navigationLayout.Controls.Add(invoicesLabel, 0, 3);
+        navigationLayout.Controls.Add(warningButton, 0, 2); navigationLayout.Controls.Add(invoicesButton, 0, 3);
         navigationLayout.Controls.Add(reportsButton, 0, 4);
 
         overviewButton.Name = "overviewButton"; overviewButton.Text = "Tổng quan";
@@ -84,10 +84,13 @@ partial class AdminNavigation
         warningButton.FlatAppearance.BorderSize = 0; warningButton.UseVisualStyleBackColor = false;
         warningButton.Font = AppTheme.Typography.SemiBoldFace(10F); warningButton.Cursor = Cursors.Hand;
         warningButton.Click += WarningButton_Click;
-        invoicesLabel.Text = "Hóa đơn bán hàng"; invoicesLabel.Dock = DockStyle.Fill;
-        invoicesLabel.Padding = new Padding(12, 0, 0, 0); invoicesLabel.Margin = Padding.Empty;
-        invoicesLabel.TextAlign = ContentAlignment.MiddleLeft; invoicesLabel.ForeColor = Color.FromArgb(179, 201, 193);
-        invoicesLabel.AccessibleDescription = "Chưa triển khai";
+        invoicesButton.Name = "invoicesButton"; invoicesButton.Text = "Hóa đơn bán hàng";
+        invoicesButton.Dock = DockStyle.Fill; invoicesButton.Margin = new Padding(0, 4, 0, 4);
+        invoicesButton.Padding = new Padding(12, 0, 0, 0); invoicesButton.TextAlign = ContentAlignment.MiddleLeft;
+        invoicesButton.FlatStyle = FlatStyle.Flat; invoicesButton.FlatAppearance.BorderSize = 0;
+        invoicesButton.UseVisualStyleBackColor = false; invoicesButton.Cursor = Cursors.Hand;
+        invoicesButton.Font = AppTheme.Typography.SemiBoldFace(10F);
+        invoicesButton.Click += InvoicesButton_Click;
         reportsButton.Name = "reportsButton"; reportsButton.Text = "Báo cáo & thống kê"; reportsButton.Dock = DockStyle.Fill;
         reportsButton.UseMnemonic = false;
         reportsButton.Padding = new Padding(12, 0, 0, 0); reportsButton.Margin = new Padding(0, 4, 0, 4);

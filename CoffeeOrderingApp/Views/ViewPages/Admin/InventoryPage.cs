@@ -8,9 +8,11 @@ public partial class InventoryPage : UserControl, IInventoryView
 {
     private IReadOnlyList<InventoryItemDto> _items = Array.Empty<InventoryItemDto>();
     private bool _activated, _loading, _bindingCategories, _viewClosed, _updatingLayout;
+    // Font lấy từ cache AppTheme dùng chung giữa các trang, không thuộc sở hữu View.
     private readonly Font _compactMetricFont = AppTheme.Typography.SemiBoldFace(18F);
     private readonly Font _compactStockFont = AppTheme.Typography.Regular(13F);
-    private Font? _fullMetricFont, _fullStockFont;
+    private readonly Font _fullMetricFont = AppTheme.Typography.SemiBoldFace(24F);
+    private readonly Font _fullStockFont = AppTheme.Typography.Regular(17F);
     public event EventHandler? LoadRequested;
     public event EventHandler? ViewClosed;
 
@@ -20,7 +22,6 @@ public partial class InventoryPage : UserControl, IInventoryView
         DoubleBuffered = true;
         categoryComboBox.SelectedIndex = 0;
         Disposed += NotifyViewClosed;
-        Disposed += (_, _) => { _compactMetricFont.Dispose(); _compactStockFont.Dispose(); };
     }
 
     public void EnsureLoaded()
@@ -32,7 +33,7 @@ public partial class InventoryPage : UserControl, IInventoryView
 
     private void ContentPanel_Layout(object? sender, LayoutEventArgs e)
     {
-        if (_updatingLayout) return;
+        if (_updatingLayout || IsDisposed || Disposing) return;
         _updatingLayout = true;
         contentLayout.SuspendLayout();
         metricsLayout.SuspendLayout();
@@ -49,8 +50,6 @@ public partial class InventoryPage : UserControl, IInventoryView
             var cardPadding = compact ? new Padding((int)(12 * scale), (int)(10 * scale), (int)(12 * scale), (int)(10 * scale))
                 : new Padding((int)(22 * scale), (int)(14 * scale), (int)(22 * scale), (int)(14 * scale));
             totalCard.Padding = toppingCard.Padding = stockCard.Padding = cardPadding;
-            _fullMetricFont ??= totalValue.Font;
-            _fullStockFont ??= stockValue.Font;
             totalValue.Font = toppingValue.Font = compact ? _compactMetricFont : _fullMetricFont;
             stockValue.Font = compact ? _compactStockFont : _fullStockFont;
             totalHint.Visible = toppingHint.Visible = stockHint.Visible = !compact;

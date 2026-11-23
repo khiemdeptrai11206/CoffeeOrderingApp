@@ -13,6 +13,7 @@ partial class AdminLayoutForm
     private Panel contentPanel = null!;
     private DashboardPage dashboardPage = null!;
     private InventoryPage inventoryPage = null!;
+    private SalesInvoicesPage salesInvoicesPage = null!;
 
     protected override void Dispose(bool disposing)
     {
@@ -25,6 +26,7 @@ partial class AdminLayoutForm
         components = new Container();
         adminNavigation = new AdminNavigation(); accountBar = new AdminAccountBar();
         contentPanel = new Panel(); dashboardPage = new DashboardPage(); inventoryPage = new InventoryPage();
+        salesInvoicesPage = new SalesInvoicesPage();
         SuspendLayout(); contentPanel.SuspendLayout();
 
         adminNavigation.Name = "adminNavigation"; adminNavigation.Dock = DockStyle.Left;
@@ -33,6 +35,7 @@ partial class AdminLayoutForm
         adminNavigation.InventoryRequested += AdminNavigation_InventoryRequested;
         adminNavigation.ReportsRequested += AdminNavigation_ReportsRequested;
         adminNavigation.StockAlertsRequested += AdminNavigation_StockAlertsRequested;
+        adminNavigation.SalesInvoicesRequested += AdminNavigation_SalesInvoicesRequested;
         accountBar.Name = "accountBar"; accountBar.Dock = DockStyle.Top; accountBar.Height = 78;
         accountBar.LogoutRequested += AccountBar_LogoutRequested;
 
@@ -43,6 +46,9 @@ partial class AdminLayoutForm
         inventoryPage.Name = "inventoryPage"; inventoryPage.Dock = DockStyle.Fill;
         inventoryPage.Margin = Padding.Empty; inventoryPage.TabIndex = 1; inventoryPage.Visible = false;
         contentPanel.Controls.Add(dashboardPage); contentPanel.Controls.Add(inventoryPage);
+        salesInvoicesPage.Name = "salesInvoicesPage"; salesInvoicesPage.Dock = DockStyle.Fill;
+        salesInvoicesPage.Margin = Padding.Empty; salesInvoicesPage.TabIndex = 2; salesInvoicesPage.Visible = false;
+        contentPanel.Controls.Add(salesInvoicesPage);
 
         AutoScaleDimensions = new SizeF(96F, 96F); AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(1450, 970); MinimumSize = new Size(1000, 680);
