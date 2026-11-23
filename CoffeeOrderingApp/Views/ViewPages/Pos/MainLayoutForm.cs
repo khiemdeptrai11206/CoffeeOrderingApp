@@ -66,9 +66,9 @@ public partial class MainLayoutForm : Form
     private void WireNavigation()
     {
         _tablesPresenter.OpenTableRequested += (_, table) => ShowOpenTablePage(table);
-        _tablesPage.TransferRequested += (_, _) => ShowTransferTablePage();
+        _tablesPage.TransferRequested += (_, _) => ShowTransferTablePage(fromHistory: false);
         _tablesPage.MergeRequested += (_, _) => ShowMergeTablesPage();
-        _historyPage.MoveTableRequested += (_, _) => ShowTransferTablePage();
+        _historyPage.MoveTableRequested += (_, _) => ShowTransferTablePage(fromHistory: true);
         _historyPresenter.OrderCheckedOut += (_, _) => _tablesPresenter.RefreshTables();
     }
 
@@ -80,11 +80,42 @@ public partial class MainLayoutForm : Form
         NavigateTo(_tablesPage);
     }
 
-    private void ShowTransferTablePage()
+    private void ShowTransferTablePage(bool fromHistory = false)
     {
+        var user = UserSession.CurrentUser;
+        if (user == null)
+        {
+            MessageBox.Show(this, "Vui lòng đăng nhập để chuyển bàn.", "Chuyển bàn",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        var service = new AppQuanLyQuanCaPhe.Service.TransferTableService();
+        if (!service.HasActiveServingTables(user.Id, user.Role))
+        {
+            MessageBox.Show(this,
+                "Bạn hiện không có đơn hoặc bàn nào đang được phục vụ để chuyển bàn.",
+                "Chuyển bàn",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+            return;
+        }
+
         topBar.HistorySelected = false;
         var page = new TransferTablePage();
-        page.BackRequested += (_, _) => ShowTablesPage();
+        var presenter = new TransferTablePresenter(page, service);
+        page.Disposed += (_, _) => presenter.Dispose();
+        page.BackRequested += (_, _) =>
+        {
+            if (fromHistory) ShowHistoryPage();
+            else ShowTablesPage();
+        };
+        presenter.TransferCompleted += (_, _) =>
+        {
+            _tablesPresenter.RefreshTables();
+            if (fromHistory) ShowHistoryPage();
+            else ShowTablesPage();
+        };
         NavigateTo(page);
     }
 
@@ -95,6 +126,7 @@ public partial class MainLayoutForm : Form
         var presenter = new MergeTablesPresenter(page, new AppQuanLyQuanCaPhe.Service.MergeTablesService());
         page.Disposed += (_, _) => presenter.Dispose();
         page.BackRequested += (_, _) => ShowTablesPage();
+        presenter.TableMerged += (_, table) => ShowOrderPage(table);
         NavigateTo(page);
     }
 

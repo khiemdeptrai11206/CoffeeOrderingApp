@@ -13,4 +13,7 @@ public class TableDto
     public int GuestCount { get; set; }     
     public int MinutesOccupied { get; set; } 
     public string? Note { get; set; }
+
+    // Đơn gộp nhiều bàn: Id = bàn chính, GroupTableIds = tất cả bàn của đơn (rỗng = đơn 1 bàn).
+    public List<int> GroupTableIds { get; set; } = new();
 }
