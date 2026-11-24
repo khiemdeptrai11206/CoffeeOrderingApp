@@ -1,3 +1,4 @@
+using AppQuanLyQuanCaPhe.Service;
 using CoffeeOrderingApp.Models.DTO;
 using CoffeeOrderingApp.Presenters.POS;
 using CoffeeOrderingApp.Utils;
@@ -11,6 +12,7 @@ public partial class MainLayoutForm : Form
 
     private readonly TablesPage _tablesPage;
     private readonly TablesPresenter _tablesPresenter;
+    private readonly MyOrdersService _ordersService = new();
     private readonly MyOrderPage _historyPage;
     private readonly MyOrdersPresenter _historyPresenter;
 
@@ -23,7 +25,7 @@ public partial class MainLayoutForm : Form
         _tablesPage = new TablesPage();
         _tablesPresenter = new TablesPresenter(_tablesPage);
         _historyPage = new MyOrderPage();
-        _historyPresenter = new MyOrdersPresenter(_historyPage, new AppQuanLyQuanCaPhe.Service.MyOrdersService());
+        _historyPresenter = new MyOrdersPresenter(_historyPage, _ordersService);
 
         ApplyUserProfile();
         WireTopBar();
@@ -69,7 +71,7 @@ public partial class MainLayoutForm : Form
         _tablesPage.TransferRequested += (_, _) => ShowTransferTablePage();
         _tablesPage.MergeRequested += (_, _) => ShowMergeTablesPage();
         _historyPage.MoveTableRequested += (_, _) => ShowTransferTablePage();
-        _historyPresenter.OrderCheckedOut += (_, _) => _tablesPresenter.RefreshTables();
+        _historyPresenter.CheckoutRequested += (_, order) => ShowCheckoutPage(order);
     }
 
     private void ShowTablesPage()
@@ -145,6 +147,19 @@ public partial class MainLayoutForm : Form
             ShowOrderPage(table, presenter.CurrentCartItems.ToList(), note);
 
         presenter.OrderSubmitted += (_, _) => ShowTablesPage();
+
+        NavigateTo(page);
+    }
+
+    private void ShowCheckoutPage(MyActiveOrderDto order)
+    {
+        if (UserSession.CurrentUser is not { } user) return;
+
+        var page = new CheckoutPage();
+        var presenter = new CheckoutPresenter(page, _ordersService, order, user.Id);
+        presenter.BackRequested += (_, _) => ShowHistoryPage();
+        presenter.OrderCheckedOut += (_, _) => OnLogout();
+        page.Disposed += (_, _) => presenter.Dispose();
 
         NavigateTo(page);
     }
