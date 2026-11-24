@@ -9,6 +9,7 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
 {
     private readonly DashboardPresenter _dashboardPresenter;
     private readonly InventoryPresenter _inventoryPresenter;
+    private readonly SalesInvoicesPresenter _salesInvoicesPresenter;
     private readonly AdminLayoutPresenter _layoutPresenter;
     private bool _isLoggingOut, _viewClosed;
 
@@ -22,6 +23,7 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
         DoubleBuffered = true;
         _dashboardPresenter = new DashboardPresenter(dashboardPage, new DashboardService());
         _inventoryPresenter = new InventoryPresenter(inventoryPage, new InventoryService());
+        _salesInvoicesPresenter = new SalesInvoicesPresenter(salesInvoicesPage, new SalesInvoicesService());
         _layoutPresenter = new AdminLayoutPresenter(this, new AuthService());
         _layoutPresenter.LoadProfile();
 
@@ -108,6 +110,7 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
         _viewClosed = true;
         _dashboardPresenter.Dispose();
         _inventoryPresenter.Dispose();
+        _salesInvoicesPresenter.Dispose();
         _layoutPresenter.Dispose();
         ViewClosed?.Invoke(this, EventArgs.Empty);
     }
@@ -121,6 +124,7 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
         if (_isLoggingOut || _viewClosed) return;
         NavigateTo(salesInvoicesPage);
         adminNavigation.Section = AdminSection.SalesInvoices;
+        salesInvoicesPage.EnsureLoaded();
     }
     private void AccountBar_LogoutRequested(object? sender, EventArgs e)
     {

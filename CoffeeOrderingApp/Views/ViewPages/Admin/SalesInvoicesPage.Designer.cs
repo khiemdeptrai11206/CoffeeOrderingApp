@@ -21,7 +21,7 @@ partial class SalesInvoicesPage
     private Label revenueTitle = null!, completedTitle = null!, averageTitle = null!, refundedTitle = null!;
     private Label revenueValue = null!, completedValue = null!, averageValue = null!, refundedValue = null!;
     private Label paginationLabel = null!;
-    private Button exportButton = null!, previousButton = null!, firstButton = null!, secondButton = null!, thirdButton = null!, nextButton = null!;
+    private Button exportButton = null!, refreshButton = null!, previousButton = null!, firstButton = null!, secondButton = null!, thirdButton = null!, nextButton = null!;
     private FlowLayoutPanel paginationButtons = null!;
     private TextBox searchBox = null!;
     private ComboBox paymentFilter = null!, statusFilter = null!, periodFilter = null!;
@@ -47,7 +47,7 @@ partial class SalesInvoicesPage
         averageCard = new TableLayoutPanel(); refundedCard = new TableLayoutPanel();
         invoiceLayout = new TableLayoutPanel(); filterLayout = new TableLayoutPanel(); footerLayout = new TableLayoutPanel();
         revenueBorder = new Panel(); completedBorder = new Panel(); averageBorder = new Panel(); refundedBorder = new Panel(); invoiceBorder = new Panel();
-        titleLabel = new Label(); subtitleLabel = new Label(); exportButton = new Button();
+        titleLabel = new Label(); subtitleLabel = new Label(); exportButton = new Button(); refreshButton = new Button();
         revenueHint = new Label(); completedHint = new Label(); averageHint = new Label(); refundedHint = new Label();
         revenueTitle = new Label(); completedTitle = new Label(); averageTitle = new Label(); refundedTitle = new Label();
         revenueValue = new Label(); completedValue = new Label(); averageValue = new Label(); refundedValue = new Label();
@@ -79,7 +79,7 @@ partial class SalesInvoicesPage
         pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
         pageLayout.Controls.Add(headingLayout, 0, 0); pageLayout.Controls.Add(statisticsLayout, 0, 1); pageLayout.Controls.Add(invoiceBorder, 0, 2);
         pageLayout.Controls.Add(sampleNote, 0, 3);
-        sampleNote.Text = "Dữ liệu minh họa ngày 20/05/2025. Tìm kiếm, bộ lọc, xuất và xem hóa đơn chưa được triển khai.";
+        sampleNote.Text = "Dữ liệu từ đơn hàng trong database; thời gian là ngày tạo đơn.";
         sampleNote.Dock = DockStyle.Fill; sampleNote.Margin = new Padding(0, 12, 0, 0);
         sampleNote.Padding = new Padding(12, 6, 12, 6); sampleNote.BackColor = AppTheme.Colors.SurfacePaper;
         sampleNote.Font = AppTheme.Typography.Regular(8.5F); sampleNote.ForeColor = AppTheme.Colors.TextMuted;
@@ -89,11 +89,12 @@ partial class SalesInvoicesPage
         invoiceBorder.Controls.Add(invoiceLayout);
 
         headingLayout.Name = "headingLayout"; headingLayout.Dock = DockStyle.Fill; headingLayout.Margin = Padding.Empty;
-        headingLayout.ColumnCount = 2; headingLayout.RowCount = 2;
-        headingLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F)); headingLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 170F));
+        headingLayout.ColumnCount = 3; headingLayout.RowCount = 2;
+        headingLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F)); headingLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130F));
+        headingLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 170F));
         headingLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 60F)); headingLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         headingLayout.Controls.Add(titleLabel, 0, 0); headingLayout.Controls.Add(subtitleLabel, 0, 1);
-        headingLayout.Controls.Add(exportButton, 1, 0); headingLayout.SetColumnSpan(subtitleLabel, 2);
+        headingLayout.Controls.Add(refreshButton, 1, 0); headingLayout.Controls.Add(exportButton, 2, 0); headingLayout.SetColumnSpan(subtitleLabel, 3);
         titleLabel.Name = "titleLabel"; titleLabel.Text = "Hóa đơn bán hàng"; titleLabel.Dock = DockStyle.Fill;
         titleLabel.Margin = Padding.Empty; titleLabel.Font = AppTheme.Typography.SemiBoldFace(23F); titleLabel.TextAlign = ContentAlignment.MiddleLeft;
         titleLabel.AutoEllipsis = true;
@@ -106,6 +107,11 @@ partial class SalesInvoicesPage
         exportButton.BackColor = Color.White; exportButton.FlatAppearance.BorderColor = Color.FromArgb(224, 228, 226);
         exportButton.FlatAppearance.MouseOverBackColor = AppTheme.Colors.TealLightBg;
         exportButton.UseVisualStyleBackColor = false; exportButton.Cursor = Cursors.Hand;
+        refreshButton.Name = "refreshButton"; refreshButton.Text = "Làm mới"; refreshButton.Dock = DockStyle.Fill;
+        refreshButton.Margin = new Padding(0, 6, 12, 10); refreshButton.FlatStyle = FlatStyle.Flat;
+        refreshButton.BackColor = AppTheme.Colors.TealPrimary; refreshButton.ForeColor = Color.White;
+        refreshButton.FlatAppearance.BorderSize = 0; refreshButton.UseVisualStyleBackColor = false;
+        refreshButton.Cursor = Cursors.Hand;
 
         statisticsLayout.Name = "statisticsLayout"; statisticsLayout.Dock = DockStyle.Fill; statisticsLayout.Margin = new Padding(0, 0, 0, 16);
         statisticsLayout.ColumnCount = 4; statisticsLayout.RowCount = 1;
@@ -130,9 +136,9 @@ partial class SalesInvoicesPage
         revenueCard.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F)); revenueCard.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
         revenueCard.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         revenueCard.Controls.Add(revenueTitle, 0, 0); revenueCard.Controls.Add(revenueValue, 0, 1); revenueCard.Controls.Add(revenueHint, 0, 2);
-        revenueHint.Text = "Doanh thu trong ngày"; revenueHint.Dock = DockStyle.Fill; revenueHint.Margin = Padding.Empty;
+        revenueHint.Text = "Đơn đã thanh toán theo bộ lọc"; revenueHint.Dock = DockStyle.Fill; revenueHint.Margin = Padding.Empty;
         revenueHint.Font = AppTheme.Typography.Regular(8.5F); revenueHint.ForeColor = AppTheme.Colors.TextMuted;
-        revenueTitle.Text = "Doanh thu hôm nay"; revenueTitle.Dock = DockStyle.Fill; revenueTitle.Font = AppTheme.Typography.SemiBoldFace(10F);
+        revenueTitle.Text = "Doanh thu"; revenueTitle.Dock = DockStyle.Fill; revenueTitle.Font = AppTheme.Typography.SemiBoldFace(10F);
         revenueTitle.Margin = Padding.Empty; revenueTitle.ForeColor = AppTheme.Colors.TealPrimary;
         revenueValue.Name = "revenueValue"; revenueValue.Dock = DockStyle.Fill; revenueValue.Font = AppTheme.Typography.SemiBoldFace(24F);
         revenueValue.Margin = Padding.Empty; revenueValue.ForeColor = AppTheme.Colors.TealPrimary; revenueValue.AutoEllipsis = true;
@@ -175,9 +181,9 @@ partial class SalesInvoicesPage
         refundedCard.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F)); refundedCard.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
         refundedCard.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         refundedCard.Controls.Add(refundedTitle, 0, 0); refundedCard.Controls.Add(refundedValue, 0, 1); refundedCard.Controls.Add(refundedHint, 0, 2);
-        refundedHint.Text = "Hóa đơn đã hoàn tiền"; refundedHint.Dock = DockStyle.Fill; refundedHint.Margin = Padding.Empty;
+        refundedHint.Text = "Không tính vào doanh thu"; refundedHint.Dock = DockStyle.Fill; refundedHint.Margin = Padding.Empty;
         refundedHint.Font = AppTheme.Typography.Regular(8.5F); refundedHint.ForeColor = AppTheme.Colors.TextMuted;
-        refundedTitle.Text = "Đã hoàn tiền"; refundedTitle.Dock = DockStyle.Fill; refundedTitle.Font = AppTheme.Typography.SemiBoldFace(10F);
+        refundedTitle.Text = "Đơn đã hủy"; refundedTitle.Dock = DockStyle.Fill; refundedTitle.Font = AppTheme.Typography.SemiBoldFace(10F);
         refundedTitle.Margin = Padding.Empty; refundedTitle.ForeColor = AppTheme.Colors.TextMuted;
         refundedValue.Name = "refundedValue"; refundedValue.Dock = DockStyle.Fill; refundedValue.Font = AppTheme.Typography.SemiBoldFace(24F);
         refundedValue.Margin = Padding.Empty; refundedValue.ForeColor = AppTheme.Colors.RedAccent; refundedValue.AutoEllipsis = true;
@@ -258,21 +264,29 @@ partial class SalesInvoicesPage
             SelectionForeColor = AppTheme.Colors.TextSecondary, WrapMode = DataGridViewTriState.True
         };
         codeColumn.Name = "codeColumn"; codeColumn.HeaderText = "Mã hóa đơn"; codeColumn.MinimumWidth = 175; codeColumn.FillWeight = 175F;
+        codeColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
         codeColumn.DefaultCellStyle.ForeColor = AppTheme.Colors.TealPrimary;
         codeColumn.DefaultCellStyle.SelectionForeColor = AppTheme.Colors.TealPrimary;
         timeColumn.Name = "timeColumn"; timeColumn.HeaderText = "Thời gian"; timeColumn.MinimumWidth = 108; timeColumn.FillWeight = 108F;
+        timeColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
         timeColumn.ValueType = typeof(DateTime); timeColumn.DefaultCellStyle.Format = "HH:mm'\n'dd/MM/yyyy";
         timeColumn.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
         customerColumn.Name = "customerColumn"; customerColumn.HeaderText = "Khách hàng"; customerColumn.MinimumWidth = 170; customerColumn.FillWeight = 170F;
+        customerColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
         channelColumn.Name = "channelColumn"; channelColumn.HeaderText = "Kênh bán"; channelColumn.MinimumWidth = 100; channelColumn.FillWeight = 100F;
+        channelColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
         cashierColumn.Name = "cashierColumn"; cashierColumn.HeaderText = "Thu ngân"; cashierColumn.MinimumWidth = 145; cashierColumn.FillWeight = 145F;
+        cashierColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
         paymentColumn.Name = "paymentColumn"; paymentColumn.HeaderText = "Thanh toán"; paymentColumn.MinimumWidth = 135; paymentColumn.FillWeight = 135F;
+        paymentColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
         totalColumn.Name = "totalColumn"; totalColumn.HeaderText = "Tổng tiền"; totalColumn.MinimumWidth = 110; totalColumn.FillWeight = 110F;
+        totalColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
         totalColumn.ValueType = typeof(decimal); totalColumn.DefaultCellStyle.Format = "#,##0'đ'";
         totalColumn.DefaultCellStyle.FormatProvider = CultureInfo.GetCultureInfo("vi-VN");
         totalColumn.DefaultCellStyle.Font = AppTheme.Typography.SemiBold(10F);
         totalColumn.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
         statusColumn.Name = "statusColumn"; statusColumn.HeaderText = "Trạng thái"; statusColumn.MinimumWidth = 145; statusColumn.FillWeight = 145F;
+        statusColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
         statusColumn.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
         statusColumn.DefaultCellStyle.Font = AppTheme.Typography.SemiBoldFace(9F);
         viewColumn.Name = "viewColumn"; viewColumn.HeaderText = "Xem"; viewColumn.MinimumWidth = 58; viewColumn.FillWeight = 58F;
@@ -288,7 +302,7 @@ partial class SalesInvoicesPage
         footerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F)); footerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 232F));
         footerLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         footerLayout.Controls.Add(paginationLabel, 0, 0); footerLayout.Controls.Add(paginationButtons, 1, 0);
-        paginationLabel.Text = "Hiển thị 6 / 48 hóa đơn"; paginationLabel.Dock = DockStyle.Fill; paginationLabel.Margin = Padding.Empty;
+        paginationLabel.Text = "0 hóa đơn"; paginationLabel.Dock = DockStyle.Fill; paginationLabel.Margin = Padding.Empty;
         paginationLabel.TextAlign = ContentAlignment.MiddleLeft; paginationLabel.ForeColor = AppTheme.Colors.TextMuted;
         paginationButtons.Dock = DockStyle.Fill; paginationButtons.Margin = Padding.Empty; paginationButtons.WrapContents = false;
         paginationButtons.Controls.Add(previousButton); paginationButtons.Controls.Add(firstButton); paginationButtons.Controls.Add(secondButton);

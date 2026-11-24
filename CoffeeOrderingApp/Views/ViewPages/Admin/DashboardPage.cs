@@ -128,7 +128,7 @@ public partial class DashboardPage : UserControl, IDashboardView
 
     public void ShowLoadError(string message)
     {
-        revenueValue.Text = ordersValue.Text = averageValue.Text = "—";
+        revenueValue.Text = ordersValue.Text = averageValue.Text = "-";
         revenueHint.Text = ordersHint.Text = "Không tải được dữ liệu";
         bestSubtitle.Text = "Không tải được dữ liệu · Nhấn Làm mới để thử lại";
         productsGrid.Rows.Clear();
