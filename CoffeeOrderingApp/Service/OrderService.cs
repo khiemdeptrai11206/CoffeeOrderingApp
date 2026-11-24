@@ -86,7 +86,8 @@ public class OrderService
         int tableId,
         int guestCount,
         List<CartItemDto> cartItems,
-        string? note)
+        string? note,
+        IReadOnlyList<int>? groupTableIds = null)
     {
         if (cartItems == null || cartItems.Count == 0)
         {
@@ -105,10 +106,23 @@ public class OrderService
 
         if (openOrder == null)
         {
-            var table = db.Tables.FirstOrDefault(t => t.Id == tableId);
-            if (table == null)
+            // Đơn gộp: gắn tất cả bàn của nhóm vào 1 đơn (1 hóa đơn chung).
+            var tableIds = groupTableIds is { Count: > 0 }
+                ? groupTableIds.Append(tableId).Distinct().ToList()
+                : new List<int> { tableId };
+            var tables = db.Tables.Where(t => tableIds.Contains(t.Id)).ToList();
+            if (tables.Count != tableIds.Count)
             {
                 return (false, "Không tìm thấy bàn.", null);
+            }
+            var table = tables.First(t => t.Id == tableId);
+
+            var busyNames = db.OrderTables
+                .Where(ot => tableIds.Contains(ot.TableId) && ot.Order.Status == Enum.OrderStatus.Unpaid)
+                .Select(ot => ot.Table.Name).Distinct().ToList();
+            if (busyNames.Count > 0)
+            {
+                return (false, "Bàn " + string.Join(", ", busyNames) + " vừa có khách.", null);
             }
 
             var staff = UserSession.CurrentUser
@@ -123,14 +137,17 @@ public class OrderService
             openOrder = new Order
             {
                 StaffId = staff.Id,
-                GuestCount = guestCount > 0 ? guestCount : (table.Capacity > 0 ? table.Capacity : 1),
+                GuestCount = guestCount > 0 ? guestCount : (tables.Sum(t => t.Capacity) > 0 ? tables.Sum(t => t.Capacity) : 1),
                 Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim(),
                 OrderType = Enum.OrderType.DineIn,
                 Status = Enum.OrderStatus.Unpaid,
                 CreatedAt = DateTime.Now
             };
-            openOrder.OrderTables.Add(new OrderTable { Table = table });
-            table.Status = Enum.TableStatus.Occupied;
+            foreach (var t in tables)
+            {
+                openOrder.OrderTables.Add(new OrderTable { Table = t });
+                t.Status = Enum.TableStatus.Occupied;
+            }
             db.Orders.Add(openOrder);
         }
         else
