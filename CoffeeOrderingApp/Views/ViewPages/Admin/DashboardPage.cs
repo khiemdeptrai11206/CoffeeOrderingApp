@@ -1,24 +1,22 @@
 using System.Globalization;
 using AppQuanLyQuanCaPhe.Views.ViewInterfaces;
 using CoffeeOrderingApp.Models.DTO;
-using CoffeeOrderingApp.Presenters;
-using AppQuanLyQuanCaPhe.Service;
 using CoffeeOrderingApp.Utils;
 
 namespace CoffeeOrderingApp.Views.Admin;
 
-public partial class DashboardPage : Form, IDashboardView
+public partial class DashboardPage : UserControl, IDashboardView
 {
     private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
-    private bool _isLoggingOut, _viewClosed, _loading;
+    private bool _activated, _viewClosed, _loading, _updatingLayout;
+    private readonly Font _compactMetricFont = AppTheme.Typography.SemiBoldFace(18F);
+    private readonly Font _compactStockFont = AppTheme.Typography.Regular(13F);
+    private Font? _fullMetricFont, _fullStockFont;
     private bool _showingStockAlerts;
-    private InventoryPage? _inventoryPage;
 
-    public event EventHandler? LoggedOut;
     public event EventHandler? LoadRequested;
     public event EventHandler? ExportRequested;
     public event EventHandler? StockAlertsRequested;
-    public event EventHandler? LogoutRequested;
 
     public DateTime ReportDate => reportDatePicker.Value.Date;
     public DashboardPeriod ReportPeriod { get; private set; }
@@ -27,30 +25,24 @@ public partial class DashboardPage : Form, IDashboardView
     public DashboardPage()
     {
         InitializeComponent();
-        ShowUserProfile("…", "—");
+        DoubleBuffered = true;
         ResetDashboard();
         refreshButton.Click += (_, _) =>
         {
-            if (!_loading && !_isLoggingOut) LoadRequested?.Invoke(this, EventArgs.Empty);
+            if (!_loading) LoadRequested?.Invoke(this, EventArgs.Empty);
         };
         reportDatePicker.MaxDate = DateTime.Today;
         dayButton.Click += (_, _) => ChangePeriod(DashboardPeriod.Day);
         monthButton.Click += (_, _) => ChangePeriod(DashboardPeriod.Month);
         yearButton.Click += (_, _) => ChangePeriod(DashboardPeriod.Year);
-        reportDatePicker.ValueChanged += (_, _) => LoadRequested?.Invoke(this, EventArgs.Empty);
+        reportDatePicker.ValueChanged += (_, _) =>
+        {
+            if (_activated && !_loading && !_viewClosed) LoadRequested?.Invoke(this, EventArgs.Empty);
+        };
         exportButton.Click += (_, _) => ExportRequested?.Invoke(this, EventArgs.Empty);
         UpdatePeriodButtons();
-        warningButton.Click += (_, _) => StockAlertsRequested?.Invoke(this, EventArgs.Empty);
-        reportsButton.Click += (_, _) => ShowAdminSection(showStockAlerts: false);
-        ShowAdminSection(showStockAlerts: false);
-        Shown += (_, _) => LoadRequested?.Invoke(this, EventArgs.Empty);
         Disposed += NotifyViewClosed;
-        Disposed += (_, _) => _inventoryPage?.Dispose();
-        FormClosed += (_, _) =>
-        {
-            NotifyViewClosed(this, EventArgs.Empty);
-            if (!_isLoggingOut) Application.Exit();
-        };
+        Disposed += (_, _) => { _compactMetricFont.Dispose(); _compactStockFont.Dispose(); };
     }
 
     private void ChangePeriod(DashboardPeriod period)
@@ -58,7 +50,7 @@ public partial class DashboardPage : Form, IDashboardView
         if (ReportPeriod == period) return;
         ReportPeriod = period;
         UpdatePeriodButtons();
-        LoadRequested?.Invoke(this, EventArgs.Empty);
+        if (_activated && !_loading && !_viewClosed) LoadRequested?.Invoke(this, EventArgs.Empty);
     }
 
     private void UpdatePeriodButtons()
@@ -83,9 +75,11 @@ public partial class DashboardPage : Form, IDashboardView
         return dialog.ShowDialog(this) == DialogResult.OK ? dialog.FileName : null;
     }
 
-    private void LogoutButton_Click(object? sender, EventArgs e)
+    public void EnsureLoaded()
     {
-        if (!_isLoggingOut) LogoutRequested?.Invoke(this, EventArgs.Empty);
+        if (_activated || IsDisposed || DesignMode) return;
+        _activated = true;
+        LoadRequested?.Invoke(this, EventArgs.Empty);
     }
 
     private void NotifyViewClosed(object? sender, EventArgs e)
@@ -95,49 +89,7 @@ public partial class DashboardPage : Form, IDashboardView
         ViewClosed?.Invoke(this, EventArgs.Empty);
     }
 
-    public void CompleteLogout()
-    {
-        _isLoggingOut = true;
-        LoggedOut?.Invoke(this, EventArgs.Empty);
-        Close();
-    }
-
     private static string Money(decimal value) => value.ToString("N0", Vietnamese) + "đ";
-
-    public void ShowUserProfile(string name, string role)
-    {
-        accountBar.ShowUserProfile(name, role);
-        _inventoryPage?.ShowUserProfile(name, role);
-    }
-
-    private void Sidebar_InventoryRequested(object? sender, EventArgs e)
-    {
-        if (_isLoggingOut) return;
-        if (_inventoryPage is { IsDisposed: false })
-        {
-            _inventoryPage.Activate();
-            return;
-        }
-
-        var page = new InventoryPage();
-        var presenter = new InventoryPresenter(page, new InventoryService());
-        page.Disposed += (_, _) => presenter.Dispose();
-        page.ShowUserProfile(accountBar.ProfileName, accountBar.ProfileRole);
-        page.OverviewRequested += (_, _) => page.Close();
-        page.LogoutRequested += LogoutButton_Click;
-        page.FormClosed += (_, _) =>
-        {
-            _inventoryPage = null;
-            if (!_isLoggingOut && !_viewClosed && !IsDisposed)
-            {
-                Show();
-                Activate();
-            }
-        };
-        _inventoryPage = page;
-        page.Show();
-        Hide();
-    }
 
     private void ResetDashboard()
     {
@@ -161,7 +113,7 @@ public partial class DashboardPage : Form, IDashboardView
     private void FinishLoading()
     {
         _loading = false;
-        refreshButton.Enabled = !_isLoggingOut;
+        refreshButton.Enabled = true;
         refreshButton.Text = "Làm mới";
     }
 
@@ -216,8 +168,20 @@ public partial class DashboardPage : Form, IDashboardView
         ShowAdminSection(showStockAlerts: true);
     }
 
+    public void ShowReportSection(bool overview)
+    {
+        titleLabel.Text = overview ? "Tổng quan bán hàng" : "Báo cáo & thống kê";
+        ShowAdminSection(showStockAlerts: false);
+    }
+
+    public void RequestStockAlerts()
+    {
+        if (!_viewClosed) StockAlertsRequested?.Invoke(this, EventArgs.Empty);
+    }
+
     private void ShowAdminSection(bool showStockAlerts)
     {
+        if (_showingStockAlerts == showStockAlerts) return;
         _showingStockAlerts = showStockAlerts;
         scrollContent.SuspendLayout();
         scrollContent.AutoScrollPosition = Point.Empty;
@@ -225,18 +189,55 @@ public partial class DashboardPage : Form, IDashboardView
         stockAlertsLayout.Visible = showStockAlerts;
         scrollContent.ResumeLayout(true);
 
-        warningButton.BackColor = showStockAlerts ? Color.White : sidebar.BackColor;
-        warningButton.ForeColor = showStockAlerts ? sidebar.BackColor : Color.White;
-        reportsButton.BackColor = showStockAlerts ? sidebar.BackColor : Color.White;
-        reportsButton.ForeColor = showStockAlerts ? Color.White : sidebar.BackColor;
-        Text = (showStockAlerts ? warningButton.Text : reportsButton.Text) + " - CoffeeOrderingApp";
     }
 
     private void ScrollContent_Layout(object? sender, LayoutEventArgs e)
     {
-        var activeLayout = _showingStockAlerts ? stockAlertsLayout : contentLayout;
-        var minimum = new Size(activeLayout.MinimumSize.Width + scrollContent.Padding.Horizontal,
-            activeLayout.MinimumSize.Height + scrollContent.Padding.Vertical);
-        if (scrollContent.AutoScrollMinSize != minimum) scrollContent.AutoScrollMinSize = minimum;
+        if (_updatingLayout) return;
+        _updatingLayout = true;
+        contentLayout.SuspendLayout();
+        detailsLayout.SuspendLayout();
+        try
+        {
+            float scale = DeviceDpi / 96f;
+            bool compact = scrollContent.ClientSize.Width - 48 * scale < 1000 * scale
+                || scrollContent.ClientSize.Height < 740 * scale;
+            scrollContent.Padding = new Padding((int)((compact ? 18 : 24) * scale));
+            revenueCard.Padding = ordersCard.Padding = profitCard.Padding = new Padding((int)((compact ? 12 : 20) * scale));
+            _fullMetricFont ??= revenueValue.Font;
+            _fullStockFont ??= profitValue.Font;
+            revenueValue.Font = ordersValue.Font = compact ? _compactMetricFont : _fullMetricFont;
+            profitValue.Font = compact ? _compactStockFont : _fullStockFont;
+            revenueHint.Visible = ordersHint.Visible = profitHint.Visible = !compact;
+            contentLayout.RowStyles[2].Height = (compact ? 112 : 144) * scale;
+
+            if (detailsLayout.RowCount != (compact ? 2 : 1))
+            {
+                detailsLayout.SetCellPosition(inventoryCard, new TableLayoutPanelCellPosition(compact ? 0 : 1, compact ? 1 : 0));
+                detailsLayout.ColumnCount = compact ? 1 : 2;
+                detailsLayout.RowCount = compact ? 2 : 1;
+                detailsLayout.ColumnStyles.Clear();
+                detailsLayout.RowStyles.Clear();
+                detailsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, compact ? 100F : 55F));
+                if (!compact) detailsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
+                detailsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, compact ? 70F : 100F));
+                if (compact) detailsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 30F));
+                bestSellersCard.Margin = compact ? new Padding(0, 0, 0, (int)(12 * scale)) : new Padding(0, 0, (int)(8 * scale), 0);
+                inventoryCard.Margin = compact ? Padding.Empty : new Padding((int)(8 * scale), 0, 0, 0);
+            }
+            contentLayout.MinimumSize = new Size((int)((compact ? 620 : 680) * scale), (int)((compact ? 898 : 710) * scale));
+            stockAlertsLayout.MinimumSize = new Size((int)((compact ? 620 : 680) * scale), (int)(440 * scale));
+            var activeLayout = _showingStockAlerts ? stockAlertsLayout : contentLayout;
+            activeLayout.Height = Math.Max(activeLayout.MinimumSize.Height,
+                scrollContent.ClientSize.Height - scrollContent.Padding.Vertical);
+            var minimum = new Size(0, activeLayout.MinimumSize.Height + scrollContent.Padding.Vertical);
+            if (scrollContent.AutoScrollMinSize != minimum) scrollContent.AutoScrollMinSize = minimum;
+        }
+        finally
+        {
+            detailsLayout.ResumeLayout(true);
+            contentLayout.ResumeLayout(true);
+            _updatingLayout = false;
+        }
     }
 }

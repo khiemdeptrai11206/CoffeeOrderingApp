@@ -51,6 +51,10 @@ public static class AppTheme
         public static readonly Color PaperCream = Color.FromArgb(255, 250, 240);  // #FFFAF0
         public static readonly Color FloorCream = Color.FromArgb(239, 227, 202);  // #EFE3CA
         public static readonly Color TabTrack = Color.FromArgb(232, 217, 190);    // #E8D9BE
+
+        // Bảng màu trang chuyển bàn
+        public static readonly Color ChoiceHoverBg = Color.FromArgb(250, 244, 230);  // #FAF4E6
+        public static readonly Color InkMuted = Color.FromArgb(75, 70, 65);          // #4B4641
     }
 
     public static class Typography

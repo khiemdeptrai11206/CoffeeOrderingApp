@@ -2,11 +2,15 @@ using CoffeeOrderingApp.Utils;
 
 namespace CoffeeOrderingApp.Views.Admin.Controls;
 
+public enum AdminSection { Overview, Inventory, StockAlerts, Reports }
+
 public partial class AdminNavigation : UserControl
 {
-    private bool _inventorySelected;
+    private AdminSection _section;
     public event EventHandler? OverviewRequested;
     public event EventHandler? InventoryRequested;
+    public event EventHandler? StockAlertsRequested;
+    public event EventHandler? ReportsRequested;
 
     public AdminNavigation()
     {
@@ -17,25 +21,37 @@ public partial class AdminNavigation : UserControl
     [System.ComponentModel.DefaultValue(false)]
     public bool InventorySelected
     {
-        get => _inventorySelected;
+        get => _section == AdminSection.Inventory;
         set => SelectInventory(value);
     }
 
-    public void SelectInventory(bool selected)
+    [System.ComponentModel.DefaultValue(AdminSection.Overview)]
+    public AdminSection Section
     {
-        _inventorySelected = selected;
-        overviewButton.BackColor = selected ? BackColor : Color.White;
-        overviewButton.ForeColor = selected ? Color.White : BackColor;
-        inventoryButton.BackColor = selected ? Color.White : BackColor;
-        inventoryButton.ForeColor = selected ? BackColor : Color.White;
-        overviewButton.TabStop = selected;
-        inventoryButton.TabStop = !selected;
-        overviewButton.FlatAppearance.MouseOverBackColor = selected ? AppTheme.Colors.TealHover : AppTheme.Colors.TealLightBg;
-        inventoryButton.FlatAppearance.MouseOverBackColor = selected ? AppTheme.Colors.TealLightBg : AppTheme.Colors.TealHover;
-        overviewButton.FlatAppearance.MouseDownBackColor = overviewButton.FlatAppearance.MouseOverBackColor;
-        inventoryButton.FlatAppearance.MouseDownBackColor = inventoryButton.FlatAppearance.MouseOverBackColor;
+        get => _section;
+        set
+        {
+            _section = value;
+            SetSelected(overviewButton, value == AdminSection.Overview);
+            SetSelected(inventoryButton, value == AdminSection.Inventory);
+            SetSelected(warningButton, value == AdminSection.StockAlerts);
+            SetSelected(reportsButton, value == AdminSection.Reports);
+        }
+    }
+
+    public void SelectInventory(bool selected) => Section = selected ? AdminSection.Inventory : AdminSection.Overview;
+
+    private void SetSelected(Button button, bool selected)
+    {
+        button.BackColor = selected ? Color.White : BackColor;
+        button.ForeColor = selected ? BackColor : Color.White;
+        button.TabStop = !selected;
+        button.FlatAppearance.MouseOverBackColor = selected ? AppTheme.Colors.TealLightBg : AppTheme.Colors.TealHover;
+        button.FlatAppearance.MouseDownBackColor = button.FlatAppearance.MouseOverBackColor;
     }
 
     private void OverviewButton_Click(object? sender, EventArgs e) => OverviewRequested?.Invoke(this, e);
     private void InventoryButton_Click(object? sender, EventArgs e) => InventoryRequested?.Invoke(this, e);
+    private void WarningButton_Click(object? sender, EventArgs e) => StockAlertsRequested?.Invoke(this, e);
+    private void ReportsButton_Click(object? sender, EventArgs e) => ReportsRequested?.Invoke(this, e);
 }

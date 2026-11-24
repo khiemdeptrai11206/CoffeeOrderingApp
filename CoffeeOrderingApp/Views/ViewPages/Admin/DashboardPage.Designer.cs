@@ -1,6 +1,5 @@
 #nullable enable
 using System.ComponentModel;
-using CoffeeOrderingApp.Views.Admin.Controls;
 using System.Drawing;
 using System.Globalization;
 using System.Windows.Forms;
@@ -12,24 +11,19 @@ namespace CoffeeOrderingApp.Views.Admin;
 public partial class DashboardPage
 {
     private IContainer? components;
-    private AdminAccountBar accountBar = null!;
-    private Panel sidebar = null!, scrollContent = null!;
-    private TableLayoutPanel navigation = null!, headingLayout = null!;
+    private Panel scrollContent = null!;
+    private TableLayoutPanel headingLayout = null!;
     private TableLayoutPanel contentLayout = null!, metricsLayout = null!, detailsLayout = null!;
     private TableLayoutPanel revenueLayout = null!, ordersLayout = null!, profitLayout = null!;
     private TableLayoutPanel inventoryLayout = null!, bestLayout = null!;
     private Panel revenueCard = null!, ordersCard = null!, profitCard = null!;
     private Panel inventoryCard = null!, bestSellersCard = null!;
-    private Label appName = null!, brandCaption = null!;
     private Label titleLabel = null!, subtitleLabel = null!, calculationNote = null!;
     private Label revenueTitle = null!, revenueValue = null!, revenueHint = null!;
     private Label ordersTitle = null!, ordersValue = null!, ordersHint = null!;
     private Label profitTitle = null!, profitValue = null!, profitHint = null!;
     private Label inventoryTitle = null!, inventorySubtitle = null!, bestTitle = null!, bestSubtitle = null!, bestNote = null!;
-    private Button overviewButton = null!, refreshButton = null!, inventoryButton = null!;
-    private Label posLabel = null!, purchaseLabel = null!;
-    private Label invoicesLabel = null!;
-    private Button warningButton = null!, reportsButton = null!;
+    private Button refreshButton = null!;
     private TableLayoutPanel stockAlertsLayout = null!;
     private Label stockAlertHint = null!;
     private TableLayoutPanel filterLayout = null!;
@@ -49,22 +43,19 @@ public partial class DashboardPage
     private void InitializeComponent()
     {
         components = new Container();
-        sidebar = new Panel(); accountBar = new AdminAccountBar(); scrollContent = new Panel();
-        navigation = new TableLayoutPanel(); headingLayout = new TableLayoutPanel();
+        scrollContent = new Panel();
+        headingLayout = new TableLayoutPanel();
         contentLayout = new TableLayoutPanel(); metricsLayout = new TableLayoutPanel(); detailsLayout = new TableLayoutPanel();
         revenueLayout = new TableLayoutPanel(); ordersLayout = new TableLayoutPanel(); profitLayout = new TableLayoutPanel();
         inventoryLayout = new TableLayoutPanel(); bestLayout = new TableLayoutPanel();
         revenueCard = new Panel(); ordersCard = new Panel(); profitCard = new Panel();
         inventoryCard = new Panel(); bestSellersCard = new Panel();
-        appName = new Label(); brandCaption = new Label();
         titleLabel = new Label(); subtitleLabel = new Label(); calculationNote = new Label();
         revenueTitle = new Label(); revenueValue = new Label(); revenueHint = new Label();
         ordersTitle = new Label(); ordersValue = new Label(); ordersHint = new Label();
         profitTitle = new Label(); profitValue = new Label(); profitHint = new Label();
         inventoryTitle = new Label(); inventorySubtitle = new Label(); bestTitle = new Label(); bestSubtitle = new Label(); bestNote = new Label();
-        overviewButton = new Button(); refreshButton = new Button(); inventoryButton = new Button();
-        posLabel = new Label(); purchaseLabel = new Label();
-        warningButton = new Button(); invoicesLabel = new Label(); reportsButton = new Button();
+        refreshButton = new Button();
         filterLayout = new TableLayoutPanel();
         periodButtons = new FlowLayoutPanel();
         dayButton = new Button(); monthButton = new Button(); yearButton = new Button();
@@ -78,74 +69,12 @@ public partial class DashboardPage
         DataGridViewCellStyle quantityStyle = new DataGridViewCellStyle();
         DataGridViewCellStyle moneyStyle = new DataGridViewCellStyle();
         SuspendLayout();
-        sidebar.SuspendLayout(); navigation.SuspendLayout(); accountBar.SuspendLayout();
         scrollContent.SuspendLayout(); contentLayout.SuspendLayout(); headingLayout.SuspendLayout();
         metricsLayout.SuspendLayout(); detailsLayout.SuspendLayout(); revenueCard.SuspendLayout(); ordersCard.SuspendLayout();
         profitCard.SuspendLayout(); inventoryCard.SuspendLayout(); bestSellersCard.SuspendLayout();
         revenueLayout.SuspendLayout(); ordersLayout.SuspendLayout(); profitLayout.SuspendLayout();
         inventoryLayout.SuspendLayout(); bestLayout.SuspendLayout();
         ((ISupportInitialize)productsGrid).BeginInit();
-
-        // Mục chưa tích hợp là Label không tương tác, không giả làm nút có chức năng.
-        sidebar.Name = "sidebar"; sidebar.Dock = DockStyle.Left; sidebar.Width = 240;
-        sidebar.Padding = new Padding(20); sidebar.BackColor = Color.FromArgb(22, 76, 74); sidebar.AutoScroll = true;
-        sidebar.Controls.Add(navigation); sidebar.Controls.Add(brandCaption);
-        sidebar.Controls.Add(appName);
-        appName.Text = "CoffeeOrderingApp"; appName.Dock = DockStyle.Top; appName.Height = 48;
-        appName.Font = AppTheme.Typography.SemiBold(12F); appName.ForeColor = Color.White;
-        appName.TextAlign = ContentAlignment.MiddleLeft;
-        brandCaption.Text = "CAFE POS · QUẢN LÝ"; brandCaption.Dock = DockStyle.Top; brandCaption.Height = 40;
-        brandCaption.ForeColor = Color.FromArgb(170, 201, 191); brandCaption.Font = AppTheme.Typography.Regular(8F);
-        navigation.Dock = DockStyle.Top; navigation.Height = 350;
-        navigation.ColumnCount = 1; navigation.RowCount = 7;
-        navigation.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        navigation.RowStyles.Add(new RowStyle(SizeType.Percent, 14.28571F));
-        navigation.RowStyles.Add(new RowStyle(SizeType.Percent, 14.28571F));
-        navigation.RowStyles.Add(new RowStyle(SizeType.Percent, 14.28571F));
-        navigation.RowStyles.Add(new RowStyle(SizeType.Percent, 14.28571F));
-        navigation.RowStyles.Add(new RowStyle(SizeType.Percent, 14.28571F));
-        navigation.RowStyles.Add(new RowStyle(SizeType.Percent, 14.28571F));
-        navigation.RowStyles.Add(new RowStyle(SizeType.Percent, 14.28571F));
-        navigation.Controls.Add(overviewButton, 0, 0); navigation.Controls.Add(posLabel, 0, 1);
-        navigation.Controls.Add(inventoryButton, 0, 2); navigation.Controls.Add(purchaseLabel, 0, 3);
-        navigation.Controls.Add(warningButton, 0, 4); navigation.Controls.Add(invoicesLabel, 0, 5);
-        navigation.Controls.Add(reportsButton, 0, 6);
-        overviewButton.Text = "Tổng quan"; overviewButton.Dock = DockStyle.Fill;
-        overviewButton.Margin = new Padding(0, 4, 0, 4); overviewButton.FlatStyle = FlatStyle.Flat;
-        overviewButton.FlatAppearance.BorderSize = 0; overviewButton.BackColor = sidebar.BackColor;
-        overviewButton.ForeColor = Color.White; overviewButton.UseVisualStyleBackColor = false; overviewButton.TabStop = false;
-        overviewButton.TextAlign = ContentAlignment.MiddleLeft; overviewButton.Padding = new Padding(12, 0, 0, 0);
-        overviewButton.Font = AppTheme.Typography.SemiBold(10F);
-        posLabel.Text = "Bán hàng tại quầy"; posLabel.Dock = DockStyle.Fill;
-        posLabel.Margin = Padding.Empty; posLabel.Padding = new Padding(12, 0, 0, 0);
-        posLabel.ForeColor = Color.FromArgb(179, 201, 193); posLabel.TextAlign = ContentAlignment.MiddleLeft;
-        posLabel.AccessibleDescription = "Chưa tích hợp trên Dashboard";
-        inventoryButton.Text = "Hàng hóa và tồn kho"; inventoryButton.Dock = DockStyle.Fill;
-        inventoryButton.Margin = Padding.Empty; inventoryButton.Padding = new Padding(12, 0, 0, 0);
-        inventoryButton.FlatStyle = FlatStyle.Flat; inventoryButton.FlatAppearance.BorderSize = 0;
-        inventoryButton.ForeColor = Color.White; inventoryButton.TextAlign = ContentAlignment.MiddleLeft;
-        inventoryButton.Click += Sidebar_InventoryRequested;
-        purchaseLabel.Text = "Phiếu nhập kho"; purchaseLabel.Dock = DockStyle.Fill;
-        purchaseLabel.Margin = Padding.Empty; purchaseLabel.Padding = new Padding(12, 0, 0, 0);
-        purchaseLabel.ForeColor = Color.FromArgb(179, 201, 193); purchaseLabel.TextAlign = ContentAlignment.MiddleLeft;
-        purchaseLabel.AccessibleDescription = "Chưa tích hợp trên Dashboard";
-        warningButton.Text = "Cảnh báo tồn kho"; warningButton.Dock = DockStyle.Fill;
-        warningButton.Margin = Padding.Empty; warningButton.Padding = new Padding(12, 0, 0, 0);
-        warningButton.FlatStyle = FlatStyle.Flat; warningButton.FlatAppearance.BorderSize = 0;
-        warningButton.UseVisualStyleBackColor = false;
-        warningButton.ForeColor = Color.FromArgb(179, 201, 193); warningButton.TextAlign = ContentAlignment.MiddleLeft;
-        invoicesLabel.Text = "Hóa đơn bán hàng"; invoicesLabel.Dock = DockStyle.Fill;
-        invoicesLabel.Margin = Padding.Empty; invoicesLabel.Padding = new Padding(12, 0, 0, 0);
-        invoicesLabel.ForeColor = Color.FromArgb(179, 201, 193); invoicesLabel.TextAlign = ContentAlignment.MiddleLeft;
-        invoicesLabel.AccessibleDescription = "Chưa tích hợp trên Dashboard";
-        reportsButton.Text = "Báo cáo & thống kê"; reportsButton.Dock = DockStyle.Fill;
-        reportsButton.Margin = Padding.Empty; reportsButton.Padding = new Padding(12, 0, 0, 0);
-        reportsButton.FlatStyle = FlatStyle.Flat; reportsButton.FlatAppearance.BorderSize = 0;
-        reportsButton.UseVisualStyleBackColor = false;
-        reportsButton.BackColor = Color.White; reportsButton.ForeColor = sidebar.BackColor; reportsButton.TextAlign = ContentAlignment.MiddleLeft;
-
-        accountBar.Name = "accountBar"; accountBar.Dock = DockStyle.Top; accountBar.Height = 78;
-        accountBar.LogoutRequested += LogoutButton_Click;
 
         // Vùng nội dung có kích thước tối thiểu, cuộn theo DPI khi cửa sổ nhỏ.
         scrollContent.Name = "scrollContent"; scrollContent.Dock = DockStyle.Fill;
@@ -362,19 +291,17 @@ public partial class DashboardPage
         productsGrid.Columns.AddRange(rankColumn, nameColumn, quantityColumn, amountColumn);
 
         AutoScaleDimensions = new SizeF(96F, 96F); AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(1450, 970); MinimumSize = new Size(900, 600);
-        Font = AppTheme.Typography.Regular(10F); ForeColor = AppTheme.Colors.TextPrimary; BackColor = Color.FromArgb(245, 245, 245);
-        Name = "DashboardPage"; Text = "Báo cáo & thống kê - CoffeeOrderingApp";
-        StartPosition = FormStartPosition.CenterScreen; WindowState = FormWindowState.Maximized;
-        Controls.Add(scrollContent); Controls.Add(accountBar); Controls.Add(sidebar);
+        Size = new Size(1180, 892);
+        Font = AppTheme.Typography.Regular(10F); ForeColor = AppTheme.Colors.TextPrimary; BackColor = AppTheme.Colors.CreamBg;
+        Name = "DashboardPage";
+        Controls.Add(scrollContent);
         ((ISupportInitialize)productsGrid).EndInit();
         bestLayout.ResumeLayout(false); inventoryLayout.ResumeLayout(false);
         profitLayout.ResumeLayout(false); ordersLayout.ResumeLayout(false); revenueLayout.ResumeLayout(false);
         bestSellersCard.ResumeLayout(false); inventoryCard.ResumeLayout(false); profitCard.ResumeLayout(false);
         ordersCard.ResumeLayout(false); revenueCard.ResumeLayout(false); detailsLayout.ResumeLayout(false);
         metricsLayout.ResumeLayout(false); headingLayout.ResumeLayout(false); contentLayout.ResumeLayout(false);
-        scrollContent.ResumeLayout(false); accountBar.ResumeLayout(false);
-        navigation.ResumeLayout(false); sidebar.ResumeLayout(false);
+        scrollContent.ResumeLayout(false);
         ResumeLayout(false);
     }
 
