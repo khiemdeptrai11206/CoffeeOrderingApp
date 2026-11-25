@@ -190,7 +190,16 @@ public partial class MainLayoutForm : Form
         var page = new CheckoutPage();
         var presenter = new CheckoutPresenter(page, _ordersService, order, user.Id);
         presenter.BackRequested += (_, _) => ShowHistoryPage();
-        presenter.OrderCheckedOut += (_, _) => OnLogout();
+        presenter.OrderCheckedOut += (_, _) =>
+        {
+            MessageBox.Show(
+                this,
+                "Thanh toán đơn hàng thành công!",
+                "Thanh toán",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+            ShowTablesPage();
+        };
         page.Disposed += (_, _) => presenter.Dispose();
 
         NavigateTo(page);

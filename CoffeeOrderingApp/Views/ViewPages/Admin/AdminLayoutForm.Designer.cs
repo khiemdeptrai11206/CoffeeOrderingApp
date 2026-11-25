@@ -13,7 +13,9 @@ partial class AdminLayoutForm
     private Panel contentPanel = null!;
     private DashboardPage dashboardPage = null!;
     private InventoryPage inventoryPage = null!;
-    private SalesInvoicesPage salesInvoicesPage = null!;
+    private InvoicesPage invoicesPage = null!;
+    private ReportsPage reportsPage = null!;
+    private UserStatsPage userStatsPage = null!;
 
     protected override void Dispose(bool disposing)
     {
@@ -25,18 +27,22 @@ partial class AdminLayoutForm
     {
         components = new Container();
         adminNavigation = new AdminNavigation(); accountBar = new AdminAccountBar();
-        contentPanel = new Panel(); dashboardPage = new DashboardPage(); inventoryPage = new InventoryPage();
-        salesInvoicesPage = new SalesInvoicesPage();
+        contentPanel = new Panel();
+        dashboardPage = new DashboardPage();
+        inventoryPage = new InventoryPage();
+        invoicesPage = new InvoicesPage();
+        reportsPage = new ReportsPage();
+        userStatsPage = new UserStatsPage();
         SuspendLayout(); contentPanel.SuspendLayout();
 
         adminNavigation.Name = "adminNavigation"; adminNavigation.Dock = DockStyle.Left;
         adminNavigation.Width = 270;
         adminNavigation.OverviewRequested += AdminNavigation_OverviewRequested;
         adminNavigation.InventoryRequested += AdminNavigation_InventoryRequested;
+        adminNavigation.InvoicesRequested += AdminNavigation_InvoicesRequested;
         adminNavigation.ReportsRequested += AdminNavigation_ReportsRequested;
-        adminNavigation.StockAlertsRequested += AdminNavigation_StockAlertsRequested;
-        adminNavigation.SalesInvoicesRequested += AdminNavigation_SalesInvoicesRequested;
-        accountBar.Name = "accountBar"; accountBar.Dock = DockStyle.Top; accountBar.Height = 78;
+        adminNavigation.UsersRequested += AdminNavigation_UsersRequested;
+        accountBar.Name = "accountBar"; accountBar.Dock = DockStyle.Top; accountBar.Height = 76;
         accountBar.LogoutRequested += AccountBar_LogoutRequested;
 
         contentPanel.Name = "contentPanel"; contentPanel.Dock = DockStyle.Fill;
@@ -45,10 +51,18 @@ partial class AdminLayoutForm
         dashboardPage.Margin = Padding.Empty; dashboardPage.TabIndex = 0;
         inventoryPage.Name = "inventoryPage"; inventoryPage.Dock = DockStyle.Fill;
         inventoryPage.Margin = Padding.Empty; inventoryPage.TabIndex = 1; inventoryPage.Visible = false;
-        contentPanel.Controls.Add(dashboardPage); contentPanel.Controls.Add(inventoryPage);
-        salesInvoicesPage.Name = "salesInvoicesPage"; salesInvoicesPage.Dock = DockStyle.Fill;
-        salesInvoicesPage.Margin = Padding.Empty; salesInvoicesPage.TabIndex = 2; salesInvoicesPage.Visible = false;
-        contentPanel.Controls.Add(salesInvoicesPage);
+        invoicesPage.Name = "invoicesPage"; invoicesPage.Dock = DockStyle.Fill;
+        invoicesPage.Margin = Padding.Empty; invoicesPage.TabIndex = 2; invoicesPage.Visible = false;
+        reportsPage.Name = "reportsPage"; reportsPage.Dock = DockStyle.Fill;
+        reportsPage.Margin = Padding.Empty; reportsPage.TabIndex = 3; reportsPage.Visible = false;
+        userStatsPage.Name = "userStatsPage"; userStatsPage.Dock = DockStyle.Fill;
+        userStatsPage.Margin = Padding.Empty; userStatsPage.TabIndex = 4; userStatsPage.Visible = false;
+
+        contentPanel.Controls.Add(dashboardPage);
+        contentPanel.Controls.Add(inventoryPage);
+        contentPanel.Controls.Add(invoicesPage);
+        contentPanel.Controls.Add(reportsPage);
+        contentPanel.Controls.Add(userStatsPage);
 
         AutoScaleDimensions = new SizeF(96F, 96F); AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(1450, 970); MinimumSize = new Size(1000, 680);

@@ -11,6 +11,11 @@ public class Product
     [Precision(18, 2)]
     public decimal Price { get; set; }
 
+    public string Unit { get; set; } = "Ly";
+
+    [Precision(18, 2)]
+    public decimal PurchasePrice { get; set; }
+
     public string? Image { get; set; }
     public string? Description { get; set; }
     public bool IsAvailable { get; set; }

@@ -1,0 +1,209 @@
+using CoffeeOrderingApp.Models.DTO;
+using CoffeeOrderingApp.Utils;
+
+namespace CoffeeOrderingApp.Views.Admin;
+
+public sealed class InventoryItemDialog : Form
+{
+    private const int ToppingCategoryId = -1;
+    private readonly ComboBox _groupCombo;
+    private readonly TextBox _nameBox;
+    private readonly ComboBox _unitCombo;
+    private readonly NumericUpDown _purchasePriceInput;
+    private readonly NumericUpDown _salePriceInput;
+    private readonly InventoryItemDto? _existing;
+
+    public InventorySaveRequestDto? ResultRequest { get; private set; }
+
+    public InventoryItemDialog(
+        IReadOnlyList<InventoryCategoryDto> categories,
+        InventoryItemDto? existing = null)
+    {
+        _existing = existing;
+        bool isEdit = existing != null;
+
+        Text = isEdit ? "Sửa mặt hàng" : "Thêm mặt hàng mới";
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        MaximizeBox = false;
+        MinimizeBox = false;
+        StartPosition = FormStartPosition.CenterParent;
+        ClientSize = new Size(460, 326);
+        BackColor = Color.White;
+        ForeColor = AppTheme.Colors.TextPrimary;
+        Font = AppTheme.Typography.Regular(10F);
+
+        var root = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            Padding = new Padding(22, 18, 22, 18),
+            ColumnCount = 2,
+            RowCount = 4
+        };
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 62F));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 62F));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 62F));
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+        var availableGroups = categories
+            .Where(c => c.Id.HasValue)
+            .Where(c => !isEdit || (existing!.IsTopping ? c.Id == ToppingCategoryId : c.Id != ToppingCategoryId))
+            .ToList();
+
+        _groupCombo = new ComboBox
+        {
+            DropDownStyle = ComboBoxStyle.DropDownList,
+            Dock = DockStyle.Top,
+            DisplayMember = nameof(InventoryCategoryDto.Name)
+        };
+        _groupCombo.Items.AddRange(availableGroups.Cast<object>().ToArray());
+        if (availableGroups.Count > 0)
+        {
+            int idx = existing != null
+                ? availableGroups.FindIndex(c => c.Id == existing.CategoryId)
+                : 0;
+            _groupCombo.SelectedIndex = idx >= 0 ? idx : 0;
+        }
+
+        _unitCombo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDown, Dock = DockStyle.Top };
+        _unitCombo.Items.AddRange(new object[] { "Ly", "Phần", "Miếng", "Chai", "Hộp" });
+        _unitCombo.Text = existing?.Unit ?? "Ly";
+
+        _nameBox = new TextBox
+        {
+            Dock = DockStyle.Top,
+            PlaceholderText = "Nhập tên sản phẩm hoặc topping...",
+            Text = existing?.Name ?? string.Empty
+        };
+
+        _purchasePriceInput = CreateNumeric(0, 100_000_000, 1000, existing?.PurchasePrice ?? 10000m);
+        _salePriceInput = CreateNumeric(0, 100_000_000, 1000, existing?.SalePrice ?? 29000m);
+
+        var nameField = WrapField("Tên mặt hàng *", _nameBox, rightPad: false);
+        root.Controls.Add(nameField, 0, 0);
+        root.SetColumnSpan(nameField, 2);
+
+        root.Controls.Add(WrapField("Danh mục *", _groupCombo, rightPad: true), 0, 1);
+        root.Controls.Add(WrapField("Đơn vị *", _unitCombo, rightPad: false), 1, 1);
+
+        root.Controls.Add(WrapField("Giá nhập / Giá vốn (VNĐ)", _purchasePriceInput, rightPad: true), 0, 2);
+        root.Controls.Add(WrapField("Giá bán (VNĐ) *", _salePriceInput, rightPad: false), 1, 2);
+
+        var footer = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            FlowDirection = FlowDirection.RightToLeft,
+            Padding = new Padding(0, 16, 0, 0)
+        };
+
+        var saveBtn = new Button
+        {
+            Text = "Lưu",
+            Size = new Size(108, 36),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = AppTheme.Colors.TealPrimary,
+            ForeColor = Color.White,
+            Font = AppTheme.Typography.SemiBoldFace(9.5F),
+            Cursor = Cursors.Hand
+        };
+        saveBtn.FlatAppearance.BorderSize = 0;
+        saveBtn.Click += SaveBtn_Click;
+
+        var cancelBtn = new Button
+        {
+            Text = "Hủy",
+            Size = new Size(90, 36),
+            Margin = new Padding(0, 0, 8, 0),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = Color.White,
+            DialogResult = DialogResult.Cancel,
+            Cursor = Cursors.Hand
+        };
+        cancelBtn.FlatAppearance.BorderColor = AppTheme.Colors.Border;
+
+        footer.Controls.Add(saveBtn);
+        footer.Controls.Add(cancelBtn);
+        root.Controls.Add(footer, 0, 3);
+        root.SetColumnSpan(footer, 2);
+
+        Controls.Add(root);
+        AcceptButton = saveBtn;
+        CancelButton = cancelBtn;
+
+        _groupCombo.SelectedIndexChanged += (_, _) =>
+        {
+            if (_existing == null && _groupCombo.SelectedItem is InventoryCategoryDto g)
+            {
+                _unitCombo.Text = g.Id == ToppingCategoryId || g.Name == "Bánh" ? "Phần" : "Ly";
+            }
+        };
+    }
+
+    private void SaveBtn_Click(object? sender, EventArgs e)
+    {
+        string name = _nameBox.Text.Trim();
+        string unit = _unitCombo.Text.Trim();
+        if (name.Length == 0)
+        {
+            MessageBox.Show(this, "Vui lòng nhập tên mặt hàng.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            _nameBox.Focus();
+            return;
+        }
+        if (unit.Length == 0)
+        {
+            MessageBox.Show(this, "Vui lòng nhập đơn vị tính.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            _unitCombo.Focus();
+            return;
+        }
+        if (_groupCombo.SelectedItem is not InventoryCategoryDto group || !group.Id.HasValue)
+        {
+            MessageBox.Show(this, "Vui lòng chọn danh mục.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        bool isTopping = group.Id.Value == ToppingCategoryId;
+        ResultRequest = new InventorySaveRequestDto(
+            _existing?.EntityId,
+            isTopping,
+            group.Id.Value,
+            name,
+            unit,
+            _purchasePriceInput.Value,
+            _salePriceInput.Value,
+            _existing?.IsAvailable ?? true,
+            _existing?.Description,
+            _existing?.Image);
+
+        DialogResult = DialogResult.OK;
+        Close();
+    }
+
+    private static NumericUpDown CreateNumeric(decimal min, decimal max, decimal increment, decimal value) => new()
+    {
+        Minimum = min,
+        Maximum = max,
+        Increment = increment,
+        ThousandsSeparator = true,
+        DecimalPlaces = 0,
+        Value = Math.Clamp(value, min, max),
+        Dock = DockStyle.Top
+    };
+
+    private static Panel WrapField(string labelText, Control editor, bool rightPad)
+    {
+        var panel = new Panel { Dock = DockStyle.Fill, Margin = new Padding(0, 0, rightPad ? 10 : 0, 4) };
+        var lbl = new Label
+        {
+            Text = labelText,
+            Dock = DockStyle.Top,
+            Height = 20,
+            Font = AppTheme.Typography.Regular(9F),
+            ForeColor = AppTheme.Colors.TextMuted
+        };
+        panel.Controls.Add(editor);
+        panel.Controls.Add(lbl);
+        editor.BringToFront();
+        return panel;
+    }
+}

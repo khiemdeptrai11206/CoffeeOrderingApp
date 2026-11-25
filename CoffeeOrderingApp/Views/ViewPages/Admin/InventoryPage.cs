@@ -7,13 +7,12 @@ namespace CoffeeOrderingApp.Views.Admin;
 public partial class InventoryPage : UserControl, IInventoryView
 {
     private IReadOnlyList<InventoryItemDto> _items = Array.Empty<InventoryItemDto>();
-    private bool _activated, _loading, _bindingCategories, _viewClosed, _updatingLayout;
-    // Font lấy từ cache AppTheme dùng chung giữa các trang, không thuộc sở hữu View.
-    private readonly Font _compactMetricFont = AppTheme.Typography.SemiBoldFace(18F);
-    private readonly Font _compactStockFont = AppTheme.Typography.Regular(13F);
-    private readonly Font _fullMetricFont = AppTheme.Typography.SemiBoldFace(24F);
-    private readonly Font _fullStockFont = AppTheme.Typography.Regular(17F);
+    private bool _activated, _loading, _bindingCategories, _viewClosed;
+
     public event EventHandler? LoadRequested;
+    public event EventHandler? AddRequested;
+    public event EventHandler<InventoryItemDto>? EditRequested;
+    public event EventHandler<InventoryItemDto>? DeleteRequested;
     public event EventHandler? ViewClosed;
 
     public InventoryPage()
@@ -26,86 +25,50 @@ public partial class InventoryPage : UserControl, IInventoryView
 
     public void EnsureLoaded()
     {
-        if (_activated || IsDisposed || DesignMode) return;
-        _activated = true;
-        LoadRequested?.Invoke(this, EventArgs.Empty);
+        if (IsDisposed || DesignMode) return;
+        if (!_activated)
+        {
+            _activated = true;
+            LoadRequested?.Invoke(this, EventArgs.Empty);
+        }
     }
 
-    private void ContentPanel_Layout(object? sender, LayoutEventArgs e)
+    public void Reload()
     {
-        if (_updatingLayout || IsDisposed || Disposing) return;
-        _updatingLayout = true;
-        contentLayout.SuspendLayout();
-        metricsLayout.SuspendLayout();
-        try
-        {
-            float scale = DeviceDpi / 96f;
-            int availableWidth = contentPanel.ClientSize.Width - (int)(56 * scale)
-                - SystemInformation.VerticalScrollBarWidth;
-            bool compact = availableWidth < 1000 * scale || contentPanel.ClientSize.Height < 740 * scale;
-            // Luôn giữ ba thẻ trên một hàng; bỏ mô tả phụ khi thiếu diện tích.
-            // Không tạo font/control mới trong sự kiện Layout.
-            contentPanel.Padding = compact ? new Padding((int)(18 * scale), (int)(12 * scale), (int)(18 * scale), (int)(12 * scale))
-                : new Padding((int)(28 * scale), (int)(20 * scale), (int)(28 * scale), (int)(20 * scale));
-            var cardPadding = compact ? new Padding((int)(12 * scale), (int)(10 * scale), (int)(12 * scale), (int)(10 * scale))
-                : new Padding((int)(22 * scale), (int)(14 * scale), (int)(22 * scale), (int)(14 * scale));
-            totalCard.Padding = toppingCard.Padding = stockCard.Padding = cardPadding;
-            totalValue.Font = toppingValue.Font = compact ? _compactMetricFont : _fullMetricFont;
-            stockValue.Font = compact ? _compactStockFont : _fullStockFont;
-            totalHint.Visible = toppingHint.Visible = stockHint.Visible = !compact;
-            metricsLayout.Margin = new Padding(0, 0, 0, (int)((compact ? 12 : 16) * scale));
-            tableBorder.Padding = compact ? new Padding((int)(16 * scale), (int)(14 * scale), (int)(16 * scale), (int)(14 * scale))
-                : new Padding((int)(24 * scale), (int)(18 * scale), (int)(24 * scale), (int)(18 * scale));
-            contentLayout.RowStyles[0].Height = (compact ? 84 : 108) * scale;
-            contentLayout.RowStyles[1].Height = (compact ? 104 : 144) * scale;
-            headingLayout.RowStyles[0].Height = (compact ? 52 : 60) * scale;
-            catalogLayout.RowStyles[0].Height = (compact ? 52 : 60) * scale;
-            catalogLayout.RowStyles[1].Height = (compact ? 68 : 76) * scale;
-            contentLayout.MinimumSize = new Size((int)(620 * scale), (int)((compact ? 680 : 880) * scale));
-            contentLayout.Height = Math.Max(contentLayout.MinimumSize.Height,
-                contentPanel.ClientSize.Height - contentPanel.Padding.Vertical);
-            var minimum = new Size(contentLayout.MinimumSize.Width + contentPanel.Padding.Horizontal,
-                contentLayout.MinimumSize.Height + contentPanel.Padding.Vertical);
-            if (contentPanel.AutoScrollMinSize != minimum) contentPanel.AutoScrollMinSize = minimum;
-        }
-        finally
-        {
-            metricsLayout.ResumeLayout(true);
-            contentLayout.ResumeLayout(true);
-            _updatingLayout = false;
-        }
+        if (IsDisposed || DesignMode || _loading) return;
+        _activated = true;
+        LoadRequested?.Invoke(this, EventArgs.Empty);
     }
 
     public void ShowLoading()
     {
         SetLoading(true);
         _items = Array.Empty<InventoryItemDto>();
-        inventoryGrid.DataSource = null;
-        totalValue.Text = toppingValue.Text = "—";
-        catalogSubtitle.Text = "Đang tải danh sách hàng hóa…";
-        sampleNote.ForeColor = AppTheme.Colors.TextMuted;
-        sampleNote.Text = "Đang tải hàng hóa từ database…";
+        inventoryGrid.Rows.Clear();
+        subtitleLabel.ForeColor = AppTheme.Colors.TextMuted;
+        subtitleLabel.Text = "Đang tải danh sách hàng hóa…";
     }
 
     public void ShowInventory(InventoryDto data)
     {
         int? selectedCategory = (categoryComboBox.SelectedItem as InventoryCategoryDto)?.Id;
         _items = data.Items;
-        totalValue.Text = data.Items.Count.ToString("N0");
-        toppingValue.Text = data.Items.Count(item => item.CategoryId == -1).ToString("N0");
+
         _bindingCategories = true;
         try
         {
             var categories = new List<InventoryCategoryDto> { new(null, "Tất cả danh mục") };
             categories.AddRange(data.Categories);
             categoryComboBox.DisplayMember = nameof(InventoryCategoryDto.Name);
-            categoryComboBox.DataSource = categories;
+            categoryComboBox.Items.Clear();
+            categoryComboBox.Items.AddRange(categories.Cast<object>().ToArray());
             categoryComboBox.SelectedIndex = Math.Max(0, categories.FindIndex(c => c.Id == selectedCategory));
         }
         finally
         {
             _bindingCategories = false;
         }
+
         SetLoading(false);
         ApplyFilters();
     }
@@ -113,19 +76,52 @@ public partial class InventoryPage : UserControl, IInventoryView
     public void ShowLoadError(string message)
     {
         _items = Array.Empty<InventoryItemDto>();
-        totalValue.Text = toppingValue.Text = "—";
-        catalogSubtitle.Text = "Không thể tải dữ liệu · Nhấn Làm mới để thử lại";
-        inventoryGrid.DataSource = null;
+        inventoryGrid.Rows.Clear();
         SetLoading(false);
-        sampleNote.ForeColor = AppTheme.Colors.RedAccent;
-        sampleNote.Text = message;
+        subtitleLabel.ForeColor = AppTheme.Colors.RedAccent;
+        subtitleLabel.Text = message;
+    }
+
+    public InventorySaveRequestDto? ShowItemDialog(
+        IReadOnlyList<InventoryCategoryDto> categories,
+        InventoryItemDto? existing)
+    {
+        using var dialog = new InventoryItemDialog(categories, existing);
+        return dialog.ShowDialog(FindForm() ?? (IWin32Window)this) == DialogResult.OK
+            ? dialog.ResultRequest
+            : null;
+    }
+
+    public bool ConfirmDelete(InventoryItemDto item)
+    {
+        var result = MessageBox.Show(
+            FindForm() ?? (IWin32Window)this,
+            $"Bạn có chắc chắn muốn xóa \"{item.Name}\" khỏi danh sách hàng hóa?",
+            "Xác nhận xóa",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question);
+        return result == DialogResult.Yes;
+    }
+
+    public void ShowFeedbackMessage(string message, bool isError = false)
+    {
+        if (isError)
+        {
+            MessageBox.Show(FindForm() ?? (IWin32Window)this, message, "Thông báo",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        else
+        {
+            subtitleLabel.ForeColor = AppTheme.Colors.Success;
+            subtitleLabel.Text = message;
+        }
     }
 
     private void SetLoading(bool loading)
     {
         _loading = loading;
         refreshButton.Enabled = !loading;
-        refreshButton.Text = loading ? "Đang tải…" : "Làm mới";
+        addButton.Enabled = !loading;
         searchTextBox.Enabled = !loading;
         categoryComboBox.Enabled = !loading;
     }
@@ -135,31 +131,49 @@ public partial class InventoryPage : UserControl, IInventoryView
         if (_loading || _bindingCategories) return;
         string query = searchTextBox.Text.Trim();
         int? categoryId = (categoryComboBox.SelectedItem as InventoryCategoryDto)?.Id;
-        var visibleItems = _items.Where(item => (!categoryId.HasValue || item.CategoryId == categoryId)
-            && (query.Length == 0 || item.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase)
-                || item.Code.Contains(query, StringComparison.OrdinalIgnoreCase))).ToList();
-        inventoryGrid.DataSource = visibleItems;
+
+        var visibleItems = _items.Where(item =>
+            (!categoryId.HasValue || item.CategoryId == categoryId) &&
+            (query.Length == 0 || item.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase)))
+            .ToList();
+
+        inventoryGrid.Rows.Clear();
+        foreach (var item in visibleItems)
+        {
+            int idx = inventoryGrid.Rows.Add(
+                item.Name,
+                item.CategoryName,
+                item.Unit ?? "Ly",
+                item.PurchasePrice ?? 0m,
+                item.SalePrice,
+                "Sửa",
+                "Xóa");
+            inventoryGrid.Rows[idx].Tag = item;
+        }
         inventoryGrid.ClearSelection();
-        sampleNote.ForeColor = AppTheme.Colors.TextMuted;
-        string count = _items.Count == 0 ? "Chưa có hàng hóa" : visibleItems.Count == 0 ? "Không tìm thấy hàng hóa"
-            : $"{visibleItems.Count}/{_items.Count} hàng hóa";
-        catalogSubtitle.Text = count + " · Sản phẩm và topping từ thực đơn";
-        sampleNote.Text = count + " · Mã SP/TP theo ID. “—”: dữ liệu chưa có trong database.\r\n"
-            + "Chưa lưu đơn vị, giá nhập, tồn kho và tồn tối thiểu. Thêm/sửa/xóa chưa triển khai.";
+
+        subtitleLabel.ForeColor = AppTheme.Colors.TextMuted;
+        subtitleLabel.Text = $"Hiển thị {visibleItems.Count}/{_items.Count} mặt hàng trong thực đơn";
     }
 
-    private void InventoryGrid_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+    private void InventoryGrid_CellClick(object? sender, DataGridViewCellEventArgs e)
     {
-        if (e.RowIndex < 0 || e.ColumnIndex != stockColumn.Index) return;
-        if (inventoryGrid.Rows[e.RowIndex].DataBoundItem is not InventoryItemDto item) return;
+        if (_loading || e.RowIndex < 0 || e.RowIndex >= inventoryGrid.Rows.Count) return;
+        if (inventoryGrid.Rows[e.RowIndex].Tag is not InventoryItemDto item) return;
 
-        bool lowStock = item.Stock.HasValue && item.MinimumStock.HasValue && item.Stock.Value < item.MinimumStock.Value;
-        e.CellStyle.ForeColor = lowStock ? AppTheme.Colors.RedAccent : AppTheme.Colors.TextPrimary;
-        e.CellStyle.SelectionForeColor = e.CellStyle.ForeColor;
-        e.CellStyle.Font = lowStock ? nameColumn.DefaultCellStyle.Font : inventoryGrid.DefaultCellStyle.Font;
+        if (e.ColumnIndex == editColumn.Index)
+            EditRequested?.Invoke(this, item);
+        else if (e.ColumnIndex == deleteColumn.Index)
+            DeleteRequested?.Invoke(this, item);
+    }
+
+    private void AddButton_Click(object? sender, EventArgs e)
+    {
+        if (!_loading) AddRequested?.Invoke(this, EventArgs.Empty);
     }
 
     private void Filters_Changed(object? sender, EventArgs e) => ApplyFilters();
+
     private void RefreshButton_Click(object? sender, EventArgs e)
     {
         if (!_loading) LoadRequested?.Invoke(this, e);

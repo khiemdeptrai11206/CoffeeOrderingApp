@@ -14,7 +14,18 @@ internal static class Program
     static void Main()
     {
         ApplicationConfiguration.Initialize();
-        
+
+        using (var db = new AppDbContext())
+        {
+            var database = db.GetService<IRelationalDatabaseCreator>();
+            if (!database.Exists() || !database.HasTables())
+            {
+                db.Database.Migrate();
+            }
+
+            DbSeeder.Seed(db);
+        }
+
         using (var loginView = new LoginPage())
         {
             var presenter = new LoginPresenter(loginView);

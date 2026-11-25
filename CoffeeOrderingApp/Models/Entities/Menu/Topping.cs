@@ -10,7 +10,13 @@ public class Topping
     [Precision(18, 2)]
     public decimal Price { get; set; }
 
+    public string Unit { get; set; } = "Phần";
+
+    [Precision(18, 2)]
+    public decimal PurchasePrice { get; set; }
+
     public bool IsAvailable { get; set; }
+    public bool IsDeleted { get; set; }
 
     public ICollection<ProductTopping> ProductToppings { get; set; } = new List<ProductTopping>();
     public ICollection<OrderDetailTopping> OrderDetailToppings { get; set; } = new List<OrderDetailTopping>();
