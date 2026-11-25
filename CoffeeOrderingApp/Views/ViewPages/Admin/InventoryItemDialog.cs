@@ -11,8 +11,6 @@ public sealed class InventoryItemDialog : Form
     private readonly ComboBox _unitCombo;
     private readonly NumericUpDown _purchasePriceInput;
     private readonly NumericUpDown _salePriceInput;
-    private readonly NumericUpDown _stockInput;
-    private readonly NumericUpDown _minStockInput;
     private readonly InventoryItemDto? _existing;
 
     public InventorySaveRequestDto? ResultRequest { get; private set; }
@@ -29,7 +27,7 @@ public sealed class InventoryItemDialog : Form
         MaximizeBox = false;
         MinimizeBox = false;
         StartPosition = FormStartPosition.CenterParent;
-        ClientSize = new Size(480, 390);
+        ClientSize = new Size(460, 326);
         BackColor = Color.White;
         ForeColor = AppTheme.Colors.TextPrimary;
         Font = AppTheme.Typography.Regular(10F);
@@ -39,11 +37,10 @@ public sealed class InventoryItemDialog : Form
             Dock = DockStyle.Fill,
             Padding = new Padding(22, 18, 22, 18),
             ColumnCount = 2,
-            RowCount = 5
+            RowCount = 4
         };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 62F));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 62F));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 62F));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 62F));
@@ -58,13 +55,15 @@ public sealed class InventoryItemDialog : Form
         {
             DropDownStyle = ComboBoxStyle.DropDownList,
             Dock = DockStyle.Top,
-            DisplayMember = nameof(InventoryCategoryDto.Name),
-            DataSource = availableGroups
+            DisplayMember = nameof(InventoryCategoryDto.Name)
         };
-        if (existing != null)
+        _groupCombo.Items.AddRange(availableGroups.Cast<object>().ToArray());
+        if (availableGroups.Count > 0)
         {
-            int idx = availableGroups.FindIndex(c => c.Id == existing.CategoryId);
-            if (idx >= 0) _groupCombo.SelectedIndex = idx;
+            int idx = existing != null
+                ? availableGroups.FindIndex(c => c.Id == existing.CategoryId)
+                : 0;
+            _groupCombo.SelectedIndex = idx >= 0 ? idx : 0;
         }
 
         _unitCombo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDown, Dock = DockStyle.Top };
@@ -80,8 +79,6 @@ public sealed class InventoryItemDialog : Form
 
         _purchasePriceInput = CreateNumeric(0, 100_000_000, 1000, existing?.PurchasePrice ?? 10000m);
         _salePriceInput = CreateNumeric(0, 100_000_000, 1000, existing?.SalePrice ?? 29000m);
-        _stockInput = CreateNumeric(0, 100_000, 1, existing?.Stock ?? 20);
-        _minStockInput = CreateNumeric(0, 100_000, 1, existing?.MinimumStock ?? 10);
 
         var nameField = WrapField("Tên mặt hàng *", _nameBox, rightPad: false);
         root.Controls.Add(nameField, 0, 0);
@@ -90,11 +87,8 @@ public sealed class InventoryItemDialog : Form
         root.Controls.Add(WrapField("Danh mục *", _groupCombo, rightPad: true), 0, 1);
         root.Controls.Add(WrapField("Đơn vị *", _unitCombo, rightPad: false), 1, 1);
 
-        root.Controls.Add(WrapField("Giá nhập (VNĐ)", _purchasePriceInput, rightPad: true), 0, 2);
+        root.Controls.Add(WrapField("Giá nhập / Giá vốn (VNĐ)", _purchasePriceInput, rightPad: true), 0, 2);
         root.Controls.Add(WrapField("Giá bán (VNĐ) *", _salePriceInput, rightPad: false), 1, 2);
-
-        root.Controls.Add(WrapField("Tồn hiện tại", _stockInput, rightPad: true), 0, 3);
-        root.Controls.Add(WrapField("Tồn tối thiểu", _minStockInput, rightPad: false), 1, 3);
 
         var footer = new FlowLayoutPanel
         {
@@ -130,7 +124,7 @@ public sealed class InventoryItemDialog : Form
 
         footer.Controls.Add(saveBtn);
         footer.Controls.Add(cancelBtn);
-        root.Controls.Add(footer, 0, 4);
+        root.Controls.Add(footer, 0, 3);
         root.SetColumnSpan(footer, 2);
 
         Controls.Add(root);
@@ -177,8 +171,6 @@ public sealed class InventoryItemDialog : Form
             unit,
             _purchasePriceInput.Value,
             _salePriceInput.Value,
-            (int)_stockInput.Value,
-            (int)_minStockInput.Value,
             _existing?.IsAvailable ?? true,
             _existing?.Description,
             _existing?.Image);

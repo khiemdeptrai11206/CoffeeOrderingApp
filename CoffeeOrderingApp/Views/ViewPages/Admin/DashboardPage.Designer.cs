@@ -1,26 +1,29 @@
 #nullable enable
 using System.ComponentModel;
 using System.Globalization;
-using System.Windows.Forms.DataVisualization.Charting;
 using CoffeeOrderingApp.Utils;
 
 namespace CoffeeOrderingApp.Views.Admin;
 
 public partial class DashboardPage
 {
+    private const int SevenDayCount = 7;
+
     private IContainer? components;
     private Panel rootPanel = null!;
     private Panel revenueCard = null!, ordersCard = null!, alertsCard = null!;
-    private Panel chartCard = null!, chartHost = null!, topProductsCard = null!;
+    private Panel dailyCard = null!, topProductsCard = null!;
     private TableLayoutPanel mainLayout = null!, headerLayout = null!, metricsLayout = null!, bodyLayout = null!;
-    private TableLayoutPanel chartLayout = null!, topLayout = null!;
+    private TableLayoutPanel dailyLayout = null!, dailyHeaderLayout = null!, dailyRowsLayout = null!, topLayout = null!;
     private Label titleLabel = null!, subtitleLabel = null!;
     private Label revenueTitle = null!, revenueValue = null!;
     private Label ordersTitle = null!, ordersValue = null!;
     private Label alertsTitle = null!, alertsValue = null!;
-    private Label chartTitle = null!, chartEmptyLabel = null!, topTitle = null!;
+    private Label dailyTitle = null!, dailySummaryLabel = null!, topTitle = null!;
     private Button refreshButton = null!;
-    private Chart revenueChart = null!;
+    private Label[] _dayDateLabels = null!;
+    private ProgressBar[] _dayProgressBars = null!;
+    private Label[] _dayValueLabels = null!;
     private DataGridView topProductsGrid = null!;
     private DataGridViewTextBoxColumn nameColumn = null!, qtyColumn = null!, amountColumn = null!;
 
@@ -39,17 +42,20 @@ public partial class DashboardPage
         metricsLayout = new TableLayoutPanel();
         bodyLayout = new TableLayoutPanel();
         revenueCard = new Panel(); ordersCard = new Panel(); alertsCard = new Panel();
-        chartCard = new Panel(); chartHost = new Panel(); topProductsCard = new Panel();
-        chartLayout = new TableLayoutPanel(); topLayout = new TableLayoutPanel();
+        dailyCard = new Panel(); topProductsCard = new Panel();
+        dailyLayout = new TableLayoutPanel();
+        dailyHeaderLayout = new TableLayoutPanel();
+        dailyRowsLayout = new TableLayoutPanel();
+        topLayout = new TableLayoutPanel();
         titleLabel = new Label(); subtitleLabel = new Label();
         revenueTitle = new Label(); revenueValue = new Label();
         ordersTitle = new Label(); ordersValue = new Label();
         alertsTitle = new Label(); alertsValue = new Label();
-        chartTitle = new Label(); chartEmptyLabel = new Label(); topTitle = new Label();
+        dailyTitle = new Label(); dailySummaryLabel = new Label(); topTitle = new Label();
         refreshButton = new Button();
-        revenueChart = new Chart();
-        var revenueArea = new ChartArea("RevenueArea");
-        var revenueSeries = new Series("Revenue");
+        _dayDateLabels = new Label[SevenDayCount];
+        _dayProgressBars = new ProgressBar[SevenDayCount];
+        _dayValueLabels = new Label[SevenDayCount];
         topProductsGrid = new DataGridView();
         nameColumn = new DataGridViewTextBoxColumn();
         qtyColumn = new DataGridViewTextBoxColumn();
@@ -61,12 +67,12 @@ public partial class DashboardPage
         headerLayout.SuspendLayout();
         metricsLayout.SuspendLayout();
         bodyLayout.SuspendLayout();
-        chartCard.SuspendLayout();
-        chartHost.SuspendLayout();
+        dailyCard.SuspendLayout();
+        dailyLayout.SuspendLayout();
+        dailyHeaderLayout.SuspendLayout();
+        dailyRowsLayout.SuspendLayout();
         topProductsCard.SuspendLayout();
-        chartLayout.SuspendLayout();
         topLayout.SuspendLayout();
-        ((ISupportInitialize)revenueChart).BeginInit();
         ((ISupportInitialize)topProductsGrid).BeginInit();
 
         rootPanel.Dock = DockStyle.Fill;
@@ -98,7 +104,7 @@ public partial class DashboardPage
         headerLayout.Controls.Add(subtitleLabel, 0, 1);
         headerLayout.SetColumnSpan(subtitleLabel, 2);
 
-        titleLabel.Text = "Tổng quan hôm nay";
+        titleLabel.Text = "Tổng quan kinh doanh";
         titleLabel.Dock = DockStyle.Fill;
         titleLabel.Margin = Padding.Empty;
         titleLabel.Font = AppTheme.Typography.SemiBoldFace(22F);
@@ -134,7 +140,7 @@ public partial class DashboardPage
 
         BuildSimpleCard(revenueCard, revenueTitle, revenueValue, "Doanh thu hôm nay", AppTheme.Colors.TealPrimary, new Padding(0, 0, 8, 0));
         BuildSimpleCard(ordersCard, ordersTitle, ordersValue, "Hóa đơn hôm nay", AppTheme.Colors.TextPrimary, new Padding(8, 0, 8, 0));
-        BuildSimpleCard(alertsCard, alertsTitle, alertsValue, "Mặt hàng sắp hết", AppTheme.Colors.TextPrimary, new Padding(8, 0, 0, 0));
+        BuildSimpleCard(alertsCard, alertsTitle, alertsValue, "Lợi nhuận hôm nay", AppTheme.Colors.Success, new Padding(8, 0, 0, 0));
 
         bodyLayout.Dock = DockStyle.Fill;
         bodyLayout.Margin = Padding.Empty;
@@ -143,70 +149,102 @@ public partial class DashboardPage
         bodyLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55F));
         bodyLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
         bodyLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        bodyLayout.Controls.Add(chartCard, 0, 0);
+        bodyLayout.Controls.Add(dailyCard, 0, 0);
         bodyLayout.Controls.Add(topProductsCard, 1, 0);
 
-        chartCard.Dock = DockStyle.Fill;
-        chartCard.Margin = new Padding(0, 0, 8, 0);
-        chartCard.Padding = new Padding(20, 16, 20, 16);
-        chartCard.BackColor = Color.White;
-        chartCard.Controls.Add(chartLayout);
+        // Khung bên trái: Báo cáo Doanh thu 7 ngày gần nhất bằng Label + ProgressBar chuẩn WinForms
+        dailyCard.Dock = DockStyle.Fill;
+        dailyCard.Margin = new Padding(0, 0, 8, 0);
+        dailyCard.Padding = new Padding(20, 16, 20, 16);
+        dailyCard.BackColor = Color.White;
+        dailyCard.Controls.Add(dailyLayout);
 
-        chartLayout.Dock = DockStyle.Fill;
-        chartLayout.ColumnCount = 1;
-        chartLayout.RowCount = 2;
-        chartLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        chartLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
-        chartLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        chartTitle.Text = "Doanh thu theo giờ (Hôm nay)";
-        chartTitle.Dock = DockStyle.Fill;
-        chartTitle.Font = AppTheme.Typography.SemiBoldFace(12F);
+        dailyLayout.Dock = DockStyle.Fill;
+        dailyLayout.ColumnCount = 1;
+        dailyLayout.RowCount = 2;
+        dailyLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        dailyLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
+        dailyLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
-        chartHost.Dock = DockStyle.Fill;
-        chartHost.BackColor = Color.White;
-        chartEmptyLabel.Text = "Chưa có doanh thu hôm nay";
-        chartEmptyLabel.Dock = DockStyle.Fill;
-        chartEmptyLabel.TextAlign = ContentAlignment.MiddleCenter;
-        chartEmptyLabel.ForeColor = AppTheme.Colors.TextMuted;
-        chartEmptyLabel.Visible = false;
+        dailyHeaderLayout.Dock = DockStyle.Fill;
+        dailyHeaderLayout.Margin = Padding.Empty;
+        dailyHeaderLayout.ColumnCount = 2;
+        dailyHeaderLayout.RowCount = 1;
+        dailyHeaderLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55F));
+        dailyHeaderLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
+        dailyHeaderLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
-        // Control Chart chuẩn của WinForms.DataVisualization (không dùng OnPaint tự vẽ).
-        revenueChart.Dock = DockStyle.Fill;
-        revenueChart.BackColor = Color.White;
-        revenueChart.BorderlineDashStyle = ChartDashStyle.NotSet;
-        revenueChart.TabStop = false;
-        revenueArea.BackColor = Color.White;
-        revenueArea.AxisX.LineColor = Color.FromArgb(220, 228, 223);
-        revenueArea.AxisX.MajorGrid.Enabled = false;
-        revenueArea.AxisX.MajorTickMark.Enabled = false;
-        revenueArea.AxisX.Interval = 3;
-        revenueArea.AxisX.LabelStyle.Font = AppTheme.Typography.Regular(8.5F);
-        revenueArea.AxisX.LabelStyle.ForeColor = AppTheme.Colors.TextMuted;
-        revenueArea.AxisY.Minimum = 0;
-        revenueArea.AxisY.Title = "Nghìn đồng";
-        revenueArea.AxisY.TitleFont = AppTheme.Typography.Regular(8.5F);
-        revenueArea.AxisY.TitleForeColor = AppTheme.Colors.TextMuted;
-        revenueArea.AxisY.LineColor = Color.Transparent;
-        revenueArea.AxisY.MajorTickMark.Enabled = false;
-        revenueArea.AxisY.MajorGrid.LineColor = Color.FromArgb(232, 238, 234);
-        revenueArea.AxisY.MajorGrid.LineDashStyle = ChartDashStyle.Dot;
-        revenueArea.AxisY.LabelStyle.Font = AppTheme.Typography.Regular(8.5F);
-        revenueArea.AxisY.LabelStyle.ForeColor = AppTheme.Colors.TextMuted;
-        revenueChart.ChartAreas.Add(revenueArea);
+        dailyTitle.Text = "Doanh thu 7 ngày gần nhất";
+        dailyTitle.Dock = DockStyle.Fill;
+        dailyTitle.Font = AppTheme.Typography.SemiBoldFace(12F);
+        dailyTitle.TextAlign = ContentAlignment.MiddleLeft;
 
-        revenueSeries.ChartArea = "RevenueArea";
-        revenueSeries.ChartType = SeriesChartType.Column;
-        revenueSeries.Color = AppTheme.Colors.TealPrimary;
-        revenueSeries.IsVisibleInLegend = false;
-        revenueSeries.CustomProperties = "PointWidth=0.6, MaxPixelPointWidth=28";
-        revenueChart.Series.Add(revenueSeries);
+        dailySummaryLabel.Text = "Tổng 7 ngày: —";
+        dailySummaryLabel.Dock = DockStyle.Fill;
+        dailySummaryLabel.Font = AppTheme.Typography.SemiBoldFace(9.5F);
+        dailySummaryLabel.ForeColor = AppTheme.Colors.TealPrimary;
+        dailySummaryLabel.TextAlign = ContentAlignment.MiddleRight;
 
-        chartHost.Controls.Add(chartEmptyLabel);
-        chartHost.Controls.Add(revenueChart);
+        dailyHeaderLayout.Controls.Add(dailyTitle, 0, 0);
+        dailyHeaderLayout.Controls.Add(dailySummaryLabel, 1, 0);
 
-        chartLayout.Controls.Add(chartTitle, 0, 0);
-        chartLayout.Controls.Add(chartHost, 0, 1);
+        dailyRowsLayout.Dock = DockStyle.Fill;
+        dailyRowsLayout.Margin = new Padding(0, 6, 0, 0);
+        dailyRowsLayout.ColumnCount = 3;
+        dailyRowsLayout.RowCount = SevenDayCount;
+        dailyRowsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 126F));
+        dailyRowsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        dailyRowsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 168F));
 
+        float rowPercent = 100F / SevenDayCount;
+        for (int i = 0; i < SevenDayCount; i++)
+        {
+            dailyRowsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, rowPercent));
+
+            var dateLbl = new Label
+            {
+                Text = "—",
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Margin = Padding.Empty,
+                Font = AppTheme.Typography.Regular(9.5F),
+                ForeColor = AppTheme.Colors.TextPrimary
+            };
+
+            var bar = new ProgressBar
+            {
+                Minimum = 0,
+                Maximum = 100,
+                Value = 0,
+                Height = 18,
+                Anchor = AnchorStyles.Left | AnchorStyles.Right,
+                Margin = new Padding(8, 0, 12, 0),
+                Style = ProgressBarStyle.Continuous
+            };
+
+            var valLbl = new Label
+            {
+                Text = "0đ (0 đơn)",
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleRight,
+                Margin = Padding.Empty,
+                Font = AppTheme.Typography.Regular(9.5F),
+                ForeColor = AppTheme.Colors.TextMuted
+            };
+
+            _dayDateLabels[i] = dateLbl;
+            _dayProgressBars[i] = bar;
+            _dayValueLabels[i] = valLbl;
+
+            dailyRowsLayout.Controls.Add(dateLbl, 0, i);
+            dailyRowsLayout.Controls.Add(bar, 1, i);
+            dailyRowsLayout.Controls.Add(valLbl, 2, i);
+        }
+
+        dailyLayout.Controls.Add(dailyHeaderLayout, 0, 0);
+        dailyLayout.Controls.Add(dailyRowsLayout, 0, 1);
+
+        // Khung bên phải: Top món bán chạy hôm nay
         topProductsCard.Dock = DockStyle.Fill;
         topProductsCard.Margin = new Padding(8, 0, 0, 0);
         topProductsCard.Padding = new Padding(20, 16, 20, 16);
@@ -217,10 +255,11 @@ public partial class DashboardPage
         topLayout.ColumnCount = 1;
         topLayout.RowCount = 2;
         topLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        topLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
+        topLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
         topLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         topTitle.Text = "Món bán chạy hôm nay";
         topTitle.Dock = DockStyle.Fill;
+        topTitle.TextAlign = ContentAlignment.MiddleLeft;
         topTitle.Font = AppTheme.Typography.SemiBoldFace(12F);
         topLayout.Controls.Add(topTitle, 0, 0);
         topLayout.Controls.Add(topProductsGrid, 0, 1);
@@ -299,13 +338,13 @@ public partial class DashboardPage
         Name = "DashboardPage";
         Controls.Add(rootPanel);
 
-        ((ISupportInitialize)revenueChart).EndInit();
         ((ISupportInitialize)topProductsGrid).EndInit();
         topLayout.ResumeLayout(false);
-        chartHost.ResumeLayout(false);
-        chartLayout.ResumeLayout(false);
+        dailyRowsLayout.ResumeLayout(false);
+        dailyHeaderLayout.ResumeLayout(false);
+        dailyLayout.ResumeLayout(false);
         topProductsCard.ResumeLayout(false);
-        chartCard.ResumeLayout(false);
+        dailyCard.ResumeLayout(false);
         bodyLayout.ResumeLayout(false);
         metricsLayout.ResumeLayout(false);
         headerLayout.ResumeLayout(false);

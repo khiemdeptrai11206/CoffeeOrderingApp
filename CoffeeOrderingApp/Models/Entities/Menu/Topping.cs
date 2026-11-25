@@ -15,9 +15,6 @@ public class Topping
     [Precision(18, 2)]
     public decimal PurchasePrice { get; set; }
 
-    public int Stock { get; set; }
-    public int MinimumStock { get; set; }
-
     public bool IsAvailable { get; set; }
     public bool IsDeleted { get; set; }
 

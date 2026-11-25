@@ -86,39 +86,12 @@ public sealed class AdminInvoiceService
 
         var order = await db.Orders
             .Include(o => o.OrderTables).ThenInclude(ot => ot.Table)
-            .Include(o => o.OrderDetails).ThenInclude(d => d.Toppings)
             .FirstOrDefaultAsync(o => o.Id == orderId, cancellationToken);
 
         if (order == null)
             return (false, "Không tìm thấy hóa đơn cần hủy.");
         if (order.Status != AppEnum.OrderStatus.Unpaid)
             return (false, "Chỉ có thể hủy hóa đơn chưa thanh toán.");
-
-        // Hoàn lại tồn kho sản phẩm và topping khi hủy đơn chưa thanh toán.
-        var productQty = order.OrderDetails
-            .GroupBy(d => d.ProductId)
-            .ToDictionary(g => g.Key, g => g.Sum(x => x.Quantity));
-        if (productQty.Count > 0)
-        {
-            var products = await db.Products
-                .Where(p => productQty.Keys.Contains(p.Id))
-                .ToListAsync(cancellationToken);
-            foreach (var p in products)
-                p.Stock += productQty[p.Id];
-        }
-
-        var toppingQty = order.OrderDetails
-            .SelectMany(d => d.Toppings)
-            .GroupBy(t => t.ToppingId)
-            .ToDictionary(g => g.Key, g => g.Sum(x => x.Quantity));
-        if (toppingQty.Count > 0)
-        {
-            var toppings = await db.Toppings
-                .Where(t => toppingQty.Keys.Contains(t.Id))
-                .ToListAsync(cancellationToken);
-            foreach (var t in toppings)
-                t.Stock += toppingQty[t.Id];
-        }
 
         order.Status = AppEnum.OrderStatus.Cancelled;
         order.UpdatedAt = DateTime.Now;

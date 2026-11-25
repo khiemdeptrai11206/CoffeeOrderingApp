@@ -2,16 +2,16 @@ using CoffeeOrderingApp.Utils;
 
 namespace CoffeeOrderingApp.Views.Admin.Controls;
 
-public enum AdminSection { Overview, Inventory, StockAlerts, Invoices, Reports }
+public enum AdminSection { Overview, Inventory, Invoices, Reports, Users }
 
 public partial class AdminNavigation : UserControl
 {
     private AdminSection _section;
     public event EventHandler? OverviewRequested;
     public event EventHandler? InventoryRequested;
-    public event EventHandler? StockAlertsRequested;
     public event EventHandler? InvoicesRequested;
     public event EventHandler? ReportsRequested;
+    public event EventHandler? UsersRequested;
 
     public AdminNavigation()
     {
@@ -35,9 +35,9 @@ public partial class AdminNavigation : UserControl
             _section = value;
             SetSelected(overviewButton, value == AdminSection.Overview);
             SetSelected(inventoryButton, value == AdminSection.Inventory);
-            SetSelected(warningButton, value == AdminSection.StockAlerts);
             SetSelected(invoicesButton, value == AdminSection.Invoices);
             SetSelected(reportsButton, value == AdminSection.Reports);
+            SetSelected(usersButton, value == AdminSection.Users);
         }
     }
 
@@ -54,7 +54,7 @@ public partial class AdminNavigation : UserControl
 
     private void OverviewButton_Click(object? sender, EventArgs e) => OverviewRequested?.Invoke(this, e);
     private void InventoryButton_Click(object? sender, EventArgs e) => InventoryRequested?.Invoke(this, e);
-    private void WarningButton_Click(object? sender, EventArgs e) => StockAlertsRequested?.Invoke(this, e);
     private void InvoicesButton_Click(object? sender, EventArgs e) => InvoicesRequested?.Invoke(this, e);
     private void ReportsButton_Click(object? sender, EventArgs e) => ReportsRequested?.Invoke(this, e);
+    private void UsersButton_Click(object? sender, EventArgs e) => UsersRequested?.Invoke(this, e);
 }

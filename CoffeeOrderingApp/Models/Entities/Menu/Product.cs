@@ -16,9 +16,6 @@ public class Product
     [Precision(18, 2)]
     public decimal PurchasePrice { get; set; }
 
-    public int Stock { get; set; }
-    public int MinimumStock { get; set; }
-
     public string? Image { get; set; }
     public string? Description { get; set; }
     public bool IsAvailable { get; set; }

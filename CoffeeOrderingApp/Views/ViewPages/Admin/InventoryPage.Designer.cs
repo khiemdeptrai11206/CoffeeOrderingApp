@@ -16,8 +16,8 @@ partial class InventoryPage
     private TextBox searchTextBox = null!;
     private ComboBox categoryComboBox = null!;
     private DataGridView inventoryGrid = null!;
-    private DataGridViewTextBoxColumn nameColumn = null!, categoryColumn = null!;
-    private DataGridViewTextBoxColumn purchasePriceColumn = null!, salePriceColumn = null!, stockColumn = null!;
+    private DataGridViewTextBoxColumn nameColumn = null!, categoryColumn = null!, unitColumn = null!;
+    private DataGridViewTextBoxColumn purchasePriceColumn = null!, salePriceColumn = null!;
     private DataGridViewButtonColumn editColumn = null!, deleteColumn = null!;
 
     protected override void Dispose(bool disposing)
@@ -45,9 +45,9 @@ partial class InventoryPage
         inventoryGrid = new DataGridView();
         nameColumn = new DataGridViewTextBoxColumn();
         categoryColumn = new DataGridViewTextBoxColumn();
+        unitColumn = new DataGridViewTextBoxColumn();
         purchasePriceColumn = new DataGridViewTextBoxColumn();
         salePriceColumn = new DataGridViewTextBoxColumn();
-        stockColumn = new DataGridViewTextBoxColumn();
         editColumn = new DataGridViewButtonColumn();
         deleteColumn = new DataGridViewButtonColumn();
 
@@ -87,7 +87,7 @@ partial class InventoryPage
         headerLayout.Controls.Add(subtitleLabel, 0, 1);
         headerLayout.SetColumnSpan(subtitleLabel, 2);
 
-        titleLabel.Text = "Hàng hóa & tồn kho";
+        titleLabel.Text = "Quản lý hàng hóa";
         titleLabel.UseMnemonic = false;
         titleLabel.Dock = DockStyle.Fill;
         titleLabel.Margin = Padding.Empty;
@@ -236,19 +236,23 @@ partial class InventoryPage
         inventoryGrid.ColumnHeadersDefaultCellStyle = headerStyle;
         inventoryGrid.DefaultCellStyle = bodyStyle;
         inventoryGrid.RowTemplate.Height = 52;
-        inventoryGrid.CellFormatting += InventoryGrid_CellFormatting;
-        inventoryGrid.CellContentClick += InventoryGrid_CellContentClick;
+        inventoryGrid.CellClick += InventoryGrid_CellClick;
 
         nameColumn.HeaderText = "Mặt hàng";
-        nameColumn.FillWeight = 32F;
+        nameColumn.FillWeight = 34F;
         nameColumn.MinimumWidth = 150;
         nameColumn.DefaultCellStyle = new DataGridViewCellStyle { Font = AppTheme.Typography.SemiBoldFace(10F) };
 
         categoryColumn.HeaderText = "Danh mục";
-        categoryColumn.FillWeight = 16F;
-        categoryColumn.MinimumWidth = 100;
+        categoryColumn.FillWeight = 18F;
+        categoryColumn.MinimumWidth = 105;
 
-        purchasePriceColumn.HeaderText = "Giá nhập";
+        unitColumn.HeaderText = "Đơn vị";
+        unitColumn.FillWeight = 12F;
+        unitColumn.MinimumWidth = 75;
+        unitColumn.DefaultCellStyle = centerStyle;
+
+        purchasePriceColumn.HeaderText = "Giá vốn";
         purchasePriceColumn.FillWeight = 15F;
         purchasePriceColumn.MinimumWidth = 95;
         purchasePriceColumn.DefaultCellStyle = moneyStyle;
@@ -257,11 +261,6 @@ partial class InventoryPage
         salePriceColumn.FillWeight = 15F;
         salePriceColumn.MinimumWidth = 95;
         salePriceColumn.DefaultCellStyle = saleStyle;
-
-        stockColumn.HeaderText = "Tồn / Tối thiểu";
-        stockColumn.FillWeight = 16F;
-        stockColumn.MinimumWidth = 110;
-        stockColumn.DefaultCellStyle = centerStyle;
 
         editColumn.HeaderText = "Sửa";
         editColumn.Text = "Sửa";
@@ -280,7 +279,7 @@ partial class InventoryPage
         deleteColumn.DefaultCellStyle = deleteBtnStyle;
 
         inventoryGrid.Columns.AddRange(
-            nameColumn, categoryColumn, purchasePriceColumn, salePriceColumn, stockColumn, editColumn, deleteColumn);
+            nameColumn, categoryColumn, unitColumn, purchasePriceColumn, salePriceColumn, editColumn, deleteColumn);
 
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;

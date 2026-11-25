@@ -4,12 +4,14 @@ public enum DashboardPeriod { Day, Month, Year }
 
 public sealed record DashboardProductDto(int ProductId, string Name, int Quantity, decimal Revenue);
 
+public sealed record DailyRevenueItemDto(DateTime Date, int OrderCount, decimal Revenue);
+
 public sealed record DashboardOverviewDto(
     DateTime Today,
     decimal TodayRevenue,
     int TodayOrders,
-    int LowStockCount,
-    decimal[] HourlyRevenue,
+    decimal TodayProfit,
+    IReadOnlyList<DailyRevenueItemDto> LastSevenDaysRevenue,
     IReadOnlyList<DashboardProductDto> TopProducts);
 
 public sealed record ReportItemRowDto(

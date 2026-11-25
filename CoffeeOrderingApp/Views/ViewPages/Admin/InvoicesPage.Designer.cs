@@ -16,8 +16,7 @@ partial class InvoicesPage
     private ComboBox statusComboBox = null!;
     private DataGridView invoicesGrid = null!;
     private DataGridViewTextBoxColumn codeColumn = null!, timeColumn = null!, tableColumn = null!;
-    private DataGridViewTextBoxColumn totalPriceColumn = null!, statusColumn = null!;
-    private DataGridViewButtonColumn detailColumn = null!;
+    private DataGridViewTextBoxColumn paymentColumn = null!, totalPriceColumn = null!, statusColumn = null!;
 
     protected override void Dispose(bool disposing)
     {
@@ -43,9 +42,9 @@ partial class InvoicesPage
         codeColumn = new DataGridViewTextBoxColumn();
         timeColumn = new DataGridViewTextBoxColumn();
         tableColumn = new DataGridViewTextBoxColumn();
+        paymentColumn = new DataGridViewTextBoxColumn();
         totalPriceColumn = new DataGridViewTextBoxColumn();
         statusColumn = new DataGridViewTextBoxColumn();
-        detailColumn = new DataGridViewButtonColumn();
 
         SuspendLayout();
         rootPanel.SuspendLayout();
@@ -183,14 +182,6 @@ partial class InvoicesPage
             Font = AppTheme.Typography.SemiBoldFace(10F)
         };
         var centerStyle = new DataGridViewCellStyle { Alignment = DataGridViewContentAlignment.MiddleCenter };
-        var buttonStyle = new DataGridViewCellStyle
-        {
-            ForeColor = AppTheme.Colors.TealPrimary,
-            SelectionForeColor = AppTheme.Colors.TealPrimary,
-            Alignment = DataGridViewContentAlignment.MiddleCenter,
-            Font = AppTheme.Typography.SemiBoldFace(9.5F),
-            Padding = new Padding(8, 10, 8, 10)
-        };
 
         invoicesGrid.Dock = DockStyle.Fill;
         invoicesGrid.BackgroundColor = Color.White;
@@ -227,26 +218,23 @@ partial class InvoicesPage
         tableColumn.FillWeight = 22F;
         tableColumn.MinimumWidth = 120;
 
+        paymentColumn.HeaderText = "Thanh toán";
+        paymentColumn.FillWeight = 15F;
+        paymentColumn.MinimumWidth = 100;
+        paymentColumn.DefaultCellStyle = centerStyle;
+
         totalPriceColumn.HeaderText = "Tổng tiền";
-        totalPriceColumn.FillWeight = 17F;
+        totalPriceColumn.FillWeight = 18F;
         totalPriceColumn.MinimumWidth = 105;
         totalPriceColumn.DefaultCellStyle = moneyStyle;
 
         statusColumn.HeaderText = "Trạng thái";
-        statusColumn.FillWeight = 14F;
+        statusColumn.FillWeight = 16F;
         statusColumn.MinimumWidth = 105;
         statusColumn.DefaultCellStyle = centerStyle;
 
-        detailColumn.HeaderText = "Chi tiết";
-        detailColumn.Text = "Xem";
-        detailColumn.UseColumnTextForButtonValue = true;
-        detailColumn.FillWeight = 10F;
-        detailColumn.MinimumWidth = 80;
-        detailColumn.FlatStyle = FlatStyle.Flat;
-        detailColumn.DefaultCellStyle = buttonStyle;
-
         invoicesGrid.Columns.AddRange(
-            codeColumn, timeColumn, tableColumn, totalPriceColumn, statusColumn, detailColumn);
+            codeColumn, timeColumn, tableColumn, paymentColumn, totalPriceColumn, statusColumn);
 
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;

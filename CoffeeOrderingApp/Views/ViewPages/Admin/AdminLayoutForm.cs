@@ -9,9 +9,9 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
 {
     private readonly DashboardPresenter _dashboardPresenter;
     private readonly InventoryPresenter _inventoryPresenter;
-    private readonly StockAlertsPresenter _stockAlertsPresenter;
     private readonly InvoicesPresenter _invoicesPresenter;
     private readonly ReportsPresenter _reportsPresenter;
+    private readonly UserStatsPresenter _userStatsPresenter;
     private readonly AdminLayoutPresenter _layoutPresenter;
     private bool _isLoggingOut, _viewClosed;
 
@@ -28,9 +28,9 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
         var inventoryService = new InventoryService();
         _dashboardPresenter = new DashboardPresenter(dashboardPage, dashboardService);
         _inventoryPresenter = new InventoryPresenter(inventoryPage, inventoryService);
-        _stockAlertsPresenter = new StockAlertsPresenter(stockAlertsPage, inventoryService);
         _invoicesPresenter = new InvoicesPresenter(invoicesPage, new AdminInvoiceService());
         _reportsPresenter = new ReportsPresenter(reportsPage, dashboardService);
+        _userStatsPresenter = new UserStatsPresenter(userStatsPage, new UserStatsService());
         _layoutPresenter = new AdminLayoutPresenter(this, new AuthService());
         _layoutPresenter.LoadProfile();
 
@@ -40,25 +40,6 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
             if (!_viewClosed)
             {
                 dashboardPage.Reload();
-                stockAlertsPage.Reload();
-                reportsPage.Reload();
-            }
-        };
-        _stockAlertsPresenter.StockUpdated += (_, _) =>
-        {
-            if (!_viewClosed)
-            {
-                inventoryPage.Reload();
-                dashboardPage.Reload();
-            }
-        };
-        _invoicesPresenter.OrdersChanged += (_, _) =>
-        {
-            if (!_viewClosed)
-            {
-                dashboardPage.Reload();
-                inventoryPage.Reload();
-                stockAlertsPage.Reload();
                 reportsPage.Reload();
             }
         };
@@ -89,14 +70,6 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
         inventoryPage.EnsureLoaded();
     }
 
-    private void ShowStockAlertsPage()
-    {
-        if (_isLoggingOut || _viewClosed) return;
-        NavigateTo(stockAlertsPage);
-        adminNavigation.Section = AdminSection.StockAlerts;
-        stockAlertsPage.EnsureLoaded();
-    }
-
     private void ShowInvoicesPage()
     {
         if (_isLoggingOut || _viewClosed) return;
@@ -113,6 +86,14 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
         reportsPage.EnsureLoaded();
     }
 
+    private void ShowUserStatsPage()
+    {
+        if (_isLoggingOut || _viewClosed) return;
+        NavigateTo(userStatsPage);
+        adminNavigation.Section = AdminSection.Users;
+        userStatsPage.EnsureLoaded();
+    }
+
     private void NavigateTo(UserControl page)
     {
         // Chỉ đổi nội dung ở giữa; các trang không bị tạo lại hoặc gỡ khỏi Form.
@@ -123,9 +104,9 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
             page.BringToFront();
             dashboardPage.Visible = page == dashboardPage;
             inventoryPage.Visible = page == inventoryPage;
-            stockAlertsPage.Visible = page == stockAlertsPage;
             invoicesPage.Visible = page == invoicesPage;
             reportsPage.Visible = page == reportsPage;
+            userStatsPage.Visible = page == userStatsPage;
         }
         finally
         {
@@ -153,18 +134,18 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
         _viewClosed = true;
         _dashboardPresenter.Dispose();
         _inventoryPresenter.Dispose();
-        _stockAlertsPresenter.Dispose();
         _invoicesPresenter.Dispose();
         _reportsPresenter.Dispose();
+        _userStatsPresenter.Dispose();
         _layoutPresenter.Dispose();
         ViewClosed?.Invoke(this, EventArgs.Empty);
     }
 
     private void AdminNavigation_OverviewRequested(object? sender, EventArgs e) => ShowDashboardPage();
     private void AdminNavigation_InventoryRequested(object? sender, EventArgs e) => ShowInventoryPage();
-    private void AdminNavigation_StockAlertsRequested(object? sender, EventArgs e) => ShowStockAlertsPage();
     private void AdminNavigation_InvoicesRequested(object? sender, EventArgs e) => ShowInvoicesPage();
     private void AdminNavigation_ReportsRequested(object? sender, EventArgs e) => ShowReportsPage();
+    private void AdminNavigation_UsersRequested(object? sender, EventArgs e) => ShowUserStatsPage();
     private void AccountBar_LogoutRequested(object? sender, EventArgs e)
     {
         if (!_isLoggingOut && !_viewClosed) LogoutRequested?.Invoke(this, e);

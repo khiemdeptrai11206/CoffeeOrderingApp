@@ -9,25 +9,59 @@ public sealed class DashboardService
 {
     public DashboardOverviewDto LoadTodayOverview(DateTime today)
     {
-        DateTime start = today.Date;
-        DateTime end = start.AddDays(1);
+        DateTime todayStart = today.Date;
+        DateTime sevenDaysStart = todayStart.AddDays(-6);
+        DateTime tomorrowStart = todayStart.AddDays(1);
 
         using var db = new AppDbContext();
-        var orders = db.Orders.AsNoTracking()
-            .Where(o => o.Status == AppEnum.OrderStatus.Paid && o.CreatedAt >= start && o.CreatedAt < end)
+
+        var recentOrders = db.Orders.AsNoTracking()
+            .Where(o => o.Status == AppEnum.OrderStatus.Paid
+                && o.CreatedAt >= sevenDaysStart
+                && o.CreatedAt < tomorrowStart)
             .Select(o => new { o.CreatedAt, o.TotalPrice })
             .ToList();
 
-        decimal[] hourly = new decimal[24];
-        foreach (var order in orders)
+        var todayOrders = recentOrders.Where(o => o.CreatedAt >= todayStart).ToList();
+        decimal todayRevenue = todayOrders.Sum(o => o.TotalPrice);
+
+        var ordersByDate = recentOrders
+            .GroupBy(o => o.CreatedAt.Date)
+            .ToDictionary(g => g.Key, g => (Count: g.Count(), Revenue: g.Sum(x => x.TotalPrice)));
+
+        var lastSevenDays = Enumerable.Range(0, 7)
+            .Select(offset =>
+            {
+                DateTime date = todayStart.AddDays(-offset);
+                var stat = ordersByDate.GetValueOrDefault(date);
+                return new DailyRevenueItemDto(date, stat.Count, stat.Revenue);
+            })
+            .ToList();
+
+        var todayDetails = db.OrderDetails.AsNoTracking()
+            .Where(d => d.Order.Status == AppEnum.OrderStatus.Paid
+                && d.Order.CreatedAt >= todayStart
+                && d.Order.CreatedAt < tomorrowStart)
+            .Select(d => new
+            {
+                d.ProductId,
+                ProductName = d.Product.Name,
+                ProductCost = d.Product.PurchasePrice,
+                d.Quantity,
+                d.UnitPrice,
+                ToppingCost = d.Toppings.Select(t => new { t.Quantity, Cost = t.Topping.PurchasePrice }).ToList()
+            })
+            .ToList();
+
+        decimal todayCost = 0m;
+        foreach (var d in todayDetails)
         {
-            hourly[Math.Clamp(order.CreatedAt.Hour, 0, 23)] += order.TotalPrice;
+            todayCost += d.Quantity * d.ProductCost;
+            foreach (var t in d.ToppingCost)
+                todayCost += t.Quantity * t.Cost;
         }
 
-        var topProducts = db.OrderDetails.AsNoTracking()
-            .Where(d => d.Order.Status == AppEnum.OrderStatus.Paid && d.Order.CreatedAt >= start && d.Order.CreatedAt < end)
-            .Select(d => new { d.ProductId, ProductName = d.Product.Name, d.Quantity, d.UnitPrice })
-            .ToList()
+        var topProducts = todayDetails
             .GroupBy(d => new { d.ProductId, d.ProductName })
             .Select(g => new DashboardProductDto(
                 g.Key.ProductId,
@@ -39,15 +73,12 @@ public sealed class DashboardService
             .Take(5)
             .ToList();
 
-        int lowStock = db.Products.AsNoTracking().Count(p => !p.IsDeleted && p.Stock <= p.MinimumStock)
-            + db.Toppings.AsNoTracking().Count(t => !t.IsDeleted && t.Stock <= t.MinimumStock);
-
         return new DashboardOverviewDto(
-            start,
-            orders.Sum(o => o.TotalPrice),
-            orders.Count,
-            lowStock,
-            hourly,
+            todayStart,
+            todayRevenue,
+            todayOrders.Count,
+            todayRevenue - todayCost,
+            lastSevenDays,
             topProducts);
     }
 

@@ -41,13 +41,13 @@ public partial class DashboardPage : UserControl, IDashboardView
 
     public void ShowOverview(DashboardOverviewDto data)
     {
-        subtitleLabel.Text = $"Tình hình kinh doanh ngày {data.Today:dd/MM/yyyy}";
+        subtitleLabel.Text = $"Cập nhật ngày {data.Today:dd/MM/yyyy}";
         revenueValue.Text = data.TodayRevenue.ToString("N0", Vietnamese) + "đ";
         ordersValue.Text = data.TodayOrders.ToString("N0", Vietnamese);
-        alertsValue.Text = data.LowStockCount.ToString("N0", Vietnamese);
-        alertsValue.ForeColor = data.LowStockCount > 0 ? AppTheme.Colors.RedAccent : AppTheme.Colors.Success;
+        alertsValue.Text = data.TodayProfit.ToString("N0", Vietnamese) + "đ";
+        alertsValue.ForeColor = data.TodayProfit >= 0 ? AppTheme.Colors.Success : AppTheme.Colors.Danger;
 
-        BindHourlyChart(data.HourlyRevenue);
+        BindSevenDaysRevenue(data.LastSevenDaysRevenue, data.Today);
 
         topProductsGrid.Rows.Clear();
         foreach (var p in data.TopProducts)
@@ -57,28 +57,48 @@ public partial class DashboardPage : UserControl, IDashboardView
         topProductsGrid.ClearSelection();
     }
 
-    private void BindHourlyChart(decimal[] hourlyRevenue)
+    private void BindSevenDaysRevenue(IReadOnlyList<DailyRevenueItemDto> days, DateTime today)
     {
-        var series = revenueChart.Series["Revenue"];
-        series.Points.Clear();
+        decimal totalWeekRevenue = days.Sum(d => d.Revenue);
+        decimal maxRevenue = days.Count == 0 ? 0m : days.Max(d => d.Revenue);
+        dailySummaryLabel.Text = $"Tổng 7 ngày: {totalWeekRevenue.ToString("N0", Vietnamese)}đ";
 
-        decimal maxVal = hourlyRevenue.Length == 0 ? 0m : hourlyRevenue.Max();
-        bool hasRevenue = maxVal > 0m;
-
-        chartEmptyLabel.Visible = !hasRevenue;
-        revenueChart.Visible = hasRevenue;
-        if (!hasRevenue) return;
-
-        decimal unit = maxVal >= 1_000_000m ? 1_000_000m : 1000m;
-        var area = revenueChart.ChartAreas["RevenueArea"];
-        area.AxisY.Title = unit == 1_000_000m ? "Triệu đồng" : "Nghìn đồng";
-
-        for (int hour = 0; hour < Math.Min(24, hourlyRevenue.Length); hour++)
+        for (int i = 0; i < SevenDayCount; i++)
         {
-            int idx = series.Points.AddXY($"{hour:00}:00", (double)(hourlyRevenue[hour] / unit));
-            series.Points[idx].ToolTip = $"{hour:00}:00 — {hourlyRevenue[hour].ToString("N0", Vietnamese)}đ";
+            if (i >= days.Count)
+            {
+                _dayDateLabels[i].Text = "—";
+                _dayProgressBars[i].Value = 0;
+                _dayValueLabels[i].Text = "0đ (0 đơn)";
+                continue;
+            }
+
+            var item = days[i];
+            bool isToday = item.Date.Date == today.Date;
+
+            _dayDateLabels[i].Text = isToday
+                ? $"{item.Date:dd/MM} (Hôm nay)"
+                : item.Date.ToString("ddd, dd/MM", Vietnamese);
+            _dayDateLabels[i].Font = isToday
+                ? AppTheme.Typography.SemiBoldFace(9.5F)
+                : AppTheme.Typography.Regular(9.5F);
+            _dayDateLabels[i].ForeColor = isToday
+                ? AppTheme.Colors.TealPrimary
+                : AppTheme.Colors.TextPrimary;
+
+            int percent = maxRevenue <= 0m
+                ? 0
+                : Math.Clamp((int)Math.Round(item.Revenue / maxRevenue * 100m), 0, 100);
+            _dayProgressBars[i].Value = percent;
+
+            _dayValueLabels[i].Text = $"{item.Revenue.ToString("N0", Vietnamese)}đ ({item.OrderCount} đơn)";
+            _dayValueLabels[i].Font = item.Revenue > 0m
+                ? AppTheme.Typography.SemiBoldFace(9.5F)
+                : AppTheme.Typography.Regular(9.5F);
+            _dayValueLabels[i].ForeColor = item.Revenue > 0m
+                ? AppTheme.Colors.TealPrimary
+                : AppTheme.Colors.TextMuted;
         }
-        area.RecalculateAxesScale();
     }
 
     public void ShowErrorMessage(string message) => MessageBox.Show(

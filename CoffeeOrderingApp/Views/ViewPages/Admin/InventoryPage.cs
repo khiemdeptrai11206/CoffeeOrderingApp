@@ -60,7 +60,8 @@ public partial class InventoryPage : UserControl, IInventoryView
             var categories = new List<InventoryCategoryDto> { new(null, "Tất cả danh mục") };
             categories.AddRange(data.Categories);
             categoryComboBox.DisplayMember = nameof(InventoryCategoryDto.Name);
-            categoryComboBox.DataSource = categories;
+            categoryComboBox.Items.Clear();
+            categoryComboBox.Items.AddRange(categories.Cast<object>().ToArray());
             categoryComboBox.SelectedIndex = Math.Max(0, categories.FindIndex(c => c.Id == selectedCategory));
         }
         finally
@@ -142,37 +143,20 @@ public partial class InventoryPage : UserControl, IInventoryView
             int idx = inventoryGrid.Rows.Add(
                 item.Name,
                 item.CategoryName,
+                item.Unit ?? "Ly",
                 item.PurchasePrice ?? 0m,
                 item.SalePrice,
-                $"{item.Stock ?? 0} / {item.MinimumStock ?? 0} {item.Unit}",
                 "Sửa",
                 "Xóa");
             inventoryGrid.Rows[idx].Tag = item;
         }
         inventoryGrid.ClearSelection();
 
-        int lowCount = _items.Count(i => (i.Stock ?? 0) <= (i.MinimumStock ?? 0));
         subtitleLabel.ForeColor = AppTheme.Colors.TextMuted;
-        subtitleLabel.Text = lowCount > 0
-            ? $"Hiển thị {visibleItems.Count}/{_items.Count} mặt hàng · {lowCount} mặt hàng sắp hết"
-            : $"Hiển thị {visibleItems.Count}/{_items.Count} mặt hàng · Đủ tồn kho";
+        subtitleLabel.Text = $"Hiển thị {visibleItems.Count}/{_items.Count} mặt hàng trong thực đơn";
     }
 
-    private void InventoryGrid_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
-    {
-        if (e.RowIndex < 0 || e.ColumnIndex != stockColumn.Index) return;
-        if (inventoryGrid.Rows[e.RowIndex].Tag is not InventoryItemDto item) return;
-
-        bool lowStock = (item.Stock ?? 0) <= (item.MinimumStock ?? 0);
-        if (lowStock)
-        {
-            e.CellStyle.ForeColor = AppTheme.Colors.RedAccent;
-            e.CellStyle.SelectionForeColor = AppTheme.Colors.RedAccent;
-            e.CellStyle.Font = AppTheme.Typography.SemiBoldFace(9.5F);
-        }
-    }
-
-    private void InventoryGrid_CellContentClick(object? sender, DataGridViewCellEventArgs e)
+    private void InventoryGrid_CellClick(object? sender, DataGridViewCellEventArgs e)
     {
         if (_loading || e.RowIndex < 0 || e.RowIndex >= inventoryGrid.Rows.Count) return;
         if (inventoryGrid.Rows[e.RowIndex].Tag is not InventoryItemDto item) return;

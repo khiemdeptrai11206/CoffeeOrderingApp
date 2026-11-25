@@ -11,8 +11,6 @@ public partial class InvoicesPage : UserControl, IInvoicesView
     private bool _activated, _loading, _viewClosed;
 
     public event EventHandler? LoadRequested;
-    public event EventHandler<(int OrderId, AppEnum.PaymentMethod Method)>? MarkPaidRequested;
-    public event EventHandler<int>? CancelOrderRequested;
     public event EventHandler? ViewClosed;
 
     public InvoicesPage()
@@ -28,8 +26,6 @@ public partial class InvoicesPage : UserControl, IInvoicesView
         statusComboBox.SelectedIndexChanged += (_, _) => ApplyClientFilters();
 
         invoicesGrid.CellFormatting += InvoicesGrid_CellFormatting;
-        invoicesGrid.CellContentClick += InvoicesGrid_CellContentClick;
-        invoicesGrid.CellDoubleClick += InvoicesGrid_CellDoubleClick;
         Disposed += NotifyViewClosed;
     }
 
@@ -119,9 +115,9 @@ public partial class InvoicesPage : UserControl, IInvoicesView
                 inv.Code,
                 inv.CreatedAt.ToString("dd/MM/yyyy HH:mm"),
                 inv.TablesOrType,
+                inv.PaymentMethodText,
                 inv.TotalPrice,
-                inv.StatusText,
-                "Xem");
+                inv.StatusText);
             invoicesGrid.Rows[rowIdx].Tag = inv;
         }
         invoicesGrid.ClearSelection();
@@ -147,43 +143,6 @@ public partial class InvoicesPage : UserControl, IInvoicesView
         };
         e.CellStyle.SelectionForeColor = e.CellStyle.ForeColor;
         e.CellStyle.Font = AppTheme.Typography.SemiBoldFace(9.5F);
-    }
-
-    private void InvoicesGrid_CellContentClick(object? sender, DataGridViewCellEventArgs e)
-    {
-        if (_loading || e.RowIndex < 0 || e.RowIndex >= invoicesGrid.Rows.Count) return;
-        if (e.ColumnIndex != detailColumn.Index) return;
-        if (invoicesGrid.Rows[e.RowIndex].Tag is AdminInvoiceRowDto inv)
-            OpenInvoiceDetail(inv);
-    }
-
-    private void InvoicesGrid_CellDoubleClick(object? sender, DataGridViewCellEventArgs e)
-    {
-        if (_loading || e.RowIndex < 0 || e.RowIndex >= invoicesGrid.Rows.Count) return;
-        if (invoicesGrid.Rows[e.RowIndex].Tag is AdminInvoiceRowDto inv)
-            OpenInvoiceDetail(inv);
-    }
-
-    private void OpenInvoiceDetail(AdminInvoiceRowDto inv)
-    {
-        using var dialog = new InvoiceDetailDialog(inv);
-        if (dialog.ShowDialog(FindForm() ?? (IWin32Window)this) != DialogResult.OK) return;
-
-        if (dialog.SelectedAction == InvoiceDialogAction.MarkPaid)
-        {
-            MarkPaidRequested?.Invoke(this, (inv.OrderId, AppEnum.PaymentMethod.Cash));
-        }
-        else if (dialog.SelectedAction == InvoiceDialogAction.CancelOrder)
-        {
-            var confirm = MessageBox.Show(
-                FindForm() ?? (IWin32Window)this,
-                $"Bạn có chắc chắn muốn hủy hóa đơn {inv.Code}?",
-                "Xác nhận hủy",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
-            if (confirm == DialogResult.Yes)
-                CancelOrderRequested?.Invoke(this, inv.OrderId);
-        }
     }
 
     private void NotifyViewClosed(object? sender, EventArgs e)

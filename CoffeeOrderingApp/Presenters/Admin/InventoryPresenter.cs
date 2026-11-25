@@ -60,7 +60,31 @@ public sealed class InventoryPresenter : IDisposable
 
         var request = _view.ShowItemDialog(_categories, existing: null);
         if (request == null) return;
-        await ExecuteSaveAsync(request);
+
+        _isMutating = true;
+        try
+        {
+            var (success, message) = await _service.AddAsync(request, _lifetime.Token);
+            if (_disposed) return;
+            if (!success)
+            {
+                _view.ShowFeedbackMessage(message, isError: true);
+                return;
+            }
+            await LoadAsync();
+            InventoryChanged?.Invoke(this, EventArgs.Empty);
+            _view.ShowFeedbackMessage(message, isError: false);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Trace.TraceError("Inventory add failed: {0}", ex);
+            if (!_disposed)
+                _view.ShowFeedbackMessage("Không thể thêm mặt hàng. Vui lòng thử lại.", isError: true);
+        }
+        finally
+        {
+            _isMutating = false;
+        }
     }
 
     private async void OnEditRequested(object? sender, InventoryItemDto item)
@@ -68,7 +92,31 @@ public sealed class InventoryPresenter : IDisposable
         if (_disposed || _isLoading || _isMutating) return;
         var request = _view.ShowItemDialog(_categories, item);
         if (request == null) return;
-        await ExecuteSaveAsync(request);
+
+        _isMutating = true;
+        try
+        {
+            var (success, message) = await _service.UpdateAsync(request, _lifetime.Token);
+            if (_disposed) return;
+            if (!success)
+            {
+                _view.ShowFeedbackMessage(message, isError: true);
+                return;
+            }
+            await LoadAsync();
+            InventoryChanged?.Invoke(this, EventArgs.Empty);
+            _view.ShowFeedbackMessage(message, isError: false);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Trace.TraceError("Inventory update failed: {0}", ex);
+            if (!_disposed)
+                _view.ShowFeedbackMessage("Không thể cập nhật mặt hàng. Vui lòng thử lại.", isError: true);
+        }
+        finally
+        {
+            _isMutating = false;
+        }
     }
 
     private async void OnDeleteRequested(object? sender, InventoryItemDto item)
@@ -79,7 +127,7 @@ public sealed class InventoryPresenter : IDisposable
         _isMutating = true;
         try
         {
-            var (success, message) = await _service.DeleteAsync(item.EntityId, item.IsTopping, _lifetime.Token);
+            var (success, message) = await _service.SoftDeleteAsync(item.EntityId, item.IsTopping, _lifetime.Token);
             if (_disposed) return;
             if (!success)
             {
@@ -92,37 +140,9 @@ public sealed class InventoryPresenter : IDisposable
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Trace.TraceError("Inventory delete failed: {0}", ex);
+            System.Diagnostics.Trace.TraceError("Inventory soft delete failed: {0}", ex);
             if (!_disposed)
-                _view.ShowFeedbackMessage("Không thể xóa hàng hóa. Vui lòng thử lại.", isError: true);
-        }
-        finally
-        {
-            _isMutating = false;
-        }
-    }
-
-    private async Task ExecuteSaveAsync(InventorySaveRequestDto request)
-    {
-        _isMutating = true;
-        try
-        {
-            var (success, message) = await _service.SaveAsync(request, _lifetime.Token);
-            if (_disposed) return;
-            if (!success)
-            {
-                _view.ShowFeedbackMessage(message, isError: true);
-                return;
-            }
-            await LoadAsync();
-            InventoryChanged?.Invoke(this, EventArgs.Empty);
-            _view.ShowFeedbackMessage(message, isError: false);
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Trace.TraceError("Inventory save failed: {0}", ex);
-            if (!_disposed)
-                _view.ShowFeedbackMessage("Không thể lưu hàng hóa. Vui lòng thử lại.", isError: true);
+                _view.ShowFeedbackMessage("Không thể xóa mặt hàng. Vui lòng thử lại.", isError: true);
         }
         finally
         {
