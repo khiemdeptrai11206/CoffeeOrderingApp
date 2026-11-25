@@ -73,26 +73,56 @@ public sealed class MyOrdersService
         return new MyOrderHeaderDto(order.Id, order.CreatedAt, tables, order.TotalPrice, order.PaymentMethod);
     }
 
-    public (bool Success, string Message) CheckoutOrder(int orderId)
+    public CheckoutMemberDto? FindCheckoutMember(string phone)
     {
         using var db = new AppDbContext();
+        return EligibleMembers(db).Where(u => u.Phone == phone)
+            .Select(u => new CheckoutMemberDto(u.Id, u.Name))
+            .SingleOrDefault();
+    }
+
+    private static IQueryable<User> EligibleMembers(AppDbContext db) =>
+        db.Users.Where(u => u.Role == AppEnum.UserRole.Customer && u.Status == AppEnum.UserStatus.Active);
+
+    public (bool Success, string Message) CheckoutOrder(int userId, CheckoutRequestDto request)
+    {
+        using var db = new AppDbContext();
+        using var transaction = db.Database.BeginTransaction();
         var order = db.Orders
             .Include(o => o.OrderTables)
                 .ThenInclude(ot => ot.Table)
-            .FirstOrDefault(o => o.Id == orderId);
+            .FirstOrDefault(o => o.Id == request.OrderId &&
+                (o.StaffId == userId || o.CustomerId == userId));
 
         if (order == null)
         {
             return (false, "Không tìm thấy đơn hàng cần thanh toán.");
         }
 
-        if (order.Status == AppEnum.OrderStatus.Paid)
+        if (order.Status != AppEnum.OrderStatus.Unpaid)
         {
             return (false, "Đơn hàng này đã được thanh toán trước đó.");
         }
 
+        if (order.TotalPrice != request.ExpectedTotal)
+            return (false, "Số tiền đã thay đổi. Vui lòng quay lại và mở thanh toán lần nữa.");
+        if (!System.Enum.IsDefined(request.Method))
+            return (false, "Vui lòng chọn phương thức thanh toán.");
+        if (request.Method == AppEnum.PaymentMethod.Cash &&
+            (request.CashReceived is not decimal cash || cash < order.TotalPrice || cash < 0))
+            return (false, "Tiền khách đưa chưa đủ.");
+
+        if (request.MemberId is int memberId)
+        {
+            if (!EligibleMembers(db).Any(u => u.Id == memberId))
+                return (false, "Tài khoản thành viên hiện không khả dụng.");
+            if (order.CustomerId is int existingCustomerId && existingCustomerId != memberId)
+                return (false, "Đơn hàng đã gắn với thành viên khác.");
+            order.CustomerId = memberId;
+        }
+
         order.Status = AppEnum.OrderStatus.Paid;
-        order.PaymentMethod ??= AppEnum.PaymentMethod.Cash;
+        order.PaymentMethod = request.Method;
         order.UpdatedAt = DateTime.Now;
 
         foreach (var ot in order.OrderTables)
@@ -112,6 +142,7 @@ public sealed class MyOrdersService
         }
 
         db.SaveChanges();
+        transaction.Commit();
         return (true, "Thanh toán thành công!");
     }
 }

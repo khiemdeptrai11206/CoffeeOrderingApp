@@ -74,7 +74,8 @@ public class ConfirmOrderPresenter
                 _table.Id,
                 _table.GuestCount,
                 _cartItems,
-                _note);
+                _note,
+                _table.GroupTableIds);
 
             if (!success)
             {

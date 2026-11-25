@@ -16,5 +16,10 @@ public sealed record MyOrderItemDto(string Name, int Quantity, decimal Total);
 
 public sealed record MyActiveOrderDto(MyOrderHeaderDto Header, IReadOnlyList<MyOrderItemDto> Items);
 
+public sealed record CheckoutMemberDto(int Id, string Name);
+
+public sealed record CheckoutRequestDto(int OrderId, decimal ExpectedTotal,
+    AppEnum.PaymentMethod Method, decimal? CashReceived, int? MemberId);
+
 public sealed record MyOrdersDto(IReadOnlyList<MyActiveOrderDto> ActiveOrders,
     IReadOnlyList<MyOrderHeaderDto> History);

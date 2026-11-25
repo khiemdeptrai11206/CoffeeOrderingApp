@@ -1,3 +1,4 @@
+using AppQuanLyQuanCaPhe.Service;
 using CoffeeOrderingApp.Models.DTO;
 using CoffeeOrderingApp.Presenters.POS;
 using CoffeeOrderingApp.Utils;
@@ -11,6 +12,7 @@ public partial class MainLayoutForm : Form
 
     private readonly TablesPage _tablesPage;
     private readonly TablesPresenter _tablesPresenter;
+    private readonly MyOrdersService _ordersService = new();
     private readonly MyOrderPage _historyPage;
     private readonly MyOrdersPresenter _historyPresenter;
 
@@ -23,7 +25,7 @@ public partial class MainLayoutForm : Form
         _tablesPage = new TablesPage();
         _tablesPresenter = new TablesPresenter(_tablesPage);
         _historyPage = new MyOrderPage();
-        _historyPresenter = new MyOrdersPresenter(_historyPage, new AppQuanLyQuanCaPhe.Service.MyOrdersService());
+        _historyPresenter = new MyOrdersPresenter(_historyPage, _ordersService);
 
         ApplyUserProfile();
         WireTopBar();
@@ -66,10 +68,10 @@ public partial class MainLayoutForm : Form
     private void WireNavigation()
     {
         _tablesPresenter.OpenTableRequested += (_, table) => ShowOpenTablePage(table);
-        _tablesPage.TransferRequested += (_, _) => ShowTransferTablePage();
+        _tablesPage.TransferRequested += (_, _) => ShowTransferTablePage(fromHistory: false);
         _tablesPage.MergeRequested += (_, _) => ShowMergeTablesPage();
-        _historyPage.MoveTableRequested += (_, _) => ShowTransferTablePage();
-        _historyPresenter.OrderCheckedOut += (_, _) => _tablesPresenter.RefreshTables();
+        _historyPage.MoveTableRequested += (_, _) => ShowTransferTablePage(fromHistory: true);
+        _historyPresenter.CheckoutRequested += (_, order) => ShowCheckoutPage(order);
     }
 
     private void ShowTablesPage()
@@ -80,11 +82,42 @@ public partial class MainLayoutForm : Form
         NavigateTo(_tablesPage);
     }
 
-    private void ShowTransferTablePage()
+    private void ShowTransferTablePage(bool fromHistory = false)
     {
+        var user = UserSession.CurrentUser;
+        if (user == null)
+        {
+            MessageBox.Show(this, "Vui lòng đăng nhập để chuyển bàn.", "Chuyển bàn",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        var service = new AppQuanLyQuanCaPhe.Service.TransferTableService();
+        if (!service.HasActiveServingTables(user.Id, user.Role))
+        {
+            MessageBox.Show(this,
+                "Bạn hiện không có đơn hoặc bàn nào đang được phục vụ để chuyển bàn.",
+                "Chuyển bàn",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+            return;
+        }
+
         topBar.HistorySelected = false;
         var page = new TransferTablePage();
-        page.BackRequested += (_, _) => ShowTablesPage();
+        var presenter = new TransferTablePresenter(page, service);
+        page.Disposed += (_, _) => presenter.Dispose();
+        page.BackRequested += (_, _) =>
+        {
+            if (fromHistory) ShowHistoryPage();
+            else ShowTablesPage();
+        };
+        presenter.TransferCompleted += (_, _) =>
+        {
+            _tablesPresenter.RefreshTables();
+            if (fromHistory) ShowHistoryPage();
+            else ShowTablesPage();
+        };
         NavigateTo(page);
     }
 
@@ -92,9 +125,10 @@ public partial class MainLayoutForm : Form
     {
         topBar.HistorySelected = false;
         var page = new MergeTablesPage();
-        var presenter = new Presenters.POS.MergeTablesPresenter(page, new AppQuanLyQuanCaPhe.Service.MergeTablesService());
+        var presenter = new MergeTablesPresenter(page, new AppQuanLyQuanCaPhe.Service.MergeTablesService());
         page.Disposed += (_, _) => presenter.Dispose();
         page.BackRequested += (_, _) => ShowTablesPage();
+        presenter.TableMerged += (_, table) => ShowOrderPage(table);
         NavigateTo(page);
     }
 
@@ -145,6 +179,19 @@ public partial class MainLayoutForm : Form
             ShowOrderPage(table, presenter.CurrentCartItems.ToList(), note);
 
         presenter.OrderSubmitted += (_, _) => ShowTablesPage();
+
+        NavigateTo(page);
+    }
+
+    private void ShowCheckoutPage(MyActiveOrderDto order)
+    {
+        if (UserSession.CurrentUser is not { } user) return;
+
+        var page = new CheckoutPage();
+        var presenter = new CheckoutPresenter(page, _ordersService, order, user.Id);
+        presenter.BackRequested += (_, _) => ShowHistoryPage();
+        presenter.OrderCheckedOut += (_, _) => OnLogout();
+        page.Disposed += (_, _) => presenter.Dispose();
 
         NavigateTo(page);
     }
