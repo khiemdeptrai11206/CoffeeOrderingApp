@@ -104,6 +104,7 @@ public class OrderService
             .Select(ot => ot.Order)
             .FirstOrDefault();
 
+        var oldQuantities = new Dictionary<int, int>();
         if (openOrder == null)
         {
             // Đơn gộp: gắn tất cả bàn của nhóm vào 1 đơn (1 hóa đơn chung).
@@ -152,6 +153,11 @@ public class OrderService
         }
         else
         {
+            foreach (var d in openOrder.OrderDetails)
+            {
+                oldQuantities[d.ProductId] = oldQuantities.GetValueOrDefault(d.ProductId) + d.Quantity;
+            }
+
             if (guestCount > 0)
             {
                 openOrder.GuestCount = guestCount;
@@ -166,9 +172,11 @@ public class OrderService
             }
         }
 
+        var newQuantities = new Dictionary<int, int>();
         decimal subTotal = 0m;
         foreach (var item in cartItems)
         {
+            newQuantities[item.ProductId] = newQuantities.GetValueOrDefault(item.ProductId) + item.Quantity;
             subTotal += item.UnitPrice * item.Quantity;
             openOrder.OrderDetails.Add(new OrderDetail
             {
@@ -176,6 +184,21 @@ public class OrderService
                 UnitPrice = item.UnitPrice,
                 Quantity = item.Quantity
             });
+        }
+
+        // Đồng bộ tồn kho sản phẩm theo chênh lệch số lượng đặt.
+        var affectedProductIds = oldQuantities.Keys.Union(newQuantities.Keys).ToList();
+        if (affectedProductIds.Count > 0)
+        {
+            var products = db.Products.Where(p => affectedProductIds.Contains(p.Id)).ToList();
+            foreach (var product in products)
+            {
+                int delta = newQuantities.GetValueOrDefault(product.Id) - oldQuantities.GetValueOrDefault(product.Id);
+                if (delta != 0)
+                {
+                    product.Stock = Math.Max(0, product.Stock - delta);
+                }
+            }
         }
 
         openOrder.Subtotal = subTotal;

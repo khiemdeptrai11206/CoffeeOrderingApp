@@ -31,6 +31,21 @@
       <Compile Update="Views\ViewPages\Admin\InventoryPage.cs">
         <SubType>UserControl</SubType>
       </Compile>
+      <Compile Update="Views\ViewPages\Admin\StockAlertsPage.cs">
+        <SubType>UserControl</SubType>
+      </Compile>
+      <Compile Update="Views\ViewPages\Admin\InvoicesPage.cs">
+        <SubType>UserControl</SubType>
+      </Compile>
+      <Compile Update="Views\ViewPages\Admin\ReportsPage.cs">
+        <SubType>UserControl</SubType>
+      </Compile>
+      <Compile Update="Views\ViewPages\Admin\InventoryItemDialog.cs">
+        <SubType>Form</SubType>
+      </Compile>
+      <Compile Update="Views\ViewPages\Admin\InvoiceDetailDialog.cs">
+        <SubType>Form</SubType>
+      </Compile>
       <Compile Update="Views\ViewPages\Auth\LoginPage.cs">
         <SubType>Form</SubType>
       </Compile>

@@ -13,6 +13,7 @@ public class DbSeeder
         // -------------------------------------------------------------------
         DropEmailColumnIfExists(db);
         NormalizeUserRoles(db);
+        EnsureInventoryColumns(db);
 
         // -------------------------------------------------------------------
         // Cập nhật vị trí các bàn cho hợp lý trên mặt bằng quán
@@ -22,6 +23,7 @@ public class DbSeeder
         if (db.Users.Any())
         {
             SeedOrUpdateProductImages(db);
+            SeedDefaultInventoryIfMissing(db);
             return;
         }
 
@@ -57,13 +59,13 @@ public class DbSeeder
         db.Categories.AddRange(coffee, tea, smooth, cake);
 
         // Sản phẩm theo từng danh mục
-        var cfDen  = new Product { Category = coffee, Name = "Cà phê đen",     Price = 25000, Image = "cafe-den.png",       Description = "Cà phê phin truyền thống", IsAvailable = true, Point = 2, CreatedAt = now };
-        var cfSua  = new Product { Category = coffee, Name = "Cà phê sữa",     Price = 29000, Image = "cafe-sua.png",       Description = "Cà phê phin với sữa đặc",   IsAvailable = true, Point = 3, CreatedAt = now };
-        var bacXiu = new Product { Category = coffee, Name = "Bạc xỉu",        Price = 32000, Image = "bac-xiu.png",        Description = "Nhiều sữa, ít cà phê",       IsAvailable = true, Point = 3, CreatedAt = now };
-        var traDao = new Product { Category = tea,    Name = "Trà đào cam sả", Price = 45000, Image = "tra-dao-cam-sa.png", Description = "Trà đào, cam, sả tươi",      IsAvailable = true, Point = 4, CreatedAt = now };
-        var traVai = new Product { Category = tea,    Name = "Trà vải",        Price = 42000, Image = "tra-vai.png",        Description = "Trà vải thanh mát",          IsAvailable = true, Point = 4, CreatedAt = now };
-        var stBo   = new Product { Category = smooth, Name = "Sinh tố bơ",     Price = 48000, Image = "sinh-to-bo.png",     Description = "Bơ sáp xay sữa",             IsAvailable = true, Point = 5, CreatedAt = now };
-        var tiramisu = new Product { Category = cake, Name = "Bánh tiramisu",  Price = 55000, Image = "tiramisu.png",       Description = "Bánh ngọt vị cà phê",        IsAvailable = true, Point = 5, CreatedAt = now };
+        var cfDen    = new Product { Category = coffee, Name = "Cà phê đen",     Price = 25000, Unit = "Ly",   PurchasePrice = 8000,  Stock = 45, MinimumStock = 15, Image = "cafe-den.png",       Description = "Cà phê phin truyền thống", IsAvailable = true, Point = 2, CreatedAt = now };
+        var cfSua    = new Product { Category = coffee, Name = "Cà phê sữa",     Price = 29000, Unit = "Ly",   PurchasePrice = 10000, Stock = 38, MinimumStock = 15, Image = "cafe-sua.png",       Description = "Cà phê phin với sữa đặc",   IsAvailable = true, Point = 3, CreatedAt = now };
+        var bacXiu   = new Product { Category = coffee, Name = "Bạc xỉu",        Price = 32000, Unit = "Ly",   PurchasePrice = 12000, Stock = 10, MinimumStock = 15, Image = "bac-xiu.png",        Description = "Nhiều sữa, ít cà phê",       IsAvailable = true, Point = 3, CreatedAt = now };
+        var traDao   = new Product { Category = tea,    Name = "Trà đào cam sả", Price = 45000, Unit = "Ly",   PurchasePrice = 16000, Stock = 8,  MinimumStock = 15, Image = "tra-dao-cam-sa.png", Description = "Trà đào, cam, sả tươi",      IsAvailable = true, Point = 4, CreatedAt = now };
+        var traVai   = new Product { Category = tea,    Name = "Trà vải",        Price = 42000, Unit = "Ly",   PurchasePrice = 15000, Stock = 28, MinimumStock = 12, Image = "tra-vai.png",        Description = "Trà vải thanh mát",          IsAvailable = true, Point = 4, CreatedAt = now };
+        var stBo     = new Product { Category = smooth, Name = "Sinh tố bơ",     Price = 48000, Unit = "Ly",   PurchasePrice = 20000, Stock = 0,  MinimumStock = 10, Image = "sinh-to-bo.png",     Description = "Bơ sáp xay sữa",             IsAvailable = true, Point = 5, CreatedAt = now };
+        var tiramisu = new Product { Category = cake,   Name = "Bánh tiramisu",  Price = 55000, Unit = "Phần", PurchasePrice = 25000, Stock = 6,  MinimumStock = 10, Image = "tiramisu.png",       Description = "Bánh ngọt vị cà phê",        IsAvailable = true, Point = 5, CreatedAt = now };
         var products = new[] { cfDen, cfSua, bacXiu, traDao, traVai, stBo, tiramisu };
         db.Products.AddRange(products);
 
@@ -77,10 +79,10 @@ public class DbSeeder
         }
 
         // Toppings đi kèm
-        var tranChau = new Topping { Name = "Trân châu đen", Price = 8000,  IsAvailable = true };
-        var thachDua = new Topping { Name = "Thạch dừa",     Price = 7000,  IsAvailable = true };
-        var kem      = new Topping { Name = "Kem cheese",    Price = 12000, IsAvailable = true };
-        var pudding  = new Topping { Name = "Pudding",       Price = 10000, IsAvailable = true };
+        var tranChau = new Topping { Name = "Trân châu đen", Price = 8000,  Unit = "Phần", PurchasePrice = 3000, Stock = 35, MinimumStock = 12, IsAvailable = true };
+        var thachDua = new Topping { Name = "Thạch dừa",     Price = 7000,  Unit = "Phần", PurchasePrice = 2500, Stock = 30, MinimumStock = 12, IsAvailable = true };
+        var kem      = new Topping { Name = "Kem cheese",    Price = 12000, Unit = "Phần", PurchasePrice = 5000, Stock = 5,  MinimumStock = 10, IsAvailable = true };
+        var pudding  = new Topping { Name = "Pudding",       Price = 10000, Unit = "Phần", PurchasePrice = 4000, Stock = 22, MinimumStock = 10, IsAvailable = true };
         db.Toppings.AddRange(tranChau, thachDua, kem, pudding);
 
         // Liên kết Product - Topping
@@ -361,6 +363,144 @@ public class DbSeeder
         catch
         {
             // Bỏ qua nếu bảng Users chưa tồn tại
+        }
+    }
+
+    /// <summary>
+    /// Bổ sung các cột quản lý tồn kho và giá vốn cho Products và Toppings trên SQLite hiện có.
+    /// </summary>
+    private static void EnsureInventoryColumns(AppDbContext db)
+    {
+        EnsureTableColumns(db, "Products", "Ly");
+        EnsureTableColumns(db, "Toppings", "Phần");
+    }
+
+    private static void EnsureTableColumns(AppDbContext db, string tableName, string defaultUnit)
+    {
+        try
+        {
+            var conn = db.Database.GetDbConnection();
+            bool wasClosed = conn.State != System.Data.ConnectionState.Open;
+            if (wasClosed) conn.Open();
+
+            var existingColumns = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            using (var cmd = conn.CreateCommand())
+            {
+                cmd.CommandText = $"PRAGMA table_info({tableName});";
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read())
+                {
+                    var colName = reader["name"]?.ToString();
+                    if (!string.IsNullOrEmpty(colName))
+                        existingColumns.Add(colName);
+                }
+            }
+
+            if (existingColumns.Count > 0)
+            {
+                var statements = new List<string>();
+                if (!existingColumns.Contains("Unit"))
+                    statements.Add($"ALTER TABLE {tableName} ADD COLUMN Unit TEXT NOT NULL DEFAULT '{defaultUnit}';");
+                if (!existingColumns.Contains("PurchasePrice"))
+                    statements.Add($"ALTER TABLE {tableName} ADD COLUMN PurchasePrice TEXT NOT NULL DEFAULT '0';");
+                if (!existingColumns.Contains("Stock"))
+                    statements.Add($"ALTER TABLE {tableName} ADD COLUMN Stock INTEGER NOT NULL DEFAULT 0;");
+                if (!existingColumns.Contains("MinimumStock"))
+                    statements.Add($"ALTER TABLE {tableName} ADD COLUMN MinimumStock INTEGER NOT NULL DEFAULT 0;");
+                if (!existingColumns.Contains("IsDeleted"))
+                    statements.Add($"ALTER TABLE {tableName} ADD COLUMN IsDeleted INTEGER NOT NULL DEFAULT 0;");
+
+                foreach (var sql in statements)
+                {
+                    using var alterCmd = conn.CreateCommand();
+                    alterCmd.CommandText = sql;
+                    alterCmd.ExecuteNonQuery();
+                }
+            }
+
+            if (wasClosed) conn.Close();
+        }
+        catch
+        {
+            // Bỏ qua nếu bảng chưa được tạo
+        }
+    }
+
+    /// <summary>
+    /// Gán dữ liệu tồn kho và giá vốn mặc định cho các mặt hàng cũ vừa nâng cấp schema.
+    /// </summary>
+    private static void SeedDefaultInventoryIfMissing(AppDbContext db)
+    {
+        var productDefaults = new Dictionary<string, (string Unit, decimal PurchasePrice, int Stock, int MinStock)>(
+            StringComparer.CurrentCultureIgnoreCase)
+        {
+            ["Cà phê đen"]     = ("Ly",   8000m,  45, 15),
+            ["Cà phê sữa"]     = ("Ly",   10000m, 38, 15),
+            ["Bạc xỉu"]        = ("Ly",   12000m, 10, 15),
+            ["Trà đào cam sả"] = ("Ly",   16000m, 8,  15),
+            ["Trà vải"]        = ("Ly",   15000m, 28, 12),
+            ["Sinh tố bơ"]     = ("Ly",   20000m, 0,  10),
+            ["Bánh tiramisu"]  = ("Phần", 25000m, 6,  10)
+        };
+
+        var toppingDefaults = new Dictionary<string, (string Unit, decimal PurchasePrice, int Stock, int MinStock)>(
+            StringComparer.CurrentCultureIgnoreCase)
+        {
+            ["Trân châu đen"] = ("Phần", 3000m, 35, 12),
+            ["Thạch dừa"]     = ("Phần", 2500m, 30, 12),
+            ["Kem cheese"]    = ("Phần", 5000m, 5,  10),
+            ["Pudding"]       = ("Phần", 4000m, 22, 10)
+        };
+
+        bool changed = false;
+
+        foreach (var p in db.Products.ToList())
+        {
+            if (p.PurchasePrice == 0m && p.Stock == 0 && p.MinimumStock == 0)
+            {
+                if (productDefaults.TryGetValue(p.Name, out var def))
+                {
+                    p.Unit = def.Unit;
+                    p.PurchasePrice = def.PurchasePrice;
+                    p.Stock = def.Stock;
+                    p.MinimumStock = def.MinStock;
+                }
+                else
+                {
+                    p.Unit = string.IsNullOrWhiteSpace(p.Unit) ? "Ly" : p.Unit;
+                    p.PurchasePrice = Math.Round(p.Price * 0.4m, 0);
+                    p.Stock = 25;
+                    p.MinimumStock = 10;
+                }
+                changed = true;
+            }
+        }
+
+        foreach (var t in db.Toppings.ToList())
+        {
+            if (t.PurchasePrice == 0m && t.Stock == 0 && t.MinimumStock == 0)
+            {
+                if (toppingDefaults.TryGetValue(t.Name, out var def))
+                {
+                    t.Unit = def.Unit;
+                    t.PurchasePrice = def.PurchasePrice;
+                    t.Stock = def.Stock;
+                    t.MinimumStock = def.MinStock;
+                }
+                else
+                {
+                    t.Unit = string.IsNullOrWhiteSpace(t.Unit) ? "Phần" : t.Unit;
+                    t.PurchasePrice = Math.Round(t.Price * 0.4m, 0);
+                    t.Stock = 20;
+                    t.MinimumStock = 10;
+                }
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
+            db.SaveChanges();
         }
     }
 }

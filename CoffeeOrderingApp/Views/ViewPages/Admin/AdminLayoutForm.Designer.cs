@@ -13,6 +13,9 @@ partial class AdminLayoutForm
     private Panel contentPanel = null!;
     private DashboardPage dashboardPage = null!;
     private InventoryPage inventoryPage = null!;
+    private StockAlertsPage stockAlertsPage = null!;
+    private InvoicesPage invoicesPage = null!;
+    private ReportsPage reportsPage = null!;
 
     protected override void Dispose(bool disposing)
     {
@@ -24,13 +27,19 @@ partial class AdminLayoutForm
     {
         components = new Container();
         adminNavigation = new AdminNavigation(); accountBar = new AdminAccountBar();
-        contentPanel = new Panel(); dashboardPage = new DashboardPage(); inventoryPage = new InventoryPage();
+        contentPanel = new Panel();
+        dashboardPage = new DashboardPage();
+        inventoryPage = new InventoryPage();
+        stockAlertsPage = new StockAlertsPage();
+        invoicesPage = new InvoicesPage();
+        reportsPage = new ReportsPage();
         SuspendLayout(); contentPanel.SuspendLayout();
 
         adminNavigation.Name = "adminNavigation"; adminNavigation.Dock = DockStyle.Left;
         adminNavigation.Width = 270;
         adminNavigation.OverviewRequested += AdminNavigation_OverviewRequested;
         adminNavigation.InventoryRequested += AdminNavigation_InventoryRequested;
+        adminNavigation.InvoicesRequested += AdminNavigation_InvoicesRequested;
         adminNavigation.ReportsRequested += AdminNavigation_ReportsRequested;
         adminNavigation.StockAlertsRequested += AdminNavigation_StockAlertsRequested;
         accountBar.Name = "accountBar"; accountBar.Dock = DockStyle.Top; accountBar.Height = 78;
@@ -42,7 +51,18 @@ partial class AdminLayoutForm
         dashboardPage.Margin = Padding.Empty; dashboardPage.TabIndex = 0;
         inventoryPage.Name = "inventoryPage"; inventoryPage.Dock = DockStyle.Fill;
         inventoryPage.Margin = Padding.Empty; inventoryPage.TabIndex = 1; inventoryPage.Visible = false;
-        contentPanel.Controls.Add(dashboardPage); contentPanel.Controls.Add(inventoryPage);
+        stockAlertsPage.Name = "stockAlertsPage"; stockAlertsPage.Dock = DockStyle.Fill;
+        stockAlertsPage.Margin = Padding.Empty; stockAlertsPage.TabIndex = 2; stockAlertsPage.Visible = false;
+        invoicesPage.Name = "invoicesPage"; invoicesPage.Dock = DockStyle.Fill;
+        invoicesPage.Margin = Padding.Empty; invoicesPage.TabIndex = 3; invoicesPage.Visible = false;
+        reportsPage.Name = "reportsPage"; reportsPage.Dock = DockStyle.Fill;
+        reportsPage.Margin = Padding.Empty; reportsPage.TabIndex = 4; reportsPage.Visible = false;
+
+        contentPanel.Controls.Add(dashboardPage);
+        contentPanel.Controls.Add(inventoryPage);
+        contentPanel.Controls.Add(stockAlertsPage);
+        contentPanel.Controls.Add(invoicesPage);
+        contentPanel.Controls.Add(reportsPage);
 
         AutoScaleDimensions = new SizeF(96F, 96F); AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(1450, 970); MinimumSize = new Size(1000, 680);

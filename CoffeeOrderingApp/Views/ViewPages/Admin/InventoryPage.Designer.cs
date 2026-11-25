@@ -8,23 +8,16 @@ namespace CoffeeOrderingApp.Views.Admin;
 partial class InventoryPage
 {
     private IContainer? components;
-    private Panel contentPanel = null!, tableBorder = null!;
-    private Panel totalCard = null!, toppingCard = null!, stockCard = null!;
-    private TableLayoutPanel metricsLayout = null!, totalLayout = null!, toppingLayout = null!, stockLayout = null!;
-    private TableLayoutPanel catalogLayout = null!, catalogHeading = null!;
-    private Label totalTitle = null!, totalValue = null!, totalHint = null!;
-    private Label toppingTitle = null!, toppingValue = null!, toppingHint = null!;
-    private Label stockTitle = null!, stockValue = null!, stockHint = null!;
-    private Label catalogTitle = null!, catalogSubtitle = null!, searchLabel = null!, categoryLabel = null!, readOnlyBadge = null!;
-    private TableLayoutPanel contentLayout = null!, headingLayout = null!, filtersLayout = null!;
-    private Label titleLabel = null!, descriptionLabel = null!, sampleNote = null!;
+    private Panel rootPanel = null!, tableCard = null!;
+    private TableLayoutPanel mainLayout = null!, headerLayout = null!, cardLayout = null!, filtersLayout = null!;
+    private FlowLayoutPanel headerButtons = null!;
+    private Label titleLabel = null!, subtitleLabel = null!;
     private Button addButton = null!, refreshButton = null!;
     private TextBox searchTextBox = null!;
     private ComboBox categoryComboBox = null!;
     private DataGridView inventoryGrid = null!;
-    private DataGridViewTextBoxColumn codeColumn = null!, nameColumn = null!, unitColumn = null!;
-    private DataGridViewTextBoxColumn purchasePriceColumn = null!, salePriceColumn = null!;
-    private DataGridViewTextBoxColumn stockColumn = null!, minimumStockColumn = null!;
+    private DataGridViewTextBoxColumn nameColumn = null!, categoryColumn = null!;
+    private DataGridViewTextBoxColumn purchasePriceColumn = null!, salePriceColumn = null!, stockColumn = null!;
     private DataGridViewButtonColumn editColumn = null!, deleteColumn = null!;
 
     protected override void Dispose(bool disposing)
@@ -36,288 +29,276 @@ partial class InventoryPage
     private void InitializeComponent()
     {
         components = new Container();
-        contentPanel = new Panel(); tableBorder = new Panel();
-        totalCard = new Panel(); toppingCard = new Panel(); stockCard = new Panel();
-        metricsLayout = new TableLayoutPanel(); totalLayout = new TableLayoutPanel();
-        toppingLayout = new TableLayoutPanel(); stockLayout = new TableLayoutPanel();
-        catalogLayout = new TableLayoutPanel(); catalogHeading = new TableLayoutPanel();
-        totalTitle = new Label(); totalValue = new Label(); totalHint = new Label();
-        toppingTitle = new Label(); toppingValue = new Label(); toppingHint = new Label();
-        stockTitle = new Label(); stockValue = new Label(); stockHint = new Label();
-        catalogTitle = new Label(); catalogSubtitle = new Label(); searchLabel = new Label();
-        categoryLabel = new Label(); readOnlyBadge = new Label();
-        contentLayout = new TableLayoutPanel(); headingLayout = new TableLayoutPanel(); filtersLayout = new TableLayoutPanel();
-        titleLabel = new Label(); descriptionLabel = new Label(); sampleNote = new Label();
-        addButton = new Button(); refreshButton = new Button(); searchTextBox = new TextBox(); categoryComboBox = new ComboBox();
-        inventoryGrid = new DataGridView(); codeColumn = new DataGridViewTextBoxColumn();
-        nameColumn = new DataGridViewTextBoxColumn(); unitColumn = new DataGridViewTextBoxColumn();
-        purchasePriceColumn = new DataGridViewTextBoxColumn(); salePriceColumn = new DataGridViewTextBoxColumn();
-        stockColumn = new DataGridViewTextBoxColumn(); minimumStockColumn = new DataGridViewTextBoxColumn();
-        editColumn = new DataGridViewButtonColumn(); deleteColumn = new DataGridViewButtonColumn();
-        DataGridViewCellStyle headerStyle = new DataGridViewCellStyle();
-        DataGridViewCellStyle bodyStyle = new DataGridViewCellStyle();
-        DataGridViewCellStyle codeStyle = new DataGridViewCellStyle();
-        DataGridViewCellStyle nameStyle = new DataGridViewCellStyle();
-        DataGridViewCellStyle numberStyle = new DataGridViewCellStyle();
-        DataGridViewCellStyle moneyStyle = new DataGridViewCellStyle();
-        DataGridViewCellStyle salePriceStyle = new DataGridViewCellStyle();
-        DataGridViewCellStyle editStyle = new DataGridViewCellStyle();
-        DataGridViewCellStyle deleteStyle = new DataGridViewCellStyle();
-        SuspendLayout(); contentPanel.SuspendLayout(); contentLayout.SuspendLayout();
-        headingLayout.SuspendLayout(); filtersLayout.SuspendLayout(); tableBorder.SuspendLayout();
-        metricsLayout.SuspendLayout(); totalLayout.SuspendLayout(); toppingLayout.SuspendLayout(); stockLayout.SuspendLayout();
-        catalogLayout.SuspendLayout(); catalogHeading.SuspendLayout();
+        rootPanel = new Panel();
+        tableCard = new Panel();
+        mainLayout = new TableLayoutPanel();
+        headerLayout = new TableLayoutPanel();
+        cardLayout = new TableLayoutPanel();
+        filtersLayout = new TableLayoutPanel();
+        headerButtons = new FlowLayoutPanel();
+        titleLabel = new Label();
+        subtitleLabel = new Label();
+        addButton = new Button();
+        refreshButton = new Button();
+        searchTextBox = new TextBox();
+        categoryComboBox = new ComboBox();
+        inventoryGrid = new DataGridView();
+        nameColumn = new DataGridViewTextBoxColumn();
+        categoryColumn = new DataGridViewTextBoxColumn();
+        purchasePriceColumn = new DataGridViewTextBoxColumn();
+        salePriceColumn = new DataGridViewTextBoxColumn();
+        stockColumn = new DataGridViewTextBoxColumn();
+        editColumn = new DataGridViewButtonColumn();
+        deleteColumn = new DataGridViewButtonColumn();
+
+        SuspendLayout();
+        rootPanel.SuspendLayout();
+        mainLayout.SuspendLayout();
+        headerLayout.SuspendLayout();
+        tableCard.SuspendLayout();
+        cardLayout.SuspendLayout();
+        filtersLayout.SuspendLayout();
         ((ISupportInitialize)inventoryGrid).BeginInit();
 
-        contentPanel.Name = "contentPanel"; contentPanel.Dock = DockStyle.Fill;
-        contentPanel.BackColor = AppTheme.Colors.CreamBg; contentPanel.Padding = new Padding(28, 20, 28, 20);
-        contentPanel.AutoScroll = true; contentPanel.AutoScrollMinSize = new Size(676, 920);
-        contentPanel.Controls.Add(contentLayout);
-        contentPanel.Layout += ContentPanel_Layout;
-        contentLayout.Name = "contentLayout"; contentLayout.Dock = DockStyle.Top; contentLayout.Height = 880;
-        contentLayout.MinimumSize = new Size(620, 880); contentLayout.Margin = Padding.Empty;
-        contentLayout.ColumnCount = 1; contentLayout.RowCount = 4;
-        contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        contentLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 108F));
-        contentLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 144F));
-        contentLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        contentLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 64F));
-        contentLayout.Controls.Add(headingLayout, 0, 0); contentLayout.Controls.Add(metricsLayout, 0, 1);
-        contentLayout.Controls.Add(tableBorder, 0, 2); contentLayout.Controls.Add(sampleNote, 0, 3);
+        rootPanel.Dock = DockStyle.Fill;
+        rootPanel.BackColor = AppTheme.Colors.CreamBg;
+        rootPanel.Padding = new Padding(28, 20, 28, 24);
+        rootPanel.Controls.Add(mainLayout);
 
-        headingLayout.Dock = DockStyle.Fill; headingLayout.Margin = Padding.Empty;
-        headingLayout.ColumnCount = 2; headingLayout.RowCount = 2;
-        headingLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        headingLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 128F));
-        headingLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 60F));
-        headingLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        headingLayout.Controls.Add(titleLabel, 0, 0); headingLayout.Controls.Add(descriptionLabel, 0, 1);
-        headingLayout.SetColumnSpan(descriptionLabel, 2); headingLayout.Controls.Add(refreshButton, 1, 0);
-        titleLabel.Text = "Hàng hóa & tồn kho"; titleLabel.Dock = DockStyle.Fill; titleLabel.Margin = Padding.Empty;
+        mainLayout.Dock = DockStyle.Fill;
+        mainLayout.ColumnCount = 1;
+        mainLayout.RowCount = 2;
+        mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 88F));
+        mainLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        mainLayout.Controls.Add(headerLayout, 0, 0);
+        mainLayout.Controls.Add(tableCard, 0, 1);
+
+        headerLayout.Dock = DockStyle.Fill;
+        headerLayout.Margin = Padding.Empty;
+        headerLayout.ColumnCount = 2;
+        headerLayout.RowCount = 2;
+        headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 276F));
+        headerLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
+        headerLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        headerLayout.Controls.Add(titleLabel, 0, 0);
+        headerLayout.Controls.Add(headerButtons, 1, 0);
+        headerLayout.Controls.Add(subtitleLabel, 0, 1);
+        headerLayout.SetColumnSpan(subtitleLabel, 2);
+
+        titleLabel.Text = "Hàng hóa & tồn kho";
         titleLabel.UseMnemonic = false;
-        titleLabel.Font = AppTheme.Typography.SemiBoldFace(23F); titleLabel.TextAlign = ContentAlignment.MiddleLeft;
-        descriptionLabel.Text = "Quản lý giá nhập, giá bán và số lượng tồn";
-        descriptionLabel.Dock = DockStyle.Fill; descriptionLabel.Margin = Padding.Empty;
-        descriptionLabel.ForeColor = AppTheme.Colors.TextMuted; descriptionLabel.Font = AppTheme.Typography.Regular(10F);
-        titleLabel.AutoEllipsis = true;
-        addButton.Name = "addButton"; addButton.Text = "+ Thêm hàng hóa";
-        addButton.Dock = DockStyle.Fill; addButton.Margin = new Padding(12, 6, 0, 10);
-        addButton.BackColor = AppTheme.Colors.SurfacePaper; addButton.ForeColor = AppTheme.Colors.TextMuted;
-        addButton.FlatStyle = FlatStyle.Flat; addButton.FlatAppearance.BorderSize = 1;
-        addButton.FlatAppearance.BorderColor = Color.FromArgb(228, 230, 223);
-        addButton.FlatAppearance.MouseOverBackColor = AppTheme.Colors.TealHover;
-        addButton.FlatAppearance.MouseDownBackColor = AppTheme.Colors.TealPressed;
-        addButton.UseVisualStyleBackColor = false; addButton.Font = AppTheme.Typography.SemiBoldFace(10F);
-        addButton.Enabled = false;
-        addButton.AccessibleDescription = "Chưa triển khai thêm hàng hóa";
+        titleLabel.Dock = DockStyle.Fill;
+        titleLabel.Margin = Padding.Empty;
+        titleLabel.Font = AppTheme.Typography.SemiBoldFace(22F);
+        titleLabel.TextAlign = ContentAlignment.MiddleLeft;
 
-        // Cùng nhịp thẻ số liệu và bảng màu với DashboardPage.
-        metricsLayout.Dock = DockStyle.Fill; metricsLayout.Margin = new Padding(0, 0, 0, 16);
-        metricsLayout.ColumnCount = 3; metricsLayout.RowCount = 1;
-        metricsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33333F));
-        metricsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33333F));
-        metricsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33333F));
-        metricsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        metricsLayout.Controls.Add(totalCard, 0, 0); metricsLayout.Controls.Add(toppingCard, 1, 0);
-        metricsLayout.Controls.Add(stockCard, 2, 0);
-        totalCard.Dock = DockStyle.Fill; totalCard.Margin = new Padding(0, 0, 8, 0);
-        totalCard.Padding = new Padding(22, 14, 22, 14); totalCard.BackColor = AppTheme.Colors.TealLightBg;
-        toppingCard.Dock = DockStyle.Fill; toppingCard.Margin = new Padding(8, 0, 8, 0);
-        toppingCard.Padding = new Padding(22, 14, 22, 14); toppingCard.BackColor = Color.White;
-        stockCard.Dock = DockStyle.Fill; stockCard.Margin = new Padding(8, 0, 0, 0);
-        stockCard.Padding = new Padding(22, 14, 22, 14); stockCard.BackColor = AppTheme.Colors.SurfacePaper;
-        totalCard.Controls.Add(totalLayout); toppingCard.Controls.Add(toppingLayout); stockCard.Controls.Add(stockLayout);
-        totalLayout.Dock = DockStyle.Fill; totalLayout.ColumnCount = 1; totalLayout.RowCount = 3;
-        totalLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        totalLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
-        totalLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
-        totalLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        totalLayout.Controls.Add(totalTitle, 0, 0); totalLayout.Controls.Add(totalValue, 0, 1); totalLayout.Controls.Add(totalHint, 0, 2);
-        toppingLayout.Dock = DockStyle.Fill; toppingLayout.ColumnCount = 1; toppingLayout.RowCount = 3;
-        toppingLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        toppingLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
-        toppingLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
-        toppingLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        toppingLayout.Controls.Add(toppingTitle, 0, 0); toppingLayout.Controls.Add(toppingValue, 0, 1); toppingLayout.Controls.Add(toppingHint, 0, 2);
-        stockLayout.Dock = DockStyle.Fill; stockLayout.ColumnCount = 1; stockLayout.RowCount = 3;
-        stockLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        stockLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
-        stockLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
-        stockLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        stockLayout.Controls.Add(stockTitle, 0, 0); stockLayout.Controls.Add(stockValue, 0, 1); stockLayout.Controls.Add(stockHint, 0, 2);
-        totalTitle.Text = "Tổng hàng hóa"; totalTitle.Dock = DockStyle.Fill; totalTitle.Margin = Padding.Empty;
-        totalTitle.ForeColor = AppTheme.Colors.TealPrimary; totalTitle.Font = AppTheme.Typography.SemiBoldFace(10F);
-        totalValue.Name = "totalValue"; totalValue.Text = "—"; totalValue.Dock = DockStyle.Fill; totalValue.Margin = Padding.Empty;
-        totalValue.AutoEllipsis = true;
-        totalValue.ForeColor = AppTheme.Colors.TealPrimary; totalValue.Font = AppTheme.Typography.SemiBoldFace(24F);
-        totalHint.Text = "Sản phẩm và topping"; totalHint.Dock = DockStyle.Fill; totalHint.Margin = Padding.Empty;
-        totalHint.ForeColor = AppTheme.Colors.TextMuted; totalHint.Font = AppTheme.Typography.Regular(8.5F);
-        toppingTitle.Text = "Topping"; toppingTitle.Dock = DockStyle.Fill; toppingTitle.Margin = Padding.Empty;
-        toppingTitle.ForeColor = AppTheme.Colors.TextMuted; toppingTitle.Font = AppTheme.Typography.SemiBoldFace(10F);
-        toppingValue.Name = "toppingValue"; toppingValue.Text = "—"; toppingValue.Dock = DockStyle.Fill; toppingValue.Margin = Padding.Empty;
-        toppingValue.AutoEllipsis = true;
-        toppingValue.Font = AppTheme.Typography.SemiBoldFace(24F);
-        toppingHint.Text = "Nhóm hàng bổ sung cho thực đơn"; toppingHint.Dock = DockStyle.Fill; toppingHint.Margin = Padding.Empty;
-        toppingHint.ForeColor = AppTheme.Colors.TextMuted; toppingHint.Font = AppTheme.Typography.Regular(8.5F);
-        stockTitle.Text = "Tồn kho"; stockTitle.Dock = DockStyle.Fill; stockTitle.Margin = Padding.Empty;
-        stockTitle.ForeColor = AppTheme.Colors.TextMuted; stockTitle.Font = AppTheme.Typography.SemiBoldFace(10F);
-        stockValue.Text = "Chưa hỗ trợ"; stockValue.Dock = DockStyle.Fill; stockValue.Margin = Padding.Empty;
-        stockValue.AutoEllipsis = true;
-        stockValue.ForeColor = AppTheme.Colors.TextSecondary; stockValue.Font = AppTheme.Typography.Regular(17F);
-        stockHint.Text = "Chưa kết nối dữ liệu tồn kho"; stockHint.Dock = DockStyle.Fill; stockHint.Margin = Padding.Empty;
-        stockHint.ForeColor = AppTheme.Colors.TextMuted; stockHint.Font = AppTheme.Typography.Regular(8.5F);
+        subtitleLabel.Text = "Đang tải danh sách hàng hóa…";
+        subtitleLabel.Dock = DockStyle.Fill;
+        subtitleLabel.Margin = Padding.Empty;
+        subtitleLabel.ForeColor = AppTheme.Colors.TextMuted;
+        subtitleLabel.Font = AppTheme.Typography.Regular(10F);
 
-        tableBorder.Dock = DockStyle.Fill; tableBorder.Margin = Padding.Empty;
-        tableBorder.Padding = new Padding(24, 18, 24, 18); tableBorder.BackColor = Color.White;
-        tableBorder.Controls.Add(catalogLayout);
-        catalogLayout.Dock = DockStyle.Fill; catalogLayout.ColumnCount = 1; catalogLayout.RowCount = 3;
-        catalogLayout.Margin = Padding.Empty; catalogLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        catalogLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 60F));
-        catalogLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 76F));
-        catalogLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        catalogLayout.Controls.Add(catalogHeading, 0, 0); catalogLayout.Controls.Add(filtersLayout, 0, 1);
-        catalogLayout.Controls.Add(inventoryGrid, 0, 2);
-        catalogHeading.Dock = DockStyle.Fill; catalogHeading.Margin = Padding.Empty;
-        catalogHeading.ColumnCount = 2; catalogHeading.RowCount = 2;
-        catalogHeading.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        catalogHeading.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 190F));
-        catalogHeading.RowStyles.Add(new RowStyle(SizeType.Absolute, 30F));
-        catalogHeading.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        catalogHeading.Controls.Add(catalogTitle, 0, 0); catalogHeading.Controls.Add(catalogSubtitle, 0, 1);
-        catalogHeading.Controls.Add(addButton, 1, 0); catalogHeading.SetRowSpan(addButton, 2);
-        catalogTitle.Text = "Danh sách hàng hóa"; catalogTitle.Dock = DockStyle.Fill; catalogTitle.Margin = Padding.Empty;
-        catalogTitle.Font = AppTheme.Typography.SemiBoldFace(13F); catalogTitle.TextAlign = ContentAlignment.MiddleLeft;
-        catalogSubtitle.Name = "catalogSubtitle"; catalogSubtitle.Text = "Sản phẩm, giá bán và topping từ thực đơn";
-        catalogSubtitle.Dock = DockStyle.Fill; catalogSubtitle.Margin = Padding.Empty;
-        catalogSubtitle.Font = AppTheme.Typography.Regular(9F); catalogSubtitle.ForeColor = AppTheme.Colors.TextMuted;
+        headerButtons.Dock = DockStyle.Fill;
+        headerButtons.FlowDirection = FlowDirection.RightToLeft;
+        headerButtons.WrapContents = false;
+        headerButtons.Margin = Padding.Empty;
 
-        filtersLayout.Dock = DockStyle.Fill; filtersLayout.Margin = Padding.Empty;
-        filtersLayout.ColumnCount = 3; filtersLayout.RowCount = 2;
-        filtersLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60F));
-        filtersLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 200F));
-        filtersLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40F));
-        filtersLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
-        filtersLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        filtersLayout.Controls.Add(searchLabel, 0, 0); filtersLayout.Controls.Add(categoryLabel, 1, 0);
-        filtersLayout.Controls.Add(searchTextBox, 0, 1); filtersLayout.Controls.Add(categoryComboBox, 1, 1);
-        filtersLayout.Controls.Add(readOnlyBadge, 2, 1);
-        searchLabel.Text = "Tìm kiếm hàng hóa"; searchLabel.Dock = DockStyle.Fill; searchLabel.Margin = Padding.Empty;
-        searchLabel.ForeColor = AppTheme.Colors.TextMuted; searchLabel.Font = AppTheme.Typography.Regular(9F);
-        categoryLabel.Text = "Danh mục"; categoryLabel.Dock = DockStyle.Fill; categoryLabel.Margin = Padding.Empty;
-        categoryLabel.ForeColor = AppTheme.Colors.TextMuted; categoryLabel.Font = AppTheme.Typography.Regular(9F);
-        readOnlyBadge.Text = "Chế độ chỉ xem"; readOnlyBadge.AutoSize = true; readOnlyBadge.Anchor = AnchorStyles.Right;
-        readOnlyBadge.Margin = new Padding(12, 0, 0, 16); readOnlyBadge.Padding = new Padding(10, 6, 10, 6);
-        readOnlyBadge.BackColor = AppTheme.Colors.SurfacePaper; readOnlyBadge.ForeColor = AppTheme.Colors.TextMuted;
-        readOnlyBadge.Font = AppTheme.Typography.Regular(8.5F);
-        searchTextBox.Name = "searchTextBox"; searchTextBox.PlaceholderText = "Tìm tên hoặc mã hàng...";
-        searchTextBox.Anchor = AnchorStyles.Left | AnchorStyles.Right; searchTextBox.Margin = new Padding(0, 0, 16, 16);
-        searchTextBox.BorderStyle = BorderStyle.FixedSingle; searchTextBox.BackColor = Color.White;
-        searchTextBox.Font = AppTheme.Typography.Regular(10.5F); searchTextBox.AccessibleName = "Tìm tên hoặc mã hàng";
-        searchTextBox.TextChanged += Filters_Changed;
-        categoryComboBox.Name = "categoryComboBox"; categoryComboBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-        categoryComboBox.Margin = new Padding(0, 0, 0, 16); categoryComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
-        categoryComboBox.Font = AppTheme.Typography.Regular(10.5F); categoryComboBox.BackColor = Color.White;
-        categoryComboBox.Items.AddRange(new object[] { "Tất cả danh mục" });
-        categoryComboBox.AccessibleName = "Danh mục hàng hóa";
-        categoryComboBox.SelectedIndexChanged += Filters_Changed;
-        refreshButton.Name = "refreshButton"; refreshButton.Text = "Làm mới";
-        refreshButton.Dock = DockStyle.Fill; refreshButton.MinimumSize = new Size(120, 36);
-        refreshButton.Margin = new Padding(0, 8, 0, 8); refreshButton.FlatStyle = FlatStyle.Flat;
-        refreshButton.FlatAppearance.BorderSize = 0; refreshButton.BackColor = AppTheme.Colors.TealPrimary;
-        refreshButton.ForeColor = Color.White; refreshButton.UseVisualStyleBackColor = false;
-        refreshButton.FlatAppearance.MouseOverBackColor = AppTheme.Colors.TealHover;
-        refreshButton.FlatAppearance.MouseDownBackColor = AppTheme.Colors.TealPressed;
-        refreshButton.Font = AppTheme.Typography.SemiBoldFace(10F); refreshButton.Cursor = Cursors.Hand;
+        refreshButton.Text = "Làm mới";
+        refreshButton.Size = new Size(112, 36);
+        refreshButton.Margin = new Padding(8, 6, 0, 0);
+        refreshButton.FlatStyle = FlatStyle.Flat;
+        refreshButton.FlatAppearance.BorderColor = AppTheme.Colors.Border;
+        refreshButton.BackColor = Color.White;
+        refreshButton.ForeColor = AppTheme.Colors.TextPrimary;
+        refreshButton.Font = AppTheme.Typography.SemiBoldFace(9.5F);
+        refreshButton.Cursor = Cursors.Hand;
         refreshButton.Click += RefreshButton_Click;
 
-        inventoryGrid.Name = "inventoryGrid"; inventoryGrid.Dock = DockStyle.Fill; inventoryGrid.Margin = Padding.Empty;
-        inventoryGrid.BackgroundColor = Color.White; inventoryGrid.BorderStyle = BorderStyle.None;
-        inventoryGrid.ReadOnly = true; inventoryGrid.AllowUserToAddRows = false; inventoryGrid.AllowUserToDeleteRows = false;
-        inventoryGrid.AllowUserToResizeRows = false; inventoryGrid.AllowUserToOrderColumns = false;
-        inventoryGrid.AutoGenerateColumns = false; inventoryGrid.RowHeadersVisible = false;
+        addButton.Text = "+ Thêm mới";
+        addButton.Size = new Size(136, 36);
+        addButton.Margin = new Padding(0, 6, 0, 0);
+        addButton.FlatStyle = FlatStyle.Flat;
+        addButton.FlatAppearance.BorderSize = 0;
+        addButton.BackColor = AppTheme.Colors.TealPrimary;
+        addButton.ForeColor = Color.White;
+        addButton.Font = AppTheme.Typography.SemiBoldFace(9.5F);
+        addButton.Cursor = Cursors.Hand;
+        addButton.Click += AddButton_Click;
+
+        headerButtons.Controls.Add(refreshButton);
+        headerButtons.Controls.Add(addButton);
+
+        tableCard.Dock = DockStyle.Fill;
+        tableCard.Margin = Padding.Empty;
+        tableCard.Padding = new Padding(20, 16, 20, 16);
+        tableCard.BackColor = Color.White;
+        tableCard.Controls.Add(cardLayout);
+
+        cardLayout.Dock = DockStyle.Fill;
+        cardLayout.ColumnCount = 1;
+        cardLayout.RowCount = 2;
+        cardLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        cardLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
+        cardLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        cardLayout.Controls.Add(filtersLayout, 0, 0);
+        cardLayout.Controls.Add(inventoryGrid, 0, 1);
+
+        filtersLayout.Dock = DockStyle.Fill;
+        filtersLayout.Margin = Padding.Empty;
+        filtersLayout.ColumnCount = 2;
+        filtersLayout.RowCount = 1;
+        filtersLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        filtersLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 210F));
+        filtersLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        filtersLayout.Controls.Add(searchTextBox, 0, 0);
+        filtersLayout.Controls.Add(categoryComboBox, 1, 0);
+
+        searchTextBox.PlaceholderText = "Tìm theo tên mặt hàng...";
+        searchTextBox.Dock = DockStyle.Top;
+        searchTextBox.Margin = new Padding(0, 4, 12, 0);
+        searchTextBox.BorderStyle = BorderStyle.FixedSingle;
+        searchTextBox.Font = AppTheme.Typography.Regular(10F);
+        searchTextBox.TextChanged += Filters_Changed;
+
+        categoryComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+        categoryComboBox.Dock = DockStyle.Top;
+        categoryComboBox.Margin = new Padding(0, 4, 0, 0);
+        categoryComboBox.Font = AppTheme.Typography.Regular(10F);
+        categoryComboBox.Items.Add("Tất cả danh mục");
+        categoryComboBox.SelectedIndexChanged += Filters_Changed;
+
+        var headerStyle = new DataGridViewCellStyle
+        {
+            BackColor = Color.FromArgb(246, 248, 247),
+            ForeColor = AppTheme.Colors.TextSecondary,
+            Font = AppTheme.Typography.SemiBoldFace(9.5F),
+            Padding = new Padding(10, 0, 10, 0),
+            SelectionBackColor = Color.FromArgb(246, 248, 247),
+            SelectionForeColor = AppTheme.Colors.TextSecondary
+        };
+        var bodyStyle = new DataGridViewCellStyle
+        {
+            BackColor = Color.White,
+            ForeColor = AppTheme.Colors.TextPrimary,
+            Font = AppTheme.Typography.Regular(10F),
+            Padding = new Padding(10, 0, 10, 0),
+            SelectionBackColor = AppTheme.Colors.TealLightBg,
+            SelectionForeColor = AppTheme.Colors.TextPrimary
+        };
+        var moneyStyle = new DataGridViewCellStyle
+        {
+            Alignment = DataGridViewContentAlignment.MiddleRight,
+            Format = "#,##0'đ'",
+            FormatProvider = CultureInfo.GetCultureInfo("vi-VN")
+        };
+        var saleStyle = new DataGridViewCellStyle(moneyStyle)
+        {
+            ForeColor = AppTheme.Colors.TealPrimary,
+            SelectionForeColor = AppTheme.Colors.TealPrimary,
+            Font = AppTheme.Typography.SemiBoldFace(10F)
+        };
+        var centerStyle = new DataGridViewCellStyle { Alignment = DataGridViewContentAlignment.MiddleCenter };
+        var editBtnStyle = new DataGridViewCellStyle
+        {
+            ForeColor = AppTheme.Colors.TealPrimary,
+            SelectionForeColor = AppTheme.Colors.TealPrimary,
+            Alignment = DataGridViewContentAlignment.MiddleCenter,
+            Padding = new Padding(6, 10, 6, 10)
+        };
+        var deleteBtnStyle = new DataGridViewCellStyle
+        {
+            ForeColor = AppTheme.Colors.RedAccent,
+            SelectionForeColor = AppTheme.Colors.RedAccent,
+            Alignment = DataGridViewContentAlignment.MiddleCenter,
+            Padding = new Padding(6, 10, 6, 10)
+        };
+
+        inventoryGrid.Dock = DockStyle.Fill;
+        inventoryGrid.BackgroundColor = Color.White;
+        inventoryGrid.BorderStyle = BorderStyle.None;
+        inventoryGrid.ReadOnly = true;
+        inventoryGrid.AllowUserToAddRows = false;
+        inventoryGrid.AllowUserToDeleteRows = false;
+        inventoryGrid.AllowUserToResizeRows = false;
+        inventoryGrid.AutoGenerateColumns = false;
+        inventoryGrid.RowHeadersVisible = false;
+        inventoryGrid.MultiSelect = false;
         inventoryGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-        inventoryGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect; inventoryGrid.MultiSelect = false;
-        inventoryGrid.EnableHeadersVisualStyles = false; inventoryGrid.ColumnHeadersHeight = 42;
+        inventoryGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+        inventoryGrid.EnableHeadersVisualStyles = false;
+        inventoryGrid.ColumnHeadersHeight = 44;
         inventoryGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-        inventoryGrid.RowTemplate.Height = 56; inventoryGrid.RowTemplate.MinimumHeight = 56;
-        inventoryGrid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
         inventoryGrid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
-        inventoryGrid.GridColor = Color.FromArgb(232, 237, 233); inventoryGrid.ScrollBars = ScrollBars.Both;
+        inventoryGrid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+        inventoryGrid.GridColor = Color.FromArgb(237, 240, 238);
+        inventoryGrid.ColumnHeadersDefaultCellStyle = headerStyle;
+        inventoryGrid.DefaultCellStyle = bodyStyle;
+        inventoryGrid.RowTemplate.Height = 52;
         inventoryGrid.CellFormatting += InventoryGrid_CellFormatting;
-        inventoryGrid.AccessibleName = "Danh sách hàng hóa từ database";
+        inventoryGrid.CellContentClick += InventoryGrid_CellContentClick;
 
-        headerStyle.BackColor = Color.FromArgb(246, 248, 247); headerStyle.ForeColor = AppTheme.Colors.TextSecondary;
-        headerStyle.Font = AppTheme.Typography.SemiBoldFace(9F); headerStyle.Padding = new Padding(8, 0, 8, 0);
-        headerStyle.SelectionBackColor = headerStyle.BackColor; headerStyle.SelectionForeColor = headerStyle.ForeColor;
-        headerStyle.WrapMode = DataGridViewTriState.True;
-        bodyStyle.BackColor = Color.White; bodyStyle.ForeColor = AppTheme.Colors.TextPrimary;
-        bodyStyle.Font = AppTheme.Typography.Regular(10F); bodyStyle.Padding = new Padding(8, 0, 8, 0);
-        bodyStyle.SelectionBackColor = AppTheme.Colors.TealLightBg; bodyStyle.SelectionForeColor = AppTheme.Colors.TextPrimary;
-        bodyStyle.NullValue = "—";
-        inventoryGrid.ColumnHeadersDefaultCellStyle = headerStyle; inventoryGrid.DefaultCellStyle = bodyStyle;
-        codeStyle.ForeColor = AppTheme.Colors.TealPrimary; codeStyle.SelectionForeColor = AppTheme.Colors.TealPrimary;
-        nameStyle.Font = AppTheme.Typography.SemiBold(10F);
-        numberStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-        numberStyle.Format = "N0"; numberStyle.FormatProvider = CultureInfo.GetCultureInfo("vi-VN");
-        moneyStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-        moneyStyle.Format = "#,##0'đ'"; moneyStyle.FormatProvider = CultureInfo.GetCultureInfo("vi-VN");
-        salePriceStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-        salePriceStyle.Format = "#,##0'đ'"; salePriceStyle.FormatProvider = CultureInfo.GetCultureInfo("vi-VN");
-        salePriceStyle.ForeColor = AppTheme.Colors.TealPrimary; salePriceStyle.SelectionForeColor = AppTheme.Colors.TealPrimary;
-        editStyle.ForeColor = AppTheme.Colors.TealPrimary; editStyle.SelectionForeColor = AppTheme.Colors.TealPrimary;
-        editStyle.Alignment = DataGridViewContentAlignment.MiddleCenter; editStyle.Padding = new Padding(7, 16, 7, 16);
-        deleteStyle.ForeColor = AppTheme.Colors.RedAccent; deleteStyle.SelectionForeColor = AppTheme.Colors.RedAccent;
-        deleteStyle.Alignment = DataGridViewContentAlignment.MiddleCenter; deleteStyle.Padding = new Padding(7, 16, 7, 16);
+        nameColumn.HeaderText = "Mặt hàng";
+        nameColumn.FillWeight = 32F;
+        nameColumn.MinimumWidth = 150;
+        nameColumn.DefaultCellStyle = new DataGridViewCellStyle { Font = AppTheme.Typography.SemiBoldFace(10F) };
 
-        codeColumn.Name = "codeColumn"; codeColumn.DataPropertyName = "Code"; codeColumn.HeaderText = "Mã hàng";
-        codeColumn.MinimumWidth = 90; codeColumn.FillWeight = 90; codeColumn.DefaultCellStyle = codeStyle;
-        codeColumn.SortMode = DataGridViewColumnSortMode.NotSortable; codeColumn.ValueType = typeof(string);
-        nameColumn.Name = "nameColumn"; nameColumn.DataPropertyName = "Name"; nameColumn.HeaderText = "Tên hàng hóa";
-        nameColumn.MinimumWidth = 200; nameColumn.FillWeight = 245; nameColumn.DefaultCellStyle = nameStyle;
-        nameColumn.SortMode = DataGridViewColumnSortMode.NotSortable; nameColumn.ValueType = typeof(string);
-        unitColumn.Name = "unitColumn"; unitColumn.DataPropertyName = "Unit"; unitColumn.HeaderText = "Đơn vị";
-        unitColumn.MinimumWidth = 68; unitColumn.FillWeight = 68; unitColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
-        purchasePriceColumn.Name = "purchasePriceColumn"; purchasePriceColumn.DataPropertyName = "PurchasePrice";
-        purchasePriceColumn.HeaderText = "Giá nhập"; purchasePriceColumn.MinimumWidth = 112; purchasePriceColumn.FillWeight = 112;
-        purchasePriceColumn.DefaultCellStyle = moneyStyle; purchasePriceColumn.ValueType = typeof(decimal);
-        purchasePriceColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
-        salePriceColumn.Name = "salePriceColumn"; salePriceColumn.DataPropertyName = "SalePrice";
-        salePriceColumn.HeaderText = "Giá bán"; salePriceColumn.MinimumWidth = 112; salePriceColumn.FillWeight = 112;
-        salePriceColumn.DefaultCellStyle = salePriceStyle; salePriceColumn.ValueType = typeof(decimal);
-        salePriceColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
-        stockColumn.Name = "stockColumn"; stockColumn.DataPropertyName = "Stock"; stockColumn.HeaderText = "Tồn kho";
-        stockColumn.MinimumWidth = 82; stockColumn.FillWeight = 82; stockColumn.DefaultCellStyle = numberStyle;
-        stockColumn.ValueType = typeof(int); stockColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
-        minimumStockColumn.Name = "minimumStockColumn"; minimumStockColumn.DataPropertyName = "MinimumStock";
-        minimumStockColumn.HeaderText = "Tồn tối thiểu"; minimumStockColumn.MinimumWidth = 108; minimumStockColumn.FillWeight = 108;
-        minimumStockColumn.DefaultCellStyle = numberStyle; minimumStockColumn.ValueType = typeof(int);
-        minimumStockColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
-        editColumn.Name = "editColumn"; editColumn.HeaderText = "Sửa"; editColumn.Text = "Sửa";
-        editColumn.UseColumnTextForButtonValue = true; editColumn.MinimumWidth = 62; editColumn.FillWeight = 62;
-        editColumn.FlatStyle = FlatStyle.Flat; editColumn.DefaultCellStyle = editStyle;
-        deleteColumn.Name = "deleteColumn"; deleteColumn.HeaderText = "Xóa"; deleteColumn.Text = "Xóa";
-        deleteColumn.UseColumnTextForButtonValue = true; deleteColumn.MinimumWidth = 62; deleteColumn.FillWeight = 62;
-        deleteColumn.FlatStyle = FlatStyle.Flat; deleteColumn.DefaultCellStyle = deleteStyle;
-        inventoryGrid.Columns.AddRange(codeColumn, nameColumn, unitColumn, purchasePriceColumn, salePriceColumn,
-            stockColumn, minimumStockColumn, editColumn, deleteColumn);
+        categoryColumn.HeaderText = "Danh mục";
+        categoryColumn.FillWeight = 16F;
+        categoryColumn.MinimumWidth = 100;
 
-        sampleNote.Text = "Mở trang để tải hàng hóa từ database. Các thao tác thêm/sửa/xóa chưa được triển khai.";
-        sampleNote.Dock = DockStyle.Fill; sampleNote.Margin = Padding.Empty;
-        sampleNote.Margin = new Padding(0, 12, 0, 0); sampleNote.Padding = new Padding(12, 6, 12, 6);
-        sampleNote.BackColor = AppTheme.Colors.SurfacePaper;
-        sampleNote.TextAlign = ContentAlignment.MiddleLeft; sampleNote.ForeColor = AppTheme.Colors.TextMuted;
-        sampleNote.Font = AppTheme.Typography.Regular(8.5F);
+        purchasePriceColumn.HeaderText = "Giá nhập";
+        purchasePriceColumn.FillWeight = 15F;
+        purchasePriceColumn.MinimumWidth = 95;
+        purchasePriceColumn.DefaultCellStyle = moneyStyle;
 
-        AutoScaleDimensions = new SizeF(96F, 96F); AutoScaleMode = AutoScaleMode.Dpi;
+        salePriceColumn.HeaderText = "Giá bán";
+        salePriceColumn.FillWeight = 15F;
+        salePriceColumn.MinimumWidth = 95;
+        salePriceColumn.DefaultCellStyle = saleStyle;
+
+        stockColumn.HeaderText = "Tồn / Tối thiểu";
+        stockColumn.FillWeight = 16F;
+        stockColumn.MinimumWidth = 110;
+        stockColumn.DefaultCellStyle = centerStyle;
+
+        editColumn.HeaderText = "Sửa";
+        editColumn.Text = "Sửa";
+        editColumn.UseColumnTextForButtonValue = true;
+        editColumn.FillWeight = 8F;
+        editColumn.MinimumWidth = 60;
+        editColumn.FlatStyle = FlatStyle.Flat;
+        editColumn.DefaultCellStyle = editBtnStyle;
+
+        deleteColumn.HeaderText = "Xóa";
+        deleteColumn.Text = "Xóa";
+        deleteColumn.UseColumnTextForButtonValue = true;
+        deleteColumn.FillWeight = 8F;
+        deleteColumn.MinimumWidth = 60;
+        deleteColumn.FlatStyle = FlatStyle.Flat;
+        deleteColumn.DefaultCellStyle = deleteBtnStyle;
+
+        inventoryGrid.Columns.AddRange(
+            nameColumn, categoryColumn, purchasePriceColumn, salePriceColumn, stockColumn, editColumn, deleteColumn);
+
+        AutoScaleDimensions = new SizeF(96F, 96F);
+        AutoScaleMode = AutoScaleMode.Dpi;
         Size = new Size(1180, 892);
-        Font = AppTheme.Typography.Regular(10F); ForeColor = AppTheme.Colors.TextPrimary;
-        BackColor = AppTheme.Colors.CreamBg; Name = "InventoryPage";
-        Controls.Add(contentPanel);
+        BackColor = AppTheme.Colors.CreamBg;
+        ForeColor = AppTheme.Colors.TextPrimary;
+        Font = AppTheme.Typography.Regular(10F);
+        Name = "InventoryPage";
+        Controls.Add(rootPanel);
+
         ((ISupportInitialize)inventoryGrid).EndInit();
-        catalogHeading.ResumeLayout(false); catalogLayout.ResumeLayout(false);
-        stockLayout.ResumeLayout(false); toppingLayout.ResumeLayout(false); totalLayout.ResumeLayout(false); metricsLayout.ResumeLayout(false);
-        tableBorder.ResumeLayout(false); filtersLayout.ResumeLayout(false); filtersLayout.PerformLayout();
-        headingLayout.ResumeLayout(false); contentLayout.ResumeLayout(false); contentPanel.ResumeLayout(false);
+        filtersLayout.ResumeLayout(false);
+        filtersLayout.PerformLayout();
+        cardLayout.ResumeLayout(false);
+        tableCard.ResumeLayout(false);
+        headerLayout.ResumeLayout(false);
+        mainLayout.ResumeLayout(false);
+        rootPanel.ResumeLayout(false);
         ResumeLayout(false);
     }
 }
