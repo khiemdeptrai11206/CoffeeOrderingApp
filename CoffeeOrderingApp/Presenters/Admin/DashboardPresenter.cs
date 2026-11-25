@@ -76,6 +76,10 @@ public sealed class DashboardPresenter : IDisposable
             csv.AppendLine(FormattableString.Invariant($"Số hóa đơn,{report.OrderCount}"));
             csv.AppendLine(FormattableString.Invariant($"Doanh thu kỳ trước (VND),{report.PreviousRevenue}"));
             csv.AppendLine();
+            csv.AppendLine("Thời gian,Doanh thu (VND)");
+            foreach (var point in report.RevenuePoints)
+                csv.AppendLine(FormattableString.Invariant($"{point.Time:yyyy-MM-dd HH:mm},{point.Revenue}"));
+            csv.AppendLine();
             csv.AppendLine("Sản phẩm,Đã bán,Doanh thu món (VND)");
             foreach (var product in report.BestSellers)
             {

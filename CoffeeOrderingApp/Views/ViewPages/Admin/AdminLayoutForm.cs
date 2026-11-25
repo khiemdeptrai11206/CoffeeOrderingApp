@@ -9,6 +9,7 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
 {
     private readonly DashboardPresenter _dashboardPresenter;
     private readonly InventoryPresenter _inventoryPresenter;
+    private readonly SalesInvoicesPresenter _salesInvoicesPresenter;
     private readonly AdminLayoutPresenter _layoutPresenter;
     private bool _isLoggingOut, _viewClosed;
 
@@ -22,6 +23,7 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
         DoubleBuffered = true;
         _dashboardPresenter = new DashboardPresenter(dashboardPage, new DashboardService());
         _inventoryPresenter = new InventoryPresenter(inventoryPage, new InventoryService());
+        _salesInvoicesPresenter = new SalesInvoicesPresenter(salesInvoicesPage, new SalesInvoicesService());
         _layoutPresenter = new AdminLayoutPresenter(this, new AuthService());
         _layoutPresenter.LoadProfile();
 
@@ -72,7 +74,7 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
 
     private void NavigateTo(UserControl page)
     {
-        // Chỉ đổi nội dung ở giữa. Hai trang không bị tạo lại hoặc gỡ khỏi Form.
+        // Chỉ đổi nội dung ở giữa; các trang không bị tạo lại hoặc gỡ khỏi Form.
         contentPanel.SuspendLayout();
         try
         {
@@ -80,6 +82,7 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
             page.BringToFront();
             dashboardPage.Visible = page == dashboardPage;
             inventoryPage.Visible = page == inventoryPage;
+            salesInvoicesPage.Visible = page == salesInvoicesPage;
         }
         finally
         {
@@ -107,6 +110,7 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
         _viewClosed = true;
         _dashboardPresenter.Dispose();
         _inventoryPresenter.Dispose();
+        _salesInvoicesPresenter.Dispose();
         _layoutPresenter.Dispose();
         ViewClosed?.Invoke(this, EventArgs.Empty);
     }
@@ -115,6 +119,13 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
     private void AdminNavigation_InventoryRequested(object? sender, EventArgs e) => ShowInventoryPage();
     private void AdminNavigation_ReportsRequested(object? sender, EventArgs e) => ShowReportsPage();
     private void AdminNavigation_StockAlertsRequested(object? sender, EventArgs e) => ShowStockAlertsPage();
+    private void AdminNavigation_SalesInvoicesRequested(object? sender, EventArgs e)
+    {
+        if (_isLoggingOut || _viewClosed) return;
+        NavigateTo(salesInvoicesPage);
+        adminNavigation.Section = AdminSection.SalesInvoices;
+        salesInvoicesPage.EnsureLoaded();
+    }
     private void AccountBar_LogoutRequested(object? sender, EventArgs e)
     {
         if (!_isLoggingOut && !_viewClosed) LogoutRequested?.Invoke(this, e);

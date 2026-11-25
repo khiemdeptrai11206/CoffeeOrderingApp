@@ -33,6 +33,32 @@ public sealed class DashboardService
         var currentOrders = orders.Where(o => o.CreatedAt >= start).ToList();
         var previousRevenue = orders.Where(o => o.CreatedAt < start).Sum(o => o.TotalPrice);
 
+        // Giữ đủ các mốc bằng 0 để biểu đồ không bỏ mất giờ/ngày/tháng chưa có đơn.
+        int pointCount = period switch
+        {
+            DashboardPeriod.Month => DateTime.DaysInMonth(start.Year, start.Month),
+            DashboardPeriod.Year => 12,
+            _ => 24
+        };
+        var totals = new decimal[pointCount];
+        foreach (var order in currentOrders)
+        {
+            int index = period switch
+            {
+                DashboardPeriod.Month => order.CreatedAt.Day - 1,
+                DashboardPeriod.Year => order.CreatedAt.Month - 1,
+                _ => order.CreatedAt.Hour
+            };
+            totals[index] += order.TotalPrice;
+        }
+        var revenuePoints = Enumerable.Range(0, pointCount)
+            .Select(i => new DashboardRevenuePointDto(period switch
+            {
+                DashboardPeriod.Month => start.AddDays(i),
+                DashboardPeriod.Year => start.AddMonths(i),
+                _ => start.AddHours(i)
+            }, totals[i])).ToList();
+
         // Tính tổng decimal trong bộ nhớ để giữ độ chính xác tiền tệ trên SQLite.
         var bestSellers = db.OrderDetails.AsNoTracking()
             .Where(d => d.Order.Status == AppEnum.OrderStatus.Paid &&
@@ -48,6 +74,6 @@ public sealed class DashboardService
             .Take(4).ToList();
 
         return new DashboardDto(start, end.AddDays(-1), currentOrders.Sum(o => o.TotalPrice),
-            previousRevenue, currentOrders.Count, bestSellers);
+            previousRevenue, currentOrders.Count, bestSellers, revenuePoints);
     }
 }
