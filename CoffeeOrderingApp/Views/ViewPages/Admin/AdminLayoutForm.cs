@@ -115,6 +115,7 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
 
     private void NavigateTo(UserControl page)
     {
+        // Chỉ đổi nội dung ở giữa; các trang không bị tạo lại hoặc gỡ khỏi Form.
         contentPanel.SuspendLayout();
         try
         {

@@ -46,6 +46,12 @@
       <Compile Update="Views\ViewPages\Admin\InvoiceDetailDialog.cs">
         <SubType>Form</SubType>
       </Compile>
+      <Compile Update="Views\ViewPages\Admin\SalesInvoicesPage.cs">
+        <SubType>UserControl</SubType>
+      </Compile>
+      <Compile Update="Views\ViewPages\Admin\SalesInvoiceDetailForm.cs">
+        <SubType>Form</SubType>
+      </Compile>
       <Compile Update="Views\ViewPages\Auth\LoginPage.cs">
         <SubType>Form</SubType>
       </Compile>
@@ -65,6 +71,7 @@
 
     <ItemGroup>
       <PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
+      <PackageReference Include="WinForms.DataVisualization" Version="1.10.2" />
       <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14">
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

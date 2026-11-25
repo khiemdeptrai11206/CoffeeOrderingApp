@@ -1,8 +1,8 @@
 #nullable enable
 using System.ComponentModel;
 using System.Globalization;
+using System.Windows.Forms.DataVisualization.Charting;
 using CoffeeOrderingApp.Utils;
-using CoffeeOrderingApp.Views.Admin.Controls;
 
 namespace CoffeeOrderingApp.Views.Admin;
 
@@ -11,16 +11,16 @@ public partial class DashboardPage
     private IContainer? components;
     private Panel rootPanel = null!;
     private Panel revenueCard = null!, ordersCard = null!, alertsCard = null!;
-    private Panel chartCard = null!, topProductsCard = null!;
+    private Panel chartCard = null!, chartHost = null!, topProductsCard = null!;
     private TableLayoutPanel mainLayout = null!, headerLayout = null!, metricsLayout = null!, bodyLayout = null!;
     private TableLayoutPanel chartLayout = null!, topLayout = null!;
     private Label titleLabel = null!, subtitleLabel = null!;
     private Label revenueTitle = null!, revenueValue = null!;
     private Label ordersTitle = null!, ordersValue = null!;
     private Label alertsTitle = null!, alertsValue = null!;
-    private Label chartTitle = null!, topTitle = null!;
+    private Label chartTitle = null!, chartEmptyLabel = null!, topTitle = null!;
     private Button refreshButton = null!;
-    private RevenueChart revenueChart = null!;
+    private Chart revenueChart = null!;
     private DataGridView topProductsGrid = null!;
     private DataGridViewTextBoxColumn nameColumn = null!, qtyColumn = null!, amountColumn = null!;
 
@@ -39,15 +39,17 @@ public partial class DashboardPage
         metricsLayout = new TableLayoutPanel();
         bodyLayout = new TableLayoutPanel();
         revenueCard = new Panel(); ordersCard = new Panel(); alertsCard = new Panel();
-        chartCard = new Panel(); topProductsCard = new Panel();
+        chartCard = new Panel(); chartHost = new Panel(); topProductsCard = new Panel();
         chartLayout = new TableLayoutPanel(); topLayout = new TableLayoutPanel();
         titleLabel = new Label(); subtitleLabel = new Label();
         revenueTitle = new Label(); revenueValue = new Label();
         ordersTitle = new Label(); ordersValue = new Label();
         alertsTitle = new Label(); alertsValue = new Label();
-        chartTitle = new Label(); topTitle = new Label();
+        chartTitle = new Label(); chartEmptyLabel = new Label(); topTitle = new Label();
         refreshButton = new Button();
-        revenueChart = new RevenueChart();
+        revenueChart = new Chart();
+        var revenueArea = new ChartArea("RevenueArea");
+        var revenueSeries = new Series("Revenue");
         topProductsGrid = new DataGridView();
         nameColumn = new DataGridViewTextBoxColumn();
         qtyColumn = new DataGridViewTextBoxColumn();
@@ -60,9 +62,11 @@ public partial class DashboardPage
         metricsLayout.SuspendLayout();
         bodyLayout.SuspendLayout();
         chartCard.SuspendLayout();
+        chartHost.SuspendLayout();
         topProductsCard.SuspendLayout();
         chartLayout.SuspendLayout();
         topLayout.SuspendLayout();
+        ((ISupportInitialize)revenueChart).BeginInit();
         ((ISupportInitialize)topProductsGrid).BeginInit();
 
         rootPanel.Dock = DockStyle.Fill;
@@ -157,10 +161,51 @@ public partial class DashboardPage
         chartTitle.Text = "Doanh thu theo giờ (Hôm nay)";
         chartTitle.Dock = DockStyle.Fill;
         chartTitle.Font = AppTheme.Typography.SemiBoldFace(12F);
+
+        chartHost.Dock = DockStyle.Fill;
+        chartHost.BackColor = Color.White;
+        chartEmptyLabel.Text = "Chưa có doanh thu hôm nay";
+        chartEmptyLabel.Dock = DockStyle.Fill;
+        chartEmptyLabel.TextAlign = ContentAlignment.MiddleCenter;
+        chartEmptyLabel.ForeColor = AppTheme.Colors.TextMuted;
+        chartEmptyLabel.Visible = false;
+
+        // Control Chart chuẩn của WinForms.DataVisualization (không dùng OnPaint tự vẽ).
         revenueChart.Dock = DockStyle.Fill;
         revenueChart.BackColor = Color.White;
+        revenueChart.BorderlineDashStyle = ChartDashStyle.NotSet;
+        revenueChart.TabStop = false;
+        revenueArea.BackColor = Color.White;
+        revenueArea.AxisX.LineColor = Color.FromArgb(220, 228, 223);
+        revenueArea.AxisX.MajorGrid.Enabled = false;
+        revenueArea.AxisX.MajorTickMark.Enabled = false;
+        revenueArea.AxisX.Interval = 3;
+        revenueArea.AxisX.LabelStyle.Font = AppTheme.Typography.Regular(8.5F);
+        revenueArea.AxisX.LabelStyle.ForeColor = AppTheme.Colors.TextMuted;
+        revenueArea.AxisY.Minimum = 0;
+        revenueArea.AxisY.Title = "Nghìn đồng";
+        revenueArea.AxisY.TitleFont = AppTheme.Typography.Regular(8.5F);
+        revenueArea.AxisY.TitleForeColor = AppTheme.Colors.TextMuted;
+        revenueArea.AxisY.LineColor = Color.Transparent;
+        revenueArea.AxisY.MajorTickMark.Enabled = false;
+        revenueArea.AxisY.MajorGrid.LineColor = Color.FromArgb(232, 238, 234);
+        revenueArea.AxisY.MajorGrid.LineDashStyle = ChartDashStyle.Dot;
+        revenueArea.AxisY.LabelStyle.Font = AppTheme.Typography.Regular(8.5F);
+        revenueArea.AxisY.LabelStyle.ForeColor = AppTheme.Colors.TextMuted;
+        revenueChart.ChartAreas.Add(revenueArea);
+
+        revenueSeries.ChartArea = "RevenueArea";
+        revenueSeries.ChartType = SeriesChartType.Column;
+        revenueSeries.Color = AppTheme.Colors.TealPrimary;
+        revenueSeries.IsVisibleInLegend = false;
+        revenueSeries.CustomProperties = "PointWidth=0.6, MaxPixelPointWidth=28";
+        revenueChart.Series.Add(revenueSeries);
+
+        chartHost.Controls.Add(chartEmptyLabel);
+        chartHost.Controls.Add(revenueChart);
+
         chartLayout.Controls.Add(chartTitle, 0, 0);
-        chartLayout.Controls.Add(revenueChart, 0, 1);
+        chartLayout.Controls.Add(chartHost, 0, 1);
 
         topProductsCard.Dock = DockStyle.Fill;
         topProductsCard.Margin = new Padding(8, 0, 0, 0);
@@ -254,8 +299,10 @@ public partial class DashboardPage
         Name = "DashboardPage";
         Controls.Add(rootPanel);
 
+        ((ISupportInitialize)revenueChart).EndInit();
         ((ISupportInitialize)topProductsGrid).EndInit();
         topLayout.ResumeLayout(false);
+        chartHost.ResumeLayout(false);
         chartLayout.ResumeLayout(false);
         topProductsCard.ResumeLayout(false);
         chartCard.ResumeLayout(false);
