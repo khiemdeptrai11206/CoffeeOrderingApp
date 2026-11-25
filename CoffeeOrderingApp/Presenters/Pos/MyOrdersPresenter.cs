@@ -14,7 +14,7 @@ public sealed class MyOrdersPresenter : IDisposable
     private bool _isLoading;
     private bool _disposed;
 
-    public event EventHandler? OrderCheckedOut;
+    public event EventHandler<MyActiveOrderDto>? CheckoutRequested;
 
     public MyOrdersPresenter(IMyOrdersView view, MyOrdersService service)
     {
@@ -89,34 +89,10 @@ public sealed class MyOrdersPresenter : IDisposable
     {
         if (_disposed || _isLoading) return;
 
-        int? orderId = _view.SelectedActiveOrderId ?? _currentActiveOrderId;
-        if (!orderId.HasValue) return;
-
-        try
-        {
-            _view.SetLoading(true);
-            var (success, message) = _service.CheckoutOrder(orderId.Value);
-            if (_disposed) return;
-
-            if (!success)
-            {
-                _view.ShowLoadError(message);
-                return;
-            }
-
-            _view.ShowMessage(message);
-            Load();
-            OrderCheckedOut?.Invoke(this, EventArgs.Empty);
-        }
-        catch (Exception ex)
-        {
-            if (!_disposed)
-                _view.ShowLoadError($"Lỗi khi thanh toán: {ex.Message}");
-        }
-        finally
-        {
-            if (!_disposed) _view.SetLoading(false);
-        }
+        int? id = _view.SelectedActiveOrderId ?? _currentActiveOrderId;
+        var order = _data?.ActiveOrders.FirstOrDefault(o => o.Header.Id == id);
+        if (order != null)
+            CheckoutRequested?.Invoke(this, order);
     }
 
     private void OnViewClosed(object? sender, EventArgs e) => Dispose();
