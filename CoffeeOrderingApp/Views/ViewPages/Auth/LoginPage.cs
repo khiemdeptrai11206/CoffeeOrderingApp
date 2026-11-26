@@ -28,13 +28,11 @@ public partial class LoginPage : AuthPageBase, ILoginView
         {
             Location = new Point(0, 0)
         };
-        _phoneField.SetValue("0900000002");
 
         _passwordField = new AppTextField("Mật khẩu", "Nhập mật khẩu", true)
         {
             Location = new Point(0, 0)
         };
-        _passwordField.SetValue("Customer@123");
 
         _loginButton = new AppButton("ĐĂNG NHẬP");
         _loginButton.Click += (s, e) => LoginClicked?.Invoke(this, EventArgs.Empty);

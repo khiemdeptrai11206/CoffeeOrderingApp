@@ -60,8 +60,6 @@ public static class AppTheme
     public static class Typography
     {
         public const string FontFamily = "Segoe UI";
-        public const string LightFontFamily = "Segoe UI Light";
-        public const string SemiBoldFontFamily = "Segoe UI Semibold";
 
         public const float ExtraSmall = 8f;
         public const float Small = 9f;
@@ -73,17 +71,17 @@ public static class AppTheme
         public const float Title = 22f;
         public const float Heading = 28f;
 
-        private static readonly Dictionary<(string Family, float Size, FontStyle Style, GraphicsUnit Unit), Font> Cache = new();
+        private static readonly Dictionary<(float Size, FontStyle Style, GraphicsUnit Unit), Font> Cache = new();
         private static readonly object CacheLock = new();
 
-        private static Font GetFont(string family, float size, FontStyle style, GraphicsUnit unit)
+        private static Font GetFont(float size, FontStyle style, GraphicsUnit unit)
         {
-            var key = (family, size, style, unit);
+            var key = (size, style, unit);
             lock (CacheLock)
             {
                 if (!Cache.TryGetValue(key, out var font))
                 {
-                    font = new Font(family, size, style, unit);
+                    font = new Font(FontFamily, size, style, unit);
                     Cache[key] = font;
                 }
                 return font;
@@ -91,22 +89,16 @@ public static class AppTheme
         }
 
         public static Font Regular(float size, GraphicsUnit unit = GraphicsUnit.Point) =>
-            GetFont(FontFamily, size, FontStyle.Regular, unit);
+            GetFont(size, FontStyle.Regular, unit);
 
         public static Font SemiBold(float size, GraphicsUnit unit = GraphicsUnit.Point) =>
-            GetFont(FontFamily, size, FontStyle.Bold, unit);
-
-        public static Font Light(float size, GraphicsUnit unit = GraphicsUnit.Point) =>
-            GetFont(LightFontFamily, size, FontStyle.Regular, unit);
+            GetFont(size, FontStyle.Bold, unit);
 
         public static Font SemiBoldFace(float size, GraphicsUnit unit = GraphicsUnit.Point) =>
-            GetFont(SemiBoldFontFamily, size, FontStyle.Regular, unit);
+            SemiBold(size, unit);
 
         public static Font Display(float size, GraphicsUnit unit = GraphicsUnit.Point) =>
-            GetFont("Georgia", size, FontStyle.Bold, unit);
-
-        public static Font Emoji(float size, GraphicsUnit unit = GraphicsUnit.Point) =>
-            GetFont("Segoe UI Emoji", size, FontStyle.Regular, unit);
+            SemiBold(size, unit);
     }
 
     public static class Drawing

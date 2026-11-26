@@ -38,7 +38,7 @@ public class TopNavBar : UserControl
             Size = new Size(44, 44),
             BackColor = AppTheme.Colors.TealPrimary,
             ForeColor = AppTheme.Colors.SurfacePaper,
-            Font = AppTheme.Typography.Emoji(16F),
+            Font = AppTheme.Typography.Regular(16F),
             TextAlign = ContentAlignment.MiddleCenter,
             Margin = new Padding(0, 0, 14, 0)
         };

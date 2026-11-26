@@ -313,7 +313,7 @@ namespace CoffeeOrderingApp.Views.POS
             // lblSubtitle
             // 
             this.lblSubtitle.AutoSize = true;
-            this.lblSubtitle.Font = new System.Drawing.Font("Segoe UI", 10.5F);
+            this.lblSubtitle.Font = AppTheme.Typography.Regular(10.5F);
             this.lblSubtitle.ForeColor = AppTheme.Colors.TextMuted;
             this.lblSubtitle.Location = new System.Drawing.Point(2, 56);
             this.lblSubtitle.Name = "lblSubtitle";
@@ -325,7 +325,7 @@ namespace CoffeeOrderingApp.Views.POS
             // lblTitle
             // 
             this.lblTitle.AutoSize = true;
-            this.lblTitle.Font = new System.Drawing.Font("Georgia", 24F, System.Drawing.FontStyle.Bold);
+            this.lblTitle.Font = AppTheme.Typography.Display(24F);
             this.lblTitle.ForeColor = AppTheme.Colors.InkBorder;
             this.lblTitle.Location = new System.Drawing.Point(0, 4);
             this.lblTitle.Name = "lblTitle";

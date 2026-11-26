@@ -38,7 +38,7 @@ public sealed class MyOrdersService
             MyOrdersPeriod.ThisMonth => new DateTime(now.Year, now.Month, 1),
             _ => throw new ArgumentOutOfRangeException(nameof(period))
         };
-        // Chưa có PaidAt: lọc lịch sử theo ngày tạo đơn, giống dashboard hiện tại.
+        // Lọc lịch sử theo ngày tạo đơn.
         if (start.HasValue)
         {
             DateTime from = start.Value;

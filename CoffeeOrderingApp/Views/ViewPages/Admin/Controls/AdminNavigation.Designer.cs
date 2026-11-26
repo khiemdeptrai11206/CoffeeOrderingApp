@@ -35,7 +35,7 @@ partial class AdminNavigation
         brandLayout.Controls.Add(coffeeMark, 0, 0); brandLayout.Controls.Add(appName, 0, 1);
         brandLayout.Controls.Add(caption, 0, 2);
         coffeeMark.Text = "☕"; coffeeMark.Dock = DockStyle.Fill; coffeeMark.Margin = Padding.Empty;
-        coffeeMark.Font = new Font("Segoe UI Symbol", 21F); coffeeMark.ForeColor = Color.White;
+        coffeeMark.Font = AppTheme.Typography.Regular(21F); coffeeMark.ForeColor = Color.White;
         coffeeMark.Padding = new Padding(12, 0, 0, 0);
         appName.Text = "CoffeeOrderingApp"; appName.Dock = DockStyle.Fill; appName.Margin = Padding.Empty;
         appName.Font = AppTheme.Typography.SemiBoldFace(12F); appName.ForeColor = Color.White;
