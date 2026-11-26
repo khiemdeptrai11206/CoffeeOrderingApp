@@ -73,7 +73,6 @@ public class OrderService
                 ProductId = d.ProductId,
                 ProductName = d.Product?.Name ?? $"Món #{d.ProductId}",
                 Image = d.Product?.Image,
-                Description = d.Product?.Description,
                 UnitPrice = d.UnitPrice,
                 Quantity = d.Quantity
             })

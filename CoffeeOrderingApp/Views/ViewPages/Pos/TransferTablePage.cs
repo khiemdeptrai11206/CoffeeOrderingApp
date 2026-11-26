@@ -182,7 +182,7 @@ public partial class TransferTablePage : UserControl, ITransferTableView
             inner.BackColor = on ? AppTheme.Colors.RedAccent
                 : hover ? AppTheme.Colors.ChoiceHoverBg : AppTheme.Colors.PageCream;
             outer.Padding = new Padding((int)((on ? 4 : 2) * scale));
-            code.Text = table.Code + (on ? "  ✓" : "");
+            code.Text = table.Code;
             code.ForeColor = on ? Color.White : AppTheme.Colors.RedAccent;
             info.ForeColor = on ? Color.White : AppTheme.Colors.InkMuted;
             amount.ForeColor = on ? Color.White : AppTheme.Colors.InkBorder;
@@ -281,7 +281,7 @@ public partial class TransferTablePage : UserControl, ITransferTableView
             inner.BackColor = on ? AppTheme.Colors.TealPrimary
                 : hover ? AppTheme.Colors.ChoiceHoverBg : AppTheme.Colors.PageCream;
             outer.Padding = new Padding((int)((on ? 4 : 2) * scale));
-            code.Text = table.Code + (on ? "  ✓" : "");
+            code.Text = table.Code;
             code.ForeColor = on ? Color.White : AppTheme.Colors.TealPrimary;
             info.ForeColor = on ? Color.White : AppTheme.Colors.InkMuted;
         }

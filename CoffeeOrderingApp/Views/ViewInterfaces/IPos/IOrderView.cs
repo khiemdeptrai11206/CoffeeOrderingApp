@@ -5,7 +5,6 @@ namespace CoffeeOrderingApp.Views.ViewInterfaces;
 public interface IOrderView
 {
     string TableId { get; set; }
-    string NoteText { get; set; }
     
     event EventHandler? BackClicked;
     event EventHandler<CategoryDto>? CategorySelected;

@@ -23,6 +23,7 @@ partial class ConfirmOrderPage
     private Label _lblGuestValue = null!;
     private Label _lblTimeValue = null!;
     private Label _lblTotalValue = null!;
+    private Label _lblOrderNote = null!;
 
     private static readonly Color DeleteSoftBg = Color.FromArgb(248, 218, 212);
 
@@ -150,18 +151,9 @@ partial class ConfirmOrderPage
             AutoSize = true,
             Location = new Point(62, 2)
         };
+        
 
-        var lblSub = new Label
-        {
-            Text = "Kiểm tra lại trước khi gửi món",
-            Font = AppTheme.Typography.Regular(9.5F),
-            ForeColor = TextMuted,
-            BackColor = Color.Transparent,
-            AutoSize = true,
-            Location = new Point(66, 50)
-        };
-
-        pnl.Controls.AddRange(new Control[] { _btnBack, lblTitle, lblSub });
+        pnl.Controls.AddRange(new Control[] { _btnBack, lblTitle });
         return pnl;
     }
 
@@ -259,11 +251,11 @@ partial class ConfirmOrderPage
     }
 
     public Panel BuildOrderItemRow(
-        int index, string name, string note, int quantity, string totalPrice, int width = 640, Action? onDelete = null)
+        int index, string name, int quantity, string totalPrice, int width = 640, Action? onDelete = null)
     {
         var row = new Panel
         {
-            Size = new Size(width, 92),
+            Size = new Size(width, 68),
             BackColor = SurfacePaper,
             Margin = Padding.Empty
         };
@@ -275,7 +267,7 @@ partial class ConfirmOrderPage
             ForeColor = TealPrimary,
             BackColor = TealLightBg,
             Size = new Size(32, 32),
-            Location = new Point(2, 26),
+            Location = new Point(2, 17),
             TextAlign = ContentAlignment.MiddleCenter,
             BorderStyle = BorderStyle.FixedSingle
         };
@@ -290,20 +282,7 @@ partial class ConfirmOrderPage
             Height = 22,
             TextAlign = ContentAlignment.MiddleLeft,
             AutoEllipsis = true,
-            Location = new Point(46, 20)
-        };
-
-        var lblNote = new Label
-        {
-            Text = note,
-            Font = AppTheme.Typography.Regular(9F),
-            ForeColor = TextMuted,
-            BackColor = SurfacePaper,
-            AutoSize = false,
-            Height = 20,
-            TextAlign = ContentAlignment.MiddleLeft,
-            AutoEllipsis = true,
-            Location = new Point(46, 44)
+            Location = new Point(46, 22)
         };
 
         var lblQty = new Label
@@ -314,7 +293,7 @@ partial class ConfirmOrderPage
             BackColor = SurfacePaper,
             Size = new Size(40, 22),
             TextAlign = ContentAlignment.MiddleRight,
-            Location = new Point(0, 32)
+            Location = new Point(0, 22)
         };
 
         var lblPrice = new Label
@@ -325,7 +304,7 @@ partial class ConfirmOrderPage
             BackColor = SurfacePaper,
             Size = new Size(104, 22),
             TextAlign = ContentAlignment.MiddleRight,
-            Location = new Point(0, 32)
+            Location = new Point(0, 22)
         };
 
         var btnDelete = CreateActionButton("Xóa", DeleteSoftBg, RedAccent);
@@ -336,28 +315,27 @@ partial class ConfirmOrderPage
 
         var bottomDivider = new Panel
         {
-            Location = new Point(0, 90),
+            Location = new Point(0, row.Height - 2),
             Size = new Size(width, 1),
             BackColor = Border
         };
 
         row.Controls.AddRange(new Control[]
         {
-            badge, lblName, lblNote, lblQty, lblPrice, btnDelete, bottomDivider
+            badge, lblName, lblQty, lblPrice, btnDelete, bottomDivider
         });
 
         void LayoutRow()
         {
             int w = row.Width;
 
-            btnDelete.Location = new Point(Math.Max(0, w - 56), 31);
+            btnDelete.Location = new Point(Math.Max(0, w - 56), 21);
 
-            lblPrice.Location = new Point(Math.Max(0, w - 166), 32);
-            lblQty.Location = new Point(Math.Max(0, w - 210), 32);
+            lblPrice.Location = new Point(Math.Max(0, w - 166), 22);
+            lblQty.Location = new Point(Math.Max(0, w - 210), 22);
 
             int textWidth = Math.Max(60, w - 260);
             lblName.Width = textWidth;
-            lblNote.Width = textWidth;
 
             bottomDivider.Width = Math.Max(1, w - 1);
         }
@@ -393,7 +371,7 @@ partial class ConfirmOrderPage
         {
             Dock = DockStyle.Fill,
             ColumnCount = 1,
-            RowCount = 8,
+            RowCount = 9,
             BackColor = SurfacePaper,
             Margin = Padding.Empty,
             Padding = Padding.Empty
@@ -403,6 +381,7 @@ partial class ConfirmOrderPage
         tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
         tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
         tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
+        tbl.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
         tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 62F));
         tbl.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
@@ -430,6 +409,19 @@ partial class ConfirmOrderPage
         _lblGuestValue = AddSummaryRow(tbl, "Số khách", 2);
         _lblTimeValue = AddSummaryRow(tbl, "Thời gian", 3);
 
+        _lblOrderNote = new Label
+        {
+            Name = "confirmOrderNote",
+            Dock = DockStyle.Top,
+            Height = 54,
+            Margin = new Padding(0, 4, 0, 0),
+            Font = AppTheme.Typography.Regular(10F),
+            ForeColor = InkBorder,
+            AutoEllipsis = true,
+            Visible = false
+        };
+        tbl.Controls.Add(_lblOrderNote, 0, 4);
+
         var pnlDivider = new Panel
         {
             Dock = DockStyle.Fill,
@@ -443,7 +435,7 @@ partial class ConfirmOrderPage
             Height = 1,
             BackColor = Border
         });
-        tbl.Controls.Add(pnlDivider, 0, 4);
+        tbl.Controls.Add(pnlDivider, 0, 5);
 
         var pnlTotal = new TableLayoutPanel
         {
@@ -479,7 +471,7 @@ partial class ConfirmOrderPage
         };
         pnlTotal.Controls.Add(lblTotalLabel, 0, 0);
         pnlTotal.Controls.Add(_lblTotalValue, 1, 0);
-        tbl.Controls.Add(pnlTotal, 0, 5);
+        tbl.Controls.Add(pnlTotal, 0, 6);
 
         _btnSaveAndSend = new Button
         {
@@ -497,7 +489,7 @@ partial class ConfirmOrderPage
         _btnSaveAndSend.FlatAppearance.BorderSize = 2;
         _btnSaveAndSend.FlatAppearance.MouseOverBackColor = TealHover;
         _btnSaveAndSend.FlatAppearance.MouseDownBackColor = TealPressed;
-        tbl.Controls.Add(_btnSaveAndSend, 0, 7);
+        tbl.Controls.Add(_btnSaveAndSend, 0, 8);
 
         card.Controls.Add(tbl);
     }

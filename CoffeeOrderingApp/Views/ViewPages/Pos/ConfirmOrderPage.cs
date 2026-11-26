@@ -43,7 +43,7 @@ public partial class ConfirmOrderPage : UserControl, IConfirmOrderView
         _lblTotalValue.Text = FormatMoney(grandTotal);
     }
 
-    public void DisplayOrderItems(List<CartItemDto> items, string? note)
+    public void DisplayOrderItems(List<CartItemDto> items)
     {
         _flpItems.SuspendLayout();
         try
@@ -59,14 +59,9 @@ public partial class ConfirmOrderPage : UserControl, IConfirmOrderView
             foreach (var item in items)
             {
                 var currentItem = item;
-                string subNote = !string.IsNullOrWhiteSpace(note)
-                    ? note.Trim()
-                    : (!string.IsNullOrWhiteSpace(item.Description) ? item.Description : "Không đường · Ít đá");
-
                 var row = BuildOrderItemRow(
                     index++,
                     item.ProductName,
-                    subNote,
                     item.Quantity,
                     FormatMoney(item.TotalPrice),
                     rowWidth,

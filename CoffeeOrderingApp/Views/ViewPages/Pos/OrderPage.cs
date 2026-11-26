@@ -32,13 +32,6 @@ public partial class OrderPage : UserControl, IOrderView
     }
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public string NoteText
-    {
-        get => _txtNote.Text;
-        set => _txtNote.Text = value;
-    }
-
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public IReadOnlyList<CartItemDto> CartItems => _currentCartItems;
 
     public OrderPage()

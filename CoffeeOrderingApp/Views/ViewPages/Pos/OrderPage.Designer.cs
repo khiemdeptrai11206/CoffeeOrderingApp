@@ -28,7 +28,6 @@ public partial class OrderPage
     private Label _lblTotal = null!;
     private Button _btnCheckout = null!;
     private Button _btnClear = null!;
-    private TextBox _txtNote = null!;
 
     private static Font ThemeFont(float size, bool bold = false) =>
         bold ? AppTheme.Typography.SemiBold(size) : AppTheme.Typography.Regular(size);
@@ -386,7 +385,7 @@ public partial class OrderPage
 
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 92));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 210));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 154));
 
         // Header
         var pnlHeader = new Panel
@@ -453,22 +452,10 @@ public partial class OrderPage
             BackColor = AppTheme.Colors.SurfacePaper
         };
 
-        _txtNote = new TextBox
-        {
-            PlaceholderText = "Thêm ghi chú cho đơn...",
-            Font = ThemeFont(9F),
-            ForeColor = AppTheme.Colors.TextMuted,
-            BackColor = AppTheme.Colors.CreamBg,
-            BorderStyle = BorderStyle.None,
-            Location = new Point(0, 5),
-            Height = 40,
-            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
-        };
-
         var lblSubText = new Label
         {
             Text = "Tạm tính",
-            Location = new Point(0, 65),
+            Location = new Point(0, 10),
             AutoSize = true
         };
 
@@ -476,7 +463,7 @@ public partial class OrderPage
         {
             Text = "0 đ",
             Font = ThemeFont(10F, bold: true),
-            Location = new Point(180, 65),
+            Location = new Point(180, 10),
             AutoSize = true,
             Anchor = AnchorStyles.Top | AnchorStyles.Right
         };
@@ -485,7 +472,7 @@ public partial class OrderPage
         {
             Text = "Tổng cộng",
             Font = ThemeFont(12F),
-            Location = new Point(0, 105),
+            Location = new Point(0, 50),
             AutoSize = true
         };
 
@@ -494,7 +481,7 @@ public partial class OrderPage
             Text = "0 đ",
             Font = ThemeFont(16F, bold: true),
             ForeColor = AppTheme.Colors.TealPrimary,
-            Location = new Point(160, 100),
+            Location = new Point(160, 45),
             AutoSize = true,
             Anchor = AnchorStyles.Top | AnchorStyles.Right
         };
@@ -506,7 +493,7 @@ public partial class OrderPage
             ForeColor = AppTheme.Colors.Surface,
             BackColor = AppTheme.Colors.TealPrimary,
             Height = 52,
-            Location = new Point(0, 145),
+            Location = new Point(0, 90),
             FlatStyle = FlatStyle.Flat,
             Cursor = Cursors.Hand
         };
@@ -518,13 +505,12 @@ public partial class OrderPage
 
         pnlFooter.Controls.AddRange(new Control[]
         {
-            _txtNote, lblSubText, _lblSubtotal,
+            lblSubText, _lblSubtotal,
             lblTotalText, _lblTotal, _btnCheckout
         });
 
         void PositionFooter()
         {
-            _txtNote.Width = pnlFooter.ClientSize.Width;
             _lblSubtotal.Left = pnlFooter.ClientSize.Width - _lblSubtotal.Width;
             _lblTotal.Left = pnlFooter.ClientSize.Width - _lblTotal.Width;
             _btnCheckout.Width = pnlFooter.ClientSize.Width;

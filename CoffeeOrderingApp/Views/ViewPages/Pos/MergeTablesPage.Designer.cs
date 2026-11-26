@@ -50,7 +50,6 @@ public partial class MergeTablesPage
         summaryLayout = new TableLayoutPanel();
         guestsRow = new TableLayoutPanel();
         titleLabel = new Label();
-        subtitleLabel = new Label();
         dataStatusLabel = new Label();
         tablesTitleLabel = new Label();
         selectedCountLabel = new Label();
@@ -134,7 +133,6 @@ public partial class MergeTablesPage
         headerLayout.Controls.Add(backButton, 0, 0);
         headerLayout.SetRowSpan(backButton, 2);
         headerLayout.Controls.Add(titleLabel, 1, 0);
-        headerLayout.Controls.Add(subtitleLabel, 1, 1);
 
         backButton.Name = "backButton";
         backButton.Text = "←";
@@ -158,12 +156,6 @@ public partial class MergeTablesPage
         titleLabel.Font = AppTheme.Typography.Display(24F);
         titleLabel.ForeColor = AppTheme.Colors.InkBorder;
         titleLabel.TextAlign = ContentAlignment.MiddleLeft;
-        subtitleLabel.Text = "Ghép các bàn trống cho nhóm đông, tính chung 1 hóa đơn";
-        subtitleLabel.Dock = DockStyle.Fill;
-        subtitleLabel.Margin = Padding.Empty;
-        subtitleLabel.Font = AppTheme.Typography.Regular(10.5F);
-        subtitleLabel.ForeColor = AppTheme.Colors.TextMuted;
-        subtitleLabel.TextAlign = ContentAlignment.TopLeft;
 
         // Hàng lọc: tab tầng (nạp động) + chú thích, giống filterPanel của TablesPage
         filterLayout.Dock = DockStyle.Fill;

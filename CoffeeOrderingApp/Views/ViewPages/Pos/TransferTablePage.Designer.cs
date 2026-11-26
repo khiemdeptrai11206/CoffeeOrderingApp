@@ -58,7 +58,6 @@ public partial class TransferTablePage
         tableChoices = new FlowLayoutPanel();
         actionsLayout = new TableLayoutPanel();
         titleLabel = new Label();
-        subtitleLabel = new Label();
         arrowLabel = new Label();
         hintLabel = new Label();
         sourceCaptionLabel = new Label();
@@ -138,7 +137,6 @@ public partial class TransferTablePage
         headerLayout.Controls.Add(backButton, 0, 0);
         headerLayout.SetRowSpan(backButton, 2);
         headerLayout.Controls.Add(titleLabel, 1, 0);
-        headerLayout.Controls.Add(subtitleLabel, 1, 1);
 
         backButton.Name = "backButton";
         backButton.Text = "←";
@@ -162,12 +160,6 @@ public partial class TransferTablePage
         titleLabel.Font = AppTheme.Typography.Display(24F);
         titleLabel.ForeColor = AppTheme.Colors.InkBorder;
         titleLabel.TextAlign = ContentAlignment.MiddleLeft;
-        subtitleLabel.Text = "Chọn bàn đang phục vụ của bạn và chọn bàn trống mới muốn chuyển sang";
-        subtitleLabel.Dock = DockStyle.Fill;
-        subtitleLabel.Margin = Padding.Empty;
-        subtitleLabel.Font = AppTheme.Typography.Regular(10.5F);
-        subtitleLabel.ForeColor = AppTheme.Colors.TextMuted;
-        subtitleLabel.TextAlign = ContentAlignment.TopLeft;
 
         dataStatusLabel.Name = "dataStatusLabel";
         dataStatusLabel.Dock = DockStyle.Fill;
