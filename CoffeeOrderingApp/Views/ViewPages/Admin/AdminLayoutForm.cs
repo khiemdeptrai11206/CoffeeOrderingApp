@@ -8,6 +8,7 @@ namespace CoffeeOrderingApp.Views.Admin;
 public partial class AdminLayoutForm : Form, IAdminLayoutView
 {
     private readonly DashboardPresenter _dashboardPresenter;
+    private readonly CategoriesPresenter _categoriesPresenter;
     private readonly InventoryPresenter _inventoryPresenter;
     private readonly InvoicesPresenter _invoicesPresenter;
     private readonly ReportsPresenter _reportsPresenter;
@@ -27,6 +28,7 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
         var dashboardService = new DashboardService();
         var inventoryService = new InventoryService();
         _dashboardPresenter = new DashboardPresenter(dashboardPage, dashboardService);
+        _categoriesPresenter = new CategoriesPresenter(categoriesPage, new CategoryAdminService());
         _inventoryPresenter = new InventoryPresenter(inventoryPage, inventoryService);
         _invoicesPresenter = new InvoicesPresenter(invoicesPage, new AdminInvoiceService());
         _reportsPresenter = new ReportsPresenter(reportsPage, dashboardService);
@@ -34,11 +36,20 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
         _layoutPresenter = new AdminLayoutPresenter(this, new AuthService());
         _layoutPresenter.LoadProfile();
 
-        // Đồng bộ dữ liệu tự động giữa các trang Admin khi có thay đổi tồn kho hoặc đơn hàng.
+        // Đồng bộ dữ liệu tự động giữa các trang Admin khi có thay đổi danh mục, hàng hóa hoặc đơn hàng.
+        _categoriesPresenter.CategoriesChanged += (_, _) =>
+        {
+            if (!_viewClosed)
+            {
+                inventoryPage.Reload();
+                reportsPage.Reload();
+            }
+        };
         _inventoryPresenter.InventoryChanged += (_, _) =>
         {
             if (!_viewClosed)
             {
+                categoriesPage.Reload();
                 dashboardPage.Reload();
                 reportsPage.Reload();
             }
@@ -59,7 +70,15 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
         if (_isLoggingOut || _viewClosed) return;
         NavigateTo(dashboardPage);
         adminNavigation.Section = AdminSection.Overview;
-        dashboardPage.EnsureLoaded();
+        dashboardPage.Reload();
+    }
+
+    private void ShowCategoriesPage()
+    {
+        if (_isLoggingOut || _viewClosed) return;
+        NavigateTo(categoriesPage);
+        adminNavigation.Section = AdminSection.Categories;
+        categoriesPage.Reload();
     }
 
     private void ShowInventoryPage()
@@ -67,7 +86,7 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
         if (_isLoggingOut || _viewClosed) return;
         NavigateTo(inventoryPage);
         adminNavigation.Section = AdminSection.Inventory;
-        inventoryPage.EnsureLoaded();
+        inventoryPage.Reload();
     }
 
     private void ShowInvoicesPage()
@@ -75,7 +94,7 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
         if (_isLoggingOut || _viewClosed) return;
         NavigateTo(invoicesPage);
         adminNavigation.Section = AdminSection.Invoices;
-        invoicesPage.EnsureLoaded();
+        invoicesPage.Reload();
     }
 
     private void ShowReportsPage()
@@ -83,7 +102,7 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
         if (_isLoggingOut || _viewClosed) return;
         NavigateTo(reportsPage);
         adminNavigation.Section = AdminSection.Reports;
-        reportsPage.EnsureLoaded();
+        reportsPage.Reload();
     }
 
     private void ShowUserStatsPage()
@@ -91,7 +110,7 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
         if (_isLoggingOut || _viewClosed) return;
         NavigateTo(userStatsPage);
         adminNavigation.Section = AdminSection.Users;
-        userStatsPage.EnsureLoaded();
+        userStatsPage.Reload();
     }
 
     private void NavigateTo(UserControl page)
@@ -103,6 +122,7 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
             page.Visible = true;
             page.BringToFront();
             dashboardPage.Visible = page == dashboardPage;
+            categoriesPage.Visible = page == categoriesPage;
             inventoryPage.Visible = page == inventoryPage;
             invoicesPage.Visible = page == invoicesPage;
             reportsPage.Visible = page == reportsPage;
@@ -133,6 +153,7 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
         if (_viewClosed) return;
         _viewClosed = true;
         _dashboardPresenter.Dispose();
+        _categoriesPresenter.Dispose();
         _inventoryPresenter.Dispose();
         _invoicesPresenter.Dispose();
         _reportsPresenter.Dispose();
@@ -142,6 +163,7 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
     }
 
     private void AdminNavigation_OverviewRequested(object? sender, EventArgs e) => ShowDashboardPage();
+    private void AdminNavigation_CategoriesRequested(object? sender, EventArgs e) => ShowCategoriesPage();
     private void AdminNavigation_InventoryRequested(object? sender, EventArgs e) => ShowInventoryPage();
     private void AdminNavigation_InvoicesRequested(object? sender, EventArgs e) => ShowInvoicesPage();
     private void AdminNavigation_ReportsRequested(object? sender, EventArgs e) => ShowReportsPage();

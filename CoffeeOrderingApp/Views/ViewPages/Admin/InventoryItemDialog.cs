@@ -1,5 +1,7 @@
+using AppQuanLyQuanCaPhe.Data;
 using CoffeeOrderingApp.Models.DTO;
 using CoffeeOrderingApp.Utils;
+using CoffeeOrderingApp.Views.POS;
 
 namespace CoffeeOrderingApp.Views.Admin;
 
@@ -11,7 +13,12 @@ public sealed class InventoryItemDialog : Form
     private readonly ComboBox _unitCombo;
     private readonly NumericUpDown _purchasePriceInput;
     private readonly NumericUpDown _salePriceInput;
+    private readonly PictureBox _previewBox;
+    private readonly Button _chooseImageBtn;
+    private readonly Label _imageStatusLabel;
     private readonly InventoryItemDto? _existing;
+    private string? _selectedSourcePath;
+    private Image? _previewImage;
 
     public InventorySaveRequestDto? ResultRequest { get; private set; }
 
@@ -27,7 +34,7 @@ public sealed class InventoryItemDialog : Form
         MaximizeBox = false;
         MinimizeBox = false;
         StartPosition = FormStartPosition.CenterParent;
-        ClientSize = new Size(460, 326);
+        ClientSize = new Size(460, 424);
         BackColor = Color.White;
         ForeColor = AppTheme.Colors.TextPrimary;
         Font = AppTheme.Typography.Regular(10F);
@@ -37,13 +44,14 @@ public sealed class InventoryItemDialog : Form
             Dock = DockStyle.Fill,
             Padding = new Padding(22, 18, 22, 18),
             ColumnCount = 2,
-            RowCount = 4
+            RowCount = 5
         };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 62F));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 62F));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 62F));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 98F));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
         var availableGroups = categories
@@ -80,6 +88,67 @@ public sealed class InventoryItemDialog : Form
         _purchasePriceInput = CreateNumeric(0, 100_000_000, 1000, existing?.PurchasePrice ?? 10000m);
         _salePriceInput = CreateNumeric(0, 100_000_000, 1000, existing?.SalePrice ?? 29000m);
 
+        var imageRowLayout = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            Margin = Padding.Empty,
+            ColumnCount = 2,
+            RowCount = 1
+        };
+        imageRowLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 76F));
+        imageRowLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        imageRowLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+        _previewBox = new PictureBox
+        {
+            Size = new Size(68, 68),
+            Margin = new Padding(0, 2, 8, 0),
+            SizeMode = PictureBoxSizeMode.Zoom,
+            BackColor = Color.FromArgb(246, 248, 247),
+            BorderStyle = BorderStyle.FixedSingle
+        };
+
+        var imageActionsPanel = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            Margin = Padding.Empty,
+            ColumnCount = 1,
+            RowCount = 2
+        };
+        imageActionsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        imageActionsPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
+        imageActionsPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+        _chooseImageBtn = new Button
+        {
+            Text = "Chọn ảnh PNG...",
+            Size = new Size(136, 32),
+            Margin = new Padding(0, 2, 0, 0),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = Color.White,
+            ForeColor = AppTheme.Colors.TextPrimary,
+            Font = AppTheme.Typography.SemiBoldFace(9F),
+            Cursor = Cursors.Hand
+        };
+        _chooseImageBtn.FlatAppearance.BorderColor = AppTheme.Colors.Border;
+        _chooseImageBtn.Click += ChooseImageBtn_Click;
+
+        _imageStatusLabel = new Label
+        {
+            Text = "Chưa chọn ảnh (chỉ hỗ trợ .png)",
+            Dock = DockStyle.Fill,
+            Margin = Padding.Empty,
+            TextAlign = ContentAlignment.MiddleLeft,
+            AutoEllipsis = true,
+            Font = AppTheme.Typography.Regular(8.5F),
+            ForeColor = AppTheme.Colors.TextMuted
+        };
+
+        imageActionsPanel.Controls.Add(_chooseImageBtn, 0, 0);
+        imageActionsPanel.Controls.Add(_imageStatusLabel, 0, 1);
+        imageRowLayout.Controls.Add(_previewBox, 0, 0);
+        imageRowLayout.Controls.Add(imageActionsPanel, 1, 0);
+
         var nameField = WrapField("Tên mặt hàng *", _nameBox, rightPad: false);
         root.Controls.Add(nameField, 0, 0);
         root.SetColumnSpan(nameField, 2);
@@ -90,17 +159,22 @@ public sealed class InventoryItemDialog : Form
         root.Controls.Add(WrapField("Giá nhập / Giá vốn (VNĐ)", _purchasePriceInput, rightPad: true), 0, 2);
         root.Controls.Add(WrapField("Giá bán (VNĐ) *", _salePriceInput, rightPad: false), 1, 2);
 
+        var imageField = WrapField("Ảnh minh họa (PNG)", imageRowLayout, rightPad: false);
+        root.Controls.Add(imageField, 0, 3);
+        root.SetColumnSpan(imageField, 2);
+
         var footer = new FlowLayoutPanel
         {
             Dock = DockStyle.Fill,
             FlowDirection = FlowDirection.RightToLeft,
-            Padding = new Padding(0, 16, 0, 0)
+            Padding = new Padding(0, 14, 0, 0)
         };
 
         var saveBtn = new Button
         {
             Text = "Lưu",
             Size = new Size(108, 36),
+            Margin = Padding.Empty,
             FlatStyle = FlatStyle.Flat,
             BackColor = AppTheme.Colors.TealPrimary,
             ForeColor = Color.White,
@@ -124,12 +198,19 @@ public sealed class InventoryItemDialog : Form
 
         footer.Controls.Add(saveBtn);
         footer.Controls.Add(cancelBtn);
-        root.Controls.Add(footer, 0, 3);
+        root.Controls.Add(footer, 0, 4);
         root.SetColumnSpan(footer, 2);
 
         Controls.Add(root);
         AcceptButton = saveBtn;
         CancelButton = cancelBtn;
+
+        if (existing != null && !existing.IsTopping && !string.IsNullOrWhiteSpace(existing.Image))
+        {
+            SetPreviewImage(OrderPage.LoadProductImage(existing.Image, useCache: false));
+        }
+
+        UpdateImageControlsByCategory();
 
         _groupCombo.SelectedIndexChanged += (_, _) =>
         {
@@ -137,7 +218,79 @@ public sealed class InventoryItemDialog : Form
             {
                 _unitCombo.Text = g.Id == ToppingCategoryId || g.Name == "Bánh" ? "Phần" : "Ly";
             }
+            UpdateImageControlsByCategory();
         };
+
+        FormClosed += (_, _) => SetPreviewImage(null);
+    }
+
+    private void UpdateImageControlsByCategory()
+    {
+        bool isTopping = (_groupCombo.SelectedItem as InventoryCategoryDto)?.Id == ToppingCategoryId;
+        _chooseImageBtn.Enabled = !isTopping;
+        if (isTopping)
+        {
+            SetPreviewImage(null);
+            _imageStatusLabel.ForeColor = AppTheme.Colors.TextMuted;
+            _imageStatusLabel.Text = "Topping không sử dụng ảnh minh họa";
+        }
+        else if (_selectedSourcePath != null)
+        {
+            _imageStatusLabel.ForeColor = AppTheme.Colors.TealPrimary;
+            _imageStatusLabel.Text = Path.GetFileName(_selectedSourcePath);
+        }
+        else if (!string.IsNullOrWhiteSpace(_existing?.Image))
+        {
+            _imageStatusLabel.ForeColor = AppTheme.Colors.TextMuted;
+            _imageStatusLabel.Text = _existing!.Image;
+        }
+        else
+        {
+            _imageStatusLabel.ForeColor = AppTheme.Colors.TextMuted;
+            _imageStatusLabel.Text = "Chưa chọn ảnh (chỉ hỗ trợ .png)";
+        }
+    }
+
+    private void ChooseImageBtn_Click(object? sender, EventArgs e)
+    {
+        using var dialog = new OpenFileDialog
+        {
+            Title = "Chọn ảnh món (PNG)",
+            Filter = "Ảnh PNG (*.png)|*.png",
+            CheckFileExists = true,
+            Multiselect = false
+        };
+
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+            return;
+
+        if (!string.Equals(Path.GetExtension(dialog.FileName), ".png", StringComparison.OrdinalIgnoreCase))
+        {
+            MessageBox.Show(this, "Vui lòng chọn tệp định dạng .png.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        try
+        {
+            using var temp = Image.FromFile(dialog.FileName);
+            SetPreviewImage(new Bitmap(temp));
+
+            _selectedSourcePath = dialog.FileName;
+            _imageStatusLabel.ForeColor = AppTheme.Colors.TealPrimary;
+            _imageStatusLabel.Text = Path.GetFileName(dialog.FileName);
+        }
+        catch
+        {
+            MessageBox.Show(this, "Không thể đọc tệp ảnh PNG này. Vui lòng chọn ảnh khác.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
+    private void SetPreviewImage(Image? newImage)
+    {
+        var old = _previewImage;
+        _previewImage = newImage;
+        _previewBox.Image = newImage;
+        old?.Dispose();
     }
 
     private void SaveBtn_Click(object? sender, EventArgs e)
@@ -163,6 +316,24 @@ public sealed class InventoryItemDialog : Form
         }
 
         bool isTopping = group.Id.Value == ToppingCategoryId;
+        string? savedImageName = isTopping ? null : _existing?.Image;
+
+        if (!isTopping && !string.IsNullOrWhiteSpace(_selectedSourcePath))
+        {
+            try
+            {
+                string newFileName = $"sp_{DateTime.Now:yyyyMMddHHmmss}_{Guid.NewGuid().ToString("N")[..6]}.png";
+                string destPath = Path.Combine(AppDbContext.GetImagesDirectory(), newFileName);
+                File.Copy(_selectedSourcePath, destPath, overwrite: true);
+                savedImageName = newFileName;
+            }
+            catch
+            {
+                MessageBox.Show(this, "Không thể lưu tệp ảnh đã chọn. Vui lòng thử lại.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+        }
+
         ResultRequest = new InventorySaveRequestDto(
             _existing?.EntityId,
             isTopping,
@@ -173,7 +344,7 @@ public sealed class InventoryItemDialog : Form
             _salePriceInput.Value,
             _existing?.IsAvailable ?? true,
             _existing?.Description,
-            _existing?.Image);
+            savedImageName);
 
         DialogResult = DialogResult.OK;
         Close();

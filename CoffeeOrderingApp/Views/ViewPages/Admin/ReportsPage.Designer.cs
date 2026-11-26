@@ -11,14 +11,10 @@ partial class ReportsPage
     private Panel rootPanel = null!, tableCard = null!;
     private Panel revenueCard = null!, ordersCard = null!, profitCard = null!;
     private TableLayoutPanel mainLayout = null!, headerLayout = null!, metricsLayout = null!;
-    private FlowLayoutPanel filterControls = null!;
     private Label titleLabel = null!, subtitleLabel = null!;
     private Label revenueTitle = null!, revenueValue = null!;
     private Label ordersTitle = null!, ordersValue = null!;
     private Label profitTitle = null!, profitValue = null!;
-    private ComboBox periodComboBox = null!;
-    private DateTimePicker reportDatePicker = null!;
-    private Button exportButton = null!, refreshButton = null!;
     private DataGridView reportGrid = null!;
     private DataGridViewTextBoxColumn nameColumn = null!, categoryColumn = null!, soldColumn = null!;
     private DataGridViewTextBoxColumn revenueColumn = null!, profitColumn = null!;
@@ -37,16 +33,11 @@ partial class ReportsPage
         mainLayout = new TableLayoutPanel();
         headerLayout = new TableLayoutPanel();
         metricsLayout = new TableLayoutPanel();
-        filterControls = new FlowLayoutPanel();
         revenueCard = new Panel(); ordersCard = new Panel(); profitCard = new Panel();
         titleLabel = new Label(); subtitleLabel = new Label();
         revenueTitle = new Label(); revenueValue = new Label();
         ordersTitle = new Label(); ordersValue = new Label();
         profitTitle = new Label(); profitValue = new Label();
-        periodComboBox = new ComboBox();
-        reportDatePicker = new DateTimePicker();
-        exportButton = new Button();
-        refreshButton = new Button();
         reportGrid = new DataGridView();
         nameColumn = new DataGridViewTextBoxColumn();
         categoryColumn = new DataGridViewTextBoxColumn();
@@ -71,7 +62,7 @@ partial class ReportsPage
         mainLayout.ColumnCount = 1;
         mainLayout.RowCount = 3;
         mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 84F));
+        mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, AdminLayoutStyle.HeaderRowHeight));
         mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 114F));
         mainLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         mainLayout.Controls.Add(headerLayout, 0, 0);
@@ -80,16 +71,13 @@ partial class ReportsPage
 
         headerLayout.Dock = DockStyle.Fill;
         headerLayout.Margin = Padding.Empty;
-        headerLayout.ColumnCount = 2;
+        headerLayout.ColumnCount = 1;
         headerLayout.RowCount = 2;
         headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 520F));
-        headerLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 46F));
+        headerLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, AdminLayoutStyle.HeaderTitleRowHeight));
         headerLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         headerLayout.Controls.Add(titleLabel, 0, 0);
-        headerLayout.Controls.Add(filterControls, 1, 0);
         headerLayout.Controls.Add(subtitleLabel, 0, 1);
-        headerLayout.SetColumnSpan(subtitleLabel, 2);
 
         titleLabel.Text = "Báo cáo & thống kê";
         titleLabel.UseMnemonic = false;
@@ -104,66 +92,17 @@ partial class ReportsPage
         subtitleLabel.ForeColor = AppTheme.Colors.TextMuted;
         subtitleLabel.Font = AppTheme.Typography.Regular(10F);
 
-        filterControls.Dock = DockStyle.Fill;
-        filterControls.FlowDirection = FlowDirection.RightToLeft;
-        filterControls.WrapContents = false;
-        filterControls.Margin = Padding.Empty;
-
-        refreshButton.Text = "Làm mới";
-        refreshButton.Size = new Size(104, 34);
-        refreshButton.Margin = new Padding(8, 6, 0, 0);
-        refreshButton.FlatStyle = FlatStyle.Flat;
-        refreshButton.FlatAppearance.BorderSize = 0;
-        refreshButton.BackColor = AppTheme.Colors.TealPrimary;
-        refreshButton.ForeColor = Color.White;
-        refreshButton.Font = AppTheme.Typography.SemiBoldFace(9.5F);
-        refreshButton.Cursor = Cursors.Hand;
-
-        exportButton.Text = "Xuất CSV";
-        exportButton.Size = new Size(104, 34);
-        exportButton.Margin = new Padding(8, 6, 0, 0);
-        exportButton.FlatStyle = FlatStyle.Flat;
-        exportButton.FlatAppearance.BorderColor = AppTheme.Colors.Border;
-        exportButton.BackColor = Color.White;
-        exportButton.Font = AppTheme.Typography.SemiBoldFace(9.5F);
-        exportButton.Cursor = Cursors.Hand;
-
-        reportDatePicker.Format = DateTimePickerFormat.Custom;
-        reportDatePicker.CustomFormat = "dd/MM/yyyy";
-        reportDatePicker.Width = 124;
-        reportDatePicker.Margin = new Padding(8, 9, 0, 0);
-        reportDatePicker.MaxDate = DateTime.Today;
-
-        periodComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
-        periodComboBox.Width = 128;
-        periodComboBox.Margin = new Padding(0, 9, 0, 0);
-        periodComboBox.Items.AddRange(new object[] { "Theo ngày", "Theo tháng", "Theo năm" });
-        periodComboBox.SelectedIndex = 1; // Mặc định Theo tháng để thấy đầy đủ số liệu
-
-        filterControls.Controls.Add(refreshButton);
-        filterControls.Controls.Add(exportButton);
-        filterControls.Controls.Add(reportDatePicker);
-        filterControls.Controls.Add(periodComboBox);
-
         metricsLayout.Dock = DockStyle.Fill;
-        metricsLayout.Margin = new Padding(0, 0, 0, 16);
-        metricsLayout.ColumnCount = 3;
-        metricsLayout.RowCount = 1;
-        metricsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33333F));
-        metricsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33333F));
-        metricsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33333F));
-        metricsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        metricsLayout.Controls.Add(revenueCard, 0, 0);
-        metricsLayout.Controls.Add(ordersCard, 1, 0);
-        metricsLayout.Controls.Add(profitCard, 2, 0);
+        metricsLayout.Margin = new Padding(0, 0, 0, AdminLayoutStyle.CardGap);
 
-        BuildSimpleCard(revenueCard, revenueTitle, revenueValue, "Tổng doanh thu", AppTheme.Colors.TealPrimary, new Padding(0, 0, 8, 0));
-        BuildSimpleCard(ordersCard, ordersTitle, ordersValue, "Số hóa đơn", AppTheme.Colors.TextPrimary, new Padding(8, 0, 8, 0));
-        BuildSimpleCard(profitCard, profitTitle, profitValue, "Lợi nhuận ước tính", AppTheme.Colors.Success, new Padding(8, 0, 0, 0));
+        BuildSimpleCard(revenueCard, revenueTitle, revenueValue, "Tổng doanh thu", AppTheme.Colors.TealPrimary, Padding.Empty);
+        BuildSimpleCard(ordersCard, ordersTitle, ordersValue, "Số hóa đơn", AppTheme.Colors.TextPrimary, Padding.Empty);
+        BuildSimpleCard(profitCard, profitTitle, profitValue, "Lợi nhuận ước tính", AppTheme.Colors.Success, Padding.Empty);
+        AdminLayoutStyle.ConfigureCardRow(metricsLayout, revenueCard, ordersCard, profitCard);
 
         tableCard.Dock = DockStyle.Fill;
         tableCard.Margin = Padding.Empty;
-        tableCard.Padding = new Padding(20, 16, 20, 16);
+        tableCard.Padding = AdminLayoutStyle.CardPadding;
         tableCard.BackColor = Color.White;
         tableCard.Controls.Add(reportGrid);
 
@@ -243,6 +182,7 @@ partial class ReportsPage
         profitColumn.DefaultCellStyle = profitStyle;
 
         reportGrid.Columns.AddRange(nameColumn, categoryColumn, soldColumn, revenueColumn, profitColumn);
+        AdminLayoutStyle.AlignGridHeaders(reportGrid);
 
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;

@@ -21,6 +21,7 @@ public partial class RegisterPage : AuthPageBase, IRegisterView
     public RegisterPage()
     {
         Text = "CoffeeOrderingApp - Đăng ký thành viên";
+        ContentPanel.Width = AppTheme.Sizes.ContentWidth;
 
         var title = new Label
         {
@@ -85,20 +86,15 @@ public partial class RegisterPage : AuthPageBase, IRegisterView
         registerButton.Click += (_, _) => RegisterClicked?.Invoke(this, EventArgs.Empty);
         ContentPanel.Controls.Add(registerButton);
         AcceptButton = registerButton;
-        y = registerButton.Bottom + 20;
+        y = registerButton.Bottom + 24;
 
-        var backLink = new LinkLabel
-        {
-            Text = "Đã có tài khoản? Đăng nhập ngay",
-            Font = AppTheme.Typography.Regular(9),
-            LinkColor = AppTheme.Colors.Primary,
-            AutoSize = true,
-            Location = new Point(0, y)
-        };
-        backLink.LinkClicked += (_, _) => RequestBackToHost();
-        ContentPanel.Controls.Add(backLink);
+        int footerBottom = AddCenteredPromptLink(
+            y,
+            "Đã có tài khoản?",
+            "Đăng nhập ngay",
+            (_, _) => RequestBackToHost());
 
-        ContentPanel.Size = new Size(AppTheme.Sizes.ContentWidth, backLink.Bottom + 16);
+        ContentPanel.Size = new Size(AppTheme.Sizes.ContentWidth, footerBottom + 16);
         CenterContent();
     }
 

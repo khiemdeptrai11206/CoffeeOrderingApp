@@ -14,7 +14,6 @@ public class ConfirmOrderPresenter
     private readonly OrderService _orderService;
     private readonly TableDto _table;
     private readonly List<CartItemDto> _cartItems;
-    private readonly string? _note;
 
     public IReadOnlyList<CartItemDto> CurrentCartItems => _cartItems;
 
@@ -24,13 +23,11 @@ public class ConfirmOrderPresenter
     public ConfirmOrderPresenter(
         IConfirmOrderView view,
         TableDto table,
-        List<CartItemDto> cartItems,
-        string? note)
+        List<CartItemDto> cartItems)
     {
         _view = view ?? throw new ArgumentNullException(nameof(view));
         _table = table ?? throw new ArgumentNullException(nameof(table));
         _cartItems = cartItems != null ? new List<CartItemDto>(cartItems) : new List<CartItemDto>();
-        _note = note;
         _orderService = new OrderService();
 
         _view.BackClicked += OnBackClicked;
@@ -44,14 +41,13 @@ public class ConfirmOrderPresenter
     {
         string tableName = !string.IsNullOrWhiteSpace(_table.Name) ? _table.Name : "B01";
         int guestCount = _table.GuestCount > 0 ? _table.GuestCount : (_table.Capacity > 0 ? _table.Capacity : 2);
-        string staffName = UserSession.CurrentUser?.Name ?? "Khách hàng";
         string timeText = DateTime.Now.ToString("HH:mm");
 
         int totalItemCount = _cartItems.Sum(i => i.Quantity);
         decimal grandTotal = _cartItems.Sum(i => i.TotalPrice);
 
-        _view.SetOrderSummary(tableName, guestCount, staffName, timeText, totalItemCount, grandTotal);
-        _view.DisplayOrderItems(_cartItems, _note);
+        _view.SetOrderSummary(tableName, guestCount, timeText, totalItemCount, grandTotal);
+        _view.DisplayOrderItems(_cartItems);
     }
 
     private void OnItemDeleteClicked(object? sender, CartItemDto item)
@@ -74,7 +70,7 @@ public class ConfirmOrderPresenter
                 _table.Id,
                 _table.GuestCount,
                 _cartItems,
-                _note,
+                _table.Note,
                 _table.GroupTableIds);
 
             if (!success)

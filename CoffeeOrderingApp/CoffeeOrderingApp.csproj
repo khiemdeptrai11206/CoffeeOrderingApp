@@ -6,6 +6,13 @@
         <Nullable>enable</Nullable>
         <UseWindowsForms>true</UseWindowsForms>
         <ImplicitUsings>enable</ImplicitUsings>
+        <SatelliteResourceLanguages>en;vi</SatelliteResourceLanguages>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(PublishSingleFile)' == 'true'">
+        <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+        <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+        <DebugType>embedded</DebugType>
     </PropertyGroup>
 
     <ItemGroup>
@@ -16,9 +23,7 @@
       <EmbeddedResource Include="Resource\brandPicture.png" />
       <EmbeddedResource Include="Resource\floorPlan.png" />
       <EmbeddedResource Include="Resource\ProductImages\*.png" />
-      <Content Include="Resource\ProductImages\*.png">
-        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      </Content>
+      <EmbeddedResource Include="Resource\coffee.db" />
     </ItemGroup>
 
     <ItemGroup>
@@ -28,6 +33,12 @@
       <Compile Update="Views\ViewPages\Admin\DashboardPage.cs">
         <SubType>UserControl</SubType>
       </Compile>
+      <Compile Update="Views\ViewPages\Admin\CategoriesPage.cs">
+        <SubType>UserControl</SubType>
+      </Compile>
+      <Compile Update="Views\ViewPages\Admin\CategoryItemDialog.cs">
+        <SubType>Form</SubType>
+      </Compile>
       <Compile Update="Views\ViewPages\Admin\InventoryPage.cs">
         <SubType>UserControl</SubType>
       </Compile>
@@ -35,6 +46,9 @@
         <SubType>UserControl</SubType>
       </Compile>
       <Compile Update="Views\ViewPages\Admin\ReportsPage.cs">
+        <SubType>UserControl</SubType>
+      </Compile>
+      <Compile Update="Views\ViewPages\Admin\UserStatsPage.cs">
         <SubType>UserControl</SubType>
       </Compile>
       <Compile Update="Views\ViewPages\Admin\InventoryItemDialog.cs">

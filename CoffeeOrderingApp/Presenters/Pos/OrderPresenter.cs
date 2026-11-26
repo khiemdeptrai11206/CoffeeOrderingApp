@@ -21,13 +21,12 @@ public class OrderPresenter
     private string _searchKeyword = "";
 
     public event EventHandler? BackRequested;
-    public event EventHandler<(List<CartItemDto> CartItems, string? Note)>? CheckoutConfirmed;
+    public event EventHandler<List<CartItemDto>>? CheckoutConfirmed;
 
     public OrderPresenter(
         IOrderView view,
         TableDto table,
-        List<CartItemDto>? initialCartItems = null,
-        string? initialNote = null)
+        List<CartItemDto>? initialCartItems = null)
     {
         _view = view ?? throw new ArgumentNullException(nameof(view));
         _table = table ?? throw new ArgumentNullException(nameof(table));
@@ -43,10 +42,10 @@ public class OrderPresenter
         _view.CartCleared += OnCartCleared;
         _view.CheckoutClicked += OnCheckoutClicked;
 
-        InitData(initialCartItems, initialNote);
+        InitData(initialCartItems);
     }
 
-    private void InitData(List<CartItemDto>? initialCartItems, string? initialNote)
+    private void InitData(List<CartItemDto>? initialCartItems)
     {
         try
         {
@@ -60,17 +59,7 @@ public class OrderPresenter
 
             _cartItems.Clear();
             if (initialCartItems != null)
-            {
                 _cartItems.AddRange(initialCartItems);
-                if (initialNote != null)
-                {
-                    _view.NoteText = initialNote;
-                }
-            }
-            else if (!string.IsNullOrWhiteSpace(_table.Note))
-            {
-                _view.NoteText = _table.Note;
-            }
 
             _view.DisplayCategories(_categories, _selectedCategoryId);
             RefreshProductsView();
@@ -127,7 +116,6 @@ public class OrderPresenter
                 ProductId = product.Id,
                 ProductName = product.Name,
                 Image = product.Image,
-                Description = product.Description,
                 UnitPrice = product.Price,
                 Quantity = 1
             });
@@ -165,7 +153,7 @@ public class OrderPresenter
             return;
         }
 
-        CheckoutConfirmed?.Invoke(this, (_cartItems.ToList(), _view.NoteText));
+        CheckoutConfirmed?.Invoke(this, _cartItems.ToList());
     }
 
     private void UpdateCartView()

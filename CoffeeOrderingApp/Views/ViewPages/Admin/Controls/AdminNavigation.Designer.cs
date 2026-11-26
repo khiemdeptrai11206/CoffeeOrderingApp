@@ -8,8 +8,8 @@ partial class AdminNavigation
 {
     private IContainer? components;
     private TableLayoutPanel brandLayout = null!, navigationLayout = null!;
-    private Label coffeeMark = null!, appName = null!, caption = null!, supportLabel = null!;
-    private Button overviewButton = null!, inventoryButton = null!, invoicesButton = null!, reportsButton = null!, usersButton = null!;
+    private Label coffeeMark = null!, appName = null!, caption = null!;
+    private Button overviewButton = null!, categoriesButton = null!, inventoryButton = null!, invoicesButton = null!, reportsButton = null!, usersButton = null!;
 
     protected override void Dispose(bool disposing)
     {
@@ -21,9 +21,9 @@ partial class AdminNavigation
     {
         components = new Container();
         brandLayout = new TableLayoutPanel(); navigationLayout = new TableLayoutPanel();
-        coffeeMark = new Label(); appName = new Label(); caption = new Label(); supportLabel = new Label();
+        coffeeMark = new Label(); appName = new Label(); caption = new Label();
         invoicesButton = new Button(); reportsButton = new Button(); usersButton = new Button();
-        overviewButton = new Button(); inventoryButton = new Button();
+        overviewButton = new Button(); categoriesButton = new Button(); inventoryButton = new Button();
         SuspendLayout(); brandLayout.SuspendLayout(); navigationLayout.SuspendLayout();
 
         brandLayout.Dock = DockStyle.Top; brandLayout.Height = 126;
@@ -35,28 +35,30 @@ partial class AdminNavigation
         brandLayout.Controls.Add(coffeeMark, 0, 0); brandLayout.Controls.Add(appName, 0, 1);
         brandLayout.Controls.Add(caption, 0, 2);
         coffeeMark.Text = "☕"; coffeeMark.Dock = DockStyle.Fill; coffeeMark.Margin = Padding.Empty;
-        coffeeMark.Font = new Font("Segoe UI Symbol", 21F); coffeeMark.ForeColor = Color.White;
-        coffeeMark.Padding = new Padding(10, 0, 0, 0);
+        coffeeMark.Font = AppTheme.Typography.Regular(21F); coffeeMark.ForeColor = Color.White;
+        coffeeMark.Padding = new Padding(12, 0, 0, 0);
         appName.Text = "CoffeeOrderingApp"; appName.Dock = DockStyle.Fill; appName.Margin = Padding.Empty;
         appName.Font = AppTheme.Typography.SemiBoldFace(12F); appName.ForeColor = Color.White;
-        appName.Padding = new Padding(10, 0, 0, 0); appName.TextAlign = ContentAlignment.MiddleLeft;
+        appName.Padding = new Padding(12, 0, 0, 0); appName.TextAlign = ContentAlignment.MiddleLeft;
         caption.Text = "CAFE POS"; caption.Dock = DockStyle.Fill; caption.Margin = Padding.Empty;
-        caption.Padding = new Padding(10, 2, 0, 0); caption.ForeColor = Color.FromArgb(170, 201, 191);
+        caption.Padding = new Padding(12, 2, 0, 0); caption.ForeColor = Color.FromArgb(170, 201, 191);
         caption.Font = AppTheme.Typography.Regular(8.5F);
 
-        navigationLayout.Dock = DockStyle.Top; navigationLayout.Height = 270;
-        navigationLayout.ColumnCount = 1; navigationLayout.RowCount = 5;
+        navigationLayout.Dock = DockStyle.Top; navigationLayout.Height = 324;
+        navigationLayout.ColumnCount = 1; navigationLayout.RowCount = 6;
         navigationLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
         navigationLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 54F));
         navigationLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 54F));
         navigationLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 54F));
         navigationLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 54F));
         navigationLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 54F));
+        navigationLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 54F));
         navigationLayout.Controls.Add(overviewButton, 0, 0);
-        navigationLayout.Controls.Add(inventoryButton, 0, 1);
-        navigationLayout.Controls.Add(invoicesButton, 0, 2);
-        navigationLayout.Controls.Add(reportsButton, 0, 3);
-        navigationLayout.Controls.Add(usersButton, 0, 4);
+        navigationLayout.Controls.Add(categoriesButton, 0, 1);
+        navigationLayout.Controls.Add(inventoryButton, 0, 2);
+        navigationLayout.Controls.Add(invoicesButton, 0, 3);
+        navigationLayout.Controls.Add(reportsButton, 0, 4);
+        navigationLayout.Controls.Add(usersButton, 0, 5);
 
         overviewButton.Name = "overviewButton"; overviewButton.Text = "Tổng quan";
         overviewButton.Dock = DockStyle.Fill; overviewButton.Margin = new Padding(0, 4, 0, 4);
@@ -67,6 +69,17 @@ partial class AdminNavigation
         overviewButton.FlatAppearance.MouseOverBackColor = AppTheme.Colors.TealLightBg;
         overviewButton.Font = AppTheme.Typography.SemiBoldFace(10F);
         overviewButton.Click += OverviewButton_Click;
+
+        categoriesButton.Name = "categoriesButton"; categoriesButton.Text = "Quản lý danh mục";
+        categoriesButton.UseMnemonic = false;
+        categoriesButton.Dock = DockStyle.Fill; categoriesButton.Margin = new Padding(0, 4, 0, 4);
+        categoriesButton.Padding = new Padding(12, 0, 0, 0); categoriesButton.TextAlign = ContentAlignment.MiddleLeft;
+        categoriesButton.FlatStyle = FlatStyle.Flat; categoriesButton.FlatAppearance.BorderSize = 0;
+        categoriesButton.BackColor = Color.FromArgb(22, 76, 74); categoriesButton.ForeColor = Color.White;
+        categoriesButton.UseVisualStyleBackColor = false; categoriesButton.Cursor = Cursors.Hand;
+        categoriesButton.FlatAppearance.MouseOverBackColor = AppTheme.Colors.TealLightBg;
+        categoriesButton.Font = AppTheme.Typography.SemiBoldFace(10F);
+        categoriesButton.Click += CategoriesButton_Click;
 
         inventoryButton.Name = "inventoryButton"; inventoryButton.Text = "Quản lý hàng hóa";
         inventoryButton.UseMnemonic = false;
@@ -103,15 +116,10 @@ partial class AdminNavigation
         usersButton.Font = AppTheme.Typography.SemiBoldFace(10F); usersButton.Cursor = Cursors.Hand;
         usersButton.Click += UsersButton_Click;
 
-        supportLabel.Text = "Cần hỗ trợ?\r\nHotline 1900 6868"; supportLabel.Dock = DockStyle.Bottom;
-        supportLabel.Height = 80; supportLabel.Padding = new Padding(14, 16, 8, 8);
-        supportLabel.BackColor = Color.FromArgb(28, 83, 79); supportLabel.ForeColor = Color.FromArgb(204, 222, 215);
-        supportLabel.Font = AppTheme.Typography.Regular(9F);
-
         AutoScaleDimensions = new SizeF(96F, 96F); AutoScaleMode = AutoScaleMode.Dpi;
         BackColor = Color.FromArgb(22, 76, 74); Font = AppTheme.Typography.Regular(10F);
         Padding = new Padding(20, 20, 20, 20); Size = new Size(270, 970); AutoScroll = true;
-        Controls.Add(navigationLayout); Controls.Add(brandLayout); Controls.Add(supportLabel);
+        Controls.Add(navigationLayout); Controls.Add(brandLayout);
         Name = "AdminNavigation";
         navigationLayout.ResumeLayout(false); brandLayout.ResumeLayout(false); ResumeLayout(false);
     }

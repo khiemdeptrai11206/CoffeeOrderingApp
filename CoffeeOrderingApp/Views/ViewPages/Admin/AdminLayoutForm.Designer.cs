@@ -12,6 +12,7 @@ partial class AdminLayoutForm
     private AdminAccountBar accountBar = null!;
     private Panel contentPanel = null!;
     private DashboardPage dashboardPage = null!;
+    private CategoriesPage categoriesPage = null!;
     private InventoryPage inventoryPage = null!;
     private InvoicesPage invoicesPage = null!;
     private ReportsPage reportsPage = null!;
@@ -29,6 +30,7 @@ partial class AdminLayoutForm
         adminNavigation = new AdminNavigation(); accountBar = new AdminAccountBar();
         contentPanel = new Panel();
         dashboardPage = new DashboardPage();
+        categoriesPage = new CategoriesPage();
         inventoryPage = new InventoryPage();
         invoicesPage = new InvoicesPage();
         reportsPage = new ReportsPage();
@@ -38,6 +40,7 @@ partial class AdminLayoutForm
         adminNavigation.Name = "adminNavigation"; adminNavigation.Dock = DockStyle.Left;
         adminNavigation.Width = 270;
         adminNavigation.OverviewRequested += AdminNavigation_OverviewRequested;
+        adminNavigation.CategoriesRequested += AdminNavigation_CategoriesRequested;
         adminNavigation.InventoryRequested += AdminNavigation_InventoryRequested;
         adminNavigation.InvoicesRequested += AdminNavigation_InvoicesRequested;
         adminNavigation.ReportsRequested += AdminNavigation_ReportsRequested;
@@ -49,6 +52,8 @@ partial class AdminLayoutForm
         contentPanel.BackColor = AppTheme.Colors.CreamBg; contentPanel.Margin = Padding.Empty;
         dashboardPage.Name = "dashboardPage"; dashboardPage.Dock = DockStyle.Fill;
         dashboardPage.Margin = Padding.Empty; dashboardPage.TabIndex = 0;
+        categoriesPage.Name = "categoriesPage"; categoriesPage.Dock = DockStyle.Fill;
+        categoriesPage.Margin = Padding.Empty; categoriesPage.TabIndex = 1; categoriesPage.Visible = false;
         inventoryPage.Name = "inventoryPage"; inventoryPage.Dock = DockStyle.Fill;
         inventoryPage.Margin = Padding.Empty; inventoryPage.TabIndex = 1; inventoryPage.Visible = false;
         invoicesPage.Name = "invoicesPage"; invoicesPage.Dock = DockStyle.Fill;
@@ -59,6 +64,7 @@ partial class AdminLayoutForm
         userStatsPage.Margin = Padding.Empty; userStatsPage.TabIndex = 4; userStatsPage.Visible = false;
 
         contentPanel.Controls.Add(dashboardPage);
+        contentPanel.Controls.Add(categoriesPage);
         contentPanel.Controls.Add(inventoryPage);
         contentPanel.Controls.Add(invoicesPage);
         contentPanel.Controls.Add(reportsPage);

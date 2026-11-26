@@ -128,7 +128,8 @@ public partial class MainLayoutForm : Form
         var presenter = new MergeTablesPresenter(page, new AppQuanLyQuanCaPhe.Service.MergeTablesService());
         page.Disposed += (_, _) => presenter.Dispose();
         page.BackRequested += (_, _) => ShowTablesPage();
-        presenter.TableMerged += (_, table) => ShowOrderPage(table);
+        presenter.TableMerged += (_, table) =>
+            ShowOrderPage(table, onBack: () => ShowMergeTablesPage());
         NavigateTo(page);
     }
 
@@ -140,9 +141,9 @@ public partial class MainLayoutForm : Form
 
         presenter.BackRequested += (_, _) => ShowTablesPage();
 
-        presenter.TableOpened += (_, table) =>
+        presenter.TableOpened += (_, openedTable) =>
         {
-            ShowOrderPage(table);
+            ShowOrderPage(openedTable, onBack: () => ShowOpenTablePage(openedTable));
         };
 
         NavigateTo(page);
@@ -151,16 +152,17 @@ public partial class MainLayoutForm : Form
     private void ShowOrderPage(
         TableDto table,
         List<CartItemDto>? existingCartItems = null,
-        string? existingNote = null)
+        Action? onBack = null)
     {
         topBar.HistorySelected = false;
         var page = new OrderPage();
-        var presenter = new OrderPresenter(page, table, existingCartItems, existingNote);
+        var presenter = new OrderPresenter(page, table, existingCartItems);
+        var backAction = onBack ?? ShowTablesPage;
 
-        presenter.BackRequested += (_, _) => ShowTablesPage();
+        presenter.BackRequested += (_, _) => backAction();
 
-        presenter.CheckoutConfirmed += (_, data) =>
-            ShowConfirmOrderPage(table, data.CartItems, data.Note);
+        presenter.CheckoutConfirmed += (_, cartItems) =>
+            ShowConfirmOrderPage(table, cartItems, backAction);
 
         NavigateTo(page);
     }
@@ -168,15 +170,15 @@ public partial class MainLayoutForm : Form
     private void ShowConfirmOrderPage(
         TableDto table,
         List<CartItemDto> cartItems,
-        string? note)
+        Action? onOrderPageBack = null)
     {
         topBar.HistorySelected = false;
 
         var page = new ConfirmOrderPage();
-        var presenter = new ConfirmOrderPresenter(page, table, cartItems, note);
+        var presenter = new ConfirmOrderPresenter(page, table, cartItems);
 
         presenter.BackRequested += (_, _) =>
-            ShowOrderPage(table, presenter.CurrentCartItems.ToList(), note);
+            ShowOrderPage(table, presenter.CurrentCartItems.ToList(), onOrderPageBack);
 
         presenter.OrderSubmitted += (_, _) => ShowTablesPage();
 

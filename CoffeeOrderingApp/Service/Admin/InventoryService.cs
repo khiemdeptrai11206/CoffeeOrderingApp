@@ -13,12 +13,13 @@ public sealed class InventoryService
     {
         using var db = new AppDbContext();
         var categories = await db.Categories.AsNoTracking()
+            .Where(c => c.IsActive)
             .OrderBy(c => c.SortOrder).ThenBy(c => c.Name)
             .Select(c => new InventoryCategoryDto(c.Id, c.Name))
             .ToListAsync(cancellationToken);
 
         var products = await db.Products.AsNoTracking()
-            .Where(p => !p.IsDeleted)
+            .Where(p => !p.IsDeleted && p.Category.IsActive)
             .OrderBy(p => p.Category.SortOrder).ThenBy(p => p.Name).ThenBy(p => p.Id)
             .Select(p => new
             {
@@ -125,6 +126,7 @@ public sealed class InventoryService
             Unit = unit,
             PurchasePrice = request.PurchasePrice,
             Price = request.SalePrice,
+            Image = request.Image,
             IsAvailable = true,
             Point = Math.Max(1, (int)(request.SalePrice / 10000m)),
             CreatedAt = now,
@@ -197,6 +199,7 @@ public sealed class InventoryService
         product.Unit = unit;
         product.PurchasePrice = request.PurchasePrice;
         product.Price = request.SalePrice;
+        product.Image = request.Image;
         product.Point = Math.Max(1, (int)(request.SalePrice / 10000m));
         product.UpdatedAt = DateTime.Now;
 

@@ -15,12 +15,18 @@ internal static class Program
     {
         ApplicationConfiguration.Initialize();
 
+        AppDbContext.EnsureEmbeddedDatabaseReady();
+
         using (var db = new AppDbContext())
         {
             var database = db.GetService<IRelationalDatabaseCreator>();
-            if (!database.Exists() || !database.HasTables())
+            if (!database.Exists())
             {
-                db.Database.Migrate();
+                db.Database.EnsureCreated();
+            }
+            else if (!database.HasTables())
+            {
+                database.CreateTables();
             }
 
             DbSeeder.Seed(db);

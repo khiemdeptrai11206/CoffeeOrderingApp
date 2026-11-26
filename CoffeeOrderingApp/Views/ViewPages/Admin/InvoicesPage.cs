@@ -18,10 +18,6 @@ public partial class InvoicesPage : UserControl, IInvoicesView
         InitializeComponent();
         DoubleBuffered = true;
 
-        refreshButton.Click += (_, _) =>
-        {
-            if (!_loading) LoadRequested?.Invoke(this, EventArgs.Empty);
-        };
         searchTextBox.TextChanged += (_, _) => ApplyClientFilters();
         statusComboBox.SelectedIndexChanged += (_, _) => ApplyClientFilters();
 
@@ -49,7 +45,6 @@ public partial class InvoicesPage : UserControl, IInvoicesView
     public void ShowLoading()
     {
         _loading = true;
-        refreshButton.Enabled = false;
         subtitleLabel.ForeColor = AppTheme.Colors.TextMuted;
         subtitleLabel.Text = "Đang tải danh sách hóa đơn…";
     }
@@ -58,7 +53,6 @@ public partial class InvoicesPage : UserControl, IInvoicesView
     {
         _allInvoices = data.Invoices;
         _loading = false;
-        refreshButton.Enabled = true;
         ApplyClientFilters();
     }
 
@@ -67,7 +61,6 @@ public partial class InvoicesPage : UserControl, IInvoicesView
         _allInvoices = Array.Empty<AdminInvoiceRowDto>();
         invoicesGrid.Rows.Clear();
         _loading = false;
-        refreshButton.Enabled = true;
         subtitleLabel.ForeColor = AppTheme.Colors.RedAccent;
         subtitleLabel.Text = message;
     }

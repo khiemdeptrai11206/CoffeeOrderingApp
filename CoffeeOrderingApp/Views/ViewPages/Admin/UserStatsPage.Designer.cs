@@ -12,13 +12,11 @@ partial class UserStatsPage
     private Panel totalUsersCard = null!, customerCard = null!, pointsCard = null!, spentCard = null!;
     private TableLayoutPanel mainLayout = null!, headerLayout = null!, metricsLayout = null!;
     private TableLayoutPanel cardLayout = null!, filtersLayout = null!;
-    private FlowLayoutPanel actionControls = null!;
     private Label titleLabel = null!, subtitleLabel = null!;
     private Label totalUsersTitle = null!, totalUsersValue = null!;
     private Label customerTitle = null!, customerValue = null!;
     private Label pointsTitle = null!, pointsValue = null!;
     private Label spentTitle = null!, spentValue = null!;
-    private Button exportButton = null!, refreshButton = null!;
     private TextBox searchTextBox = null!;
     private ComboBox roleComboBox = null!, statusComboBox = null!;
     private DataGridView usersGrid = null!;
@@ -41,7 +39,6 @@ partial class UserStatsPage
         metricsLayout = new TableLayoutPanel();
         cardLayout = new TableLayoutPanel();
         filtersLayout = new TableLayoutPanel();
-        actionControls = new FlowLayoutPanel();
         totalUsersCard = new Panel();
         customerCard = new Panel();
         pointsCard = new Panel();
@@ -52,8 +49,6 @@ partial class UserStatsPage
         customerTitle = new Label(); customerValue = new Label();
         pointsTitle = new Label(); pointsValue = new Label();
         spentTitle = new Label(); spentValue = new Label();
-        exportButton = new Button();
-        refreshButton = new Button();
         searchTextBox = new TextBox();
         roleComboBox = new ComboBox();
         statusComboBox = new ComboBox();
@@ -86,7 +81,7 @@ partial class UserStatsPage
         mainLayout.ColumnCount = 1;
         mainLayout.RowCount = 3;
         mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 84F));
+        mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, AdminLayoutStyle.HeaderRowHeight));
         mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 114F));
         mainLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         mainLayout.Controls.Add(headerLayout, 0, 0);
@@ -95,16 +90,13 @@ partial class UserStatsPage
 
         headerLayout.Dock = DockStyle.Fill;
         headerLayout.Margin = Padding.Empty;
-        headerLayout.ColumnCount = 2;
+        headerLayout.ColumnCount = 1;
         headerLayout.RowCount = 2;
         headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 260F));
-        headerLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 46F));
+        headerLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, AdminLayoutStyle.HeaderTitleRowHeight));
         headerLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         headerLayout.Controls.Add(titleLabel, 0, 0);
-        headerLayout.Controls.Add(actionControls, 1, 0);
         headerLayout.Controls.Add(subtitleLabel, 0, 1);
-        headerLayout.SetColumnSpan(subtitleLabel, 2);
 
         titleLabel.Text = "Thống kê người dùng";
         titleLabel.UseMnemonic = false;
@@ -119,55 +111,18 @@ partial class UserStatsPage
         subtitleLabel.ForeColor = AppTheme.Colors.TextMuted;
         subtitleLabel.Font = AppTheme.Typography.Regular(10F);
 
-        actionControls.Dock = DockStyle.Fill;
-        actionControls.FlowDirection = FlowDirection.RightToLeft;
-        actionControls.WrapContents = false;
-        actionControls.Margin = Padding.Empty;
-
-        refreshButton.Text = "Làm mới";
-        refreshButton.Size = new Size(104, 34);
-        refreshButton.Margin = new Padding(8, 6, 0, 0);
-        refreshButton.FlatStyle = FlatStyle.Flat;
-        refreshButton.FlatAppearance.BorderSize = 0;
-        refreshButton.BackColor = AppTheme.Colors.TealPrimary;
-        refreshButton.ForeColor = Color.White;
-        refreshButton.Font = AppTheme.Typography.SemiBoldFace(9.5F);
-        refreshButton.Cursor = Cursors.Hand;
-
-        exportButton.Text = "Xuất CSV";
-        exportButton.Size = new Size(104, 34);
-        exportButton.Margin = new Padding(0, 6, 0, 0);
-        exportButton.FlatStyle = FlatStyle.Flat;
-        exportButton.FlatAppearance.BorderColor = AppTheme.Colors.Border;
-        exportButton.BackColor = Color.White;
-        exportButton.Font = AppTheme.Typography.SemiBoldFace(9.5F);
-        exportButton.Cursor = Cursors.Hand;
-
-        actionControls.Controls.Add(refreshButton);
-        actionControls.Controls.Add(exportButton);
-
         metricsLayout.Dock = DockStyle.Fill;
-        metricsLayout.Margin = new Padding(0, 0, 0, 16);
-        metricsLayout.ColumnCount = 4;
-        metricsLayout.RowCount = 1;
-        metricsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
-        metricsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
-        metricsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
-        metricsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
-        metricsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        metricsLayout.Controls.Add(totalUsersCard, 0, 0);
-        metricsLayout.Controls.Add(customerCard, 1, 0);
-        metricsLayout.Controls.Add(pointsCard, 2, 0);
-        metricsLayout.Controls.Add(spentCard, 3, 0);
+        metricsLayout.Margin = new Padding(0, 0, 0, AdminLayoutStyle.CardGap);
 
-        BuildSimpleCard(totalUsersCard, totalUsersTitle, totalUsersValue, "Tổng tài khoản", AppTheme.Colors.TealPrimary, new Padding(0, 0, 8, 0));
-        BuildSimpleCard(customerCard, customerTitle, customerValue, "Khách hàng thành viên", AppTheme.Colors.TextPrimary, new Padding(8, 0, 8, 0));
-        BuildSimpleCard(pointsCard, pointsTitle, pointsValue, "Tổng điểm tích lũy", Color.FromArgb(180, 110, 20), new Padding(8, 0, 8, 0));
-        BuildSimpleCard(spentCard, spentTitle, spentValue, "Tổng chi tiêu", AppTheme.Colors.Success, new Padding(8, 0, 0, 0));
+        BuildSimpleCard(totalUsersCard, totalUsersTitle, totalUsersValue, "Tổng tài khoản", AppTheme.Colors.TealPrimary, Padding.Empty);
+        BuildSimpleCard(customerCard, customerTitle, customerValue, "Khách hàng thành viên", AppTheme.Colors.TextPrimary, Padding.Empty);
+        BuildSimpleCard(pointsCard, pointsTitle, pointsValue, "Tổng điểm tích lũy", Color.FromArgb(180, 110, 20), Padding.Empty);
+        BuildSimpleCard(spentCard, spentTitle, spentValue, "Tổng chi tiêu", AppTheme.Colors.Success, Padding.Empty);
+        AdminLayoutStyle.ConfigureCardRow(metricsLayout, totalUsersCard, customerCard, pointsCard, spentCard);
 
         tableCard.Dock = DockStyle.Fill;
         tableCard.Margin = Padding.Empty;
-        tableCard.Padding = new Padding(20, 16, 20, 16);
+        tableCard.Padding = AdminLayoutStyle.CardPadding;
         tableCard.BackColor = Color.White;
         tableCard.Controls.Add(cardLayout);
 
@@ -275,32 +230,32 @@ partial class UserStatsPage
         usersGrid.RowTemplate.Height = 50;
 
         nameColumn.HeaderText = "Họ và tên";
-        nameColumn.FillWeight = 22F;
+        nameColumn.FillWeight = 19F;
         nameColumn.MinimumWidth = 130;
         nameColumn.DefaultCellStyle = new DataGridViewCellStyle { Font = AppTheme.Typography.SemiBoldFace(10F) };
 
         phoneColumn.HeaderText = "Số điện thoại";
-        phoneColumn.FillWeight = 14F;
+        phoneColumn.FillWeight = 13F;
         phoneColumn.MinimumWidth = 110;
 
         roleColumn.HeaderText = "Vai trò";
-        roleColumn.FillWeight = 13F;
-        roleColumn.MinimumWidth = 100;
+        roleColumn.FillWeight = 12F;
+        roleColumn.MinimumWidth = 95;
         roleColumn.DefaultCellStyle = centerStyle;
 
         joinedColumn.HeaderText = "Ngày tham gia";
         joinedColumn.FillWeight = 13F;
-        joinedColumn.MinimumWidth = 105;
+        joinedColumn.MinimumWidth = 110;
         joinedColumn.DefaultCellStyle = centerStyle;
 
         pointsColumn.HeaderText = "Điểm tích lũy";
-        pointsColumn.FillWeight = 11F;
-        pointsColumn.MinimumWidth = 95;
+        pointsColumn.FillWeight = 13F;
+        pointsColumn.MinimumWidth = 115;
         pointsColumn.DefaultCellStyle = centerStyle;
 
         ordersColumn.HeaderText = "Số đơn mua";
-        ordersColumn.FillWeight = 11F;
-        ordersColumn.MinimumWidth = 95;
+        ordersColumn.FillWeight = 12F;
+        ordersColumn.MinimumWidth = 105;
         ordersColumn.DefaultCellStyle = centerStyle;
 
         spentColumn.HeaderText = "Tổng chi tiêu";
@@ -316,6 +271,7 @@ partial class UserStatsPage
         usersGrid.Columns.AddRange(
             nameColumn, phoneColumn, roleColumn, joinedColumn,
             pointsColumn, ordersColumn, spentColumn, statusColumn);
+        AdminLayoutStyle.AlignGridHeaders(usersGrid);
 
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;

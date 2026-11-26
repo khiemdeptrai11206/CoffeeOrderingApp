@@ -32,20 +32,18 @@ public partial class ConfirmOrderPage : UserControl, IConfirmOrderView
     public void SetOrderSummary(
         string tableName,
         int guestCount,
-        string staffName,
         string timeText,
         int totalItemCount,
         decimal grandTotal)
     {
         _lblTableValue.Text = tableName;
         _lblGuestValue.Text = $"{guestCount} khách";
-        _lblStaffValue.Text = staffName;
         _lblTimeValue.Text = timeText;
         _lblItemCount.Text = $"{totalItemCount} món";
         _lblTotalValue.Text = FormatMoney(grandTotal);
     }
 
-    public void DisplayOrderItems(List<CartItemDto> items, string? note)
+    public void DisplayOrderItems(List<CartItemDto> items)
     {
         _flpItems.SuspendLayout();
         try
@@ -61,14 +59,9 @@ public partial class ConfirmOrderPage : UserControl, IConfirmOrderView
             foreach (var item in items)
             {
                 var currentItem = item;
-                string subNote = !string.IsNullOrWhiteSpace(note)
-                    ? note.Trim()
-                    : (!string.IsNullOrWhiteSpace(item.Description) ? item.Description : "Không đường · Ít đá");
-
                 var row = BuildOrderItemRow(
                     index++,
                     item.ProductName,
-                    subNote,
                     item.Quantity,
                     FormatMoney(item.TotalPrice),
                     rowWidth,

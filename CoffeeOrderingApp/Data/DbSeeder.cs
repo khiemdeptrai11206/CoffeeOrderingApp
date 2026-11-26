@@ -4,34 +4,42 @@ using Enum = CoffeeOrderingApp.Utils.Enum;
 
 namespace AppQuanLyQuanCaPhe.Data;
 
-public class DbSeeder
+public static class DbSeeder
 {
     public static void Seed(AppDbContext db)
     {
-        // -------------------------------------------------------------------
-        // Xóa cột Email và đồng bộ lại Role trong bảng Users của SQLite
-        // -------------------------------------------------------------------
-        DropEmailColumnIfExists(db);
-        NormalizeUserRoles(db);
-        EnsureInventoryColumns(db);
+        using var transaction = db.Database.BeginTransaction();
+        int version = db.Database.SqlQueryRaw<int>("SELECT user_version AS Value FROM pragma_user_version").Single();
+        if (version == 0)
+            UpgradeLegacyDatabase(db);
 
-        // -------------------------------------------------------------------
-        // Cập nhật vị trí các bàn cho hợp lý trên mặt bằng quán
-        // -------------------------------------------------------------------
-        SeedOrUpdateTables(db);
-
-        if (db.Users.Any())
-        {
-            SeedOrUpdateProductImages(db);
-            SeedDefaultInventoryIfMissing(db);
-            return;
-        }
+        if (version < 3)
+            SeedFloorLayout(db);
 
         var now = DateTime.Now;
+        if (!db.Users.Any())
+            SeedDemoAccounts(db, now);
 
-        // ===================================================================
-        // 1. Khối Tài khoản & Người dùng (Users)
-        // ===================================================================
+        if (!db.Categories.Any() && !db.Products.Any() && !db.Toppings.Any())
+            SeedMenu(db, now);
+
+        db.SaveChanges();
+        if (version < 4)
+        {
+            if (!db.Orders.Any())
+            {
+                SeedDemoOrders(db, now);
+                db.SaveChanges();
+            }
+
+            db.Database.ExecuteSqlRaw("PRAGMA user_version = 4");
+        }
+
+        transaction.Commit();
+    }
+
+    private static void SeedDemoAccounts(AppDbContext db, DateTime now)
+    {
         var users = new List<User>
         {
             new() { Name = "Quản lý", Phone = "0900000001",
@@ -42,15 +50,10 @@ public class DbSeeder
                     Role = Enum.UserRole.Customer, Status = Enum.UserStatus.Active, Points = 50, CreatedAt = now },
         };
         db.Users.AddRange(users);
+    }
 
-        // ===================================================================
-        // 2. Khối Không gian & Bàn ghế (Floors & Tables)
-        // ===================================================================
-        // Đã được xử lý đầy đủ và tối ưu trong SeedOrUpdateTables() ở trên.
-
-        // ===================================================================
-        // 3. Khối Thực đơn (Menu: Categories, Products, Sizes, Toppings)
-        // ===================================================================
+    private static void SeedMenu(AppDbContext db, DateTime now)
+    {
         // Danh mục món sắp xếp theo thứ tự SortOrder chuẩn
         var coffee = new Category { Name = "Cà phê",   SortOrder = 1, IsActive = true, CreatedAt = now };
         var tea    = new Category { Name = "Trà",      SortOrder = 2, IsActive = true, CreatedAt = now };
@@ -94,401 +97,212 @@ public class DbSeeder
             foreach (var t in new[] { kem, pudding })
                 db.ProductToppings.Add(new ProductTopping { Product = p, Topping = t });
 
-        // ===================================================================
-        // 4. Khối Khuyến mãi (Vouchers)
-        // ===================================================================
-        db.Vouchers.AddRange(
+        var vouchers = new[]
+        {
             new Voucher { Code = "WELCOME10", DiscountValue = 10000, MinOrderValue = 50000,  MaxDiscount = 10000,
                           StartDate = now.Date, ExpiredDate = now.Date.AddMonths(3), IsActive = true, CreatedAt = now },
             new Voucher { Code = "SALE20K",   DiscountValue = 20000, MinOrderValue = 100000, MaxDiscount = 20000,
-                          StartDate = now.Date, ExpiredDate = now.Date.AddMonths(1), IsActive = true, CreatedAt = now });
-
-        db.SaveChanges();
+                          StartDate = now.Date, ExpiredDate = now.Date.AddMonths(1), IsActive = true, CreatedAt = now }
+        };
+        var existingCodes = db.Vouchers.Select(v => v.Code).ToHashSet();
+        db.Vouchers.AddRange(vouchers.Where(v => !existingCodes.Contains(v.Code)));
     }
 
-    /// <summary>
-    /// Đồng bộ hoặc tạo mới danh sách bàn Tầng 1 và Tầng 2 với tọa độ chuẩn, không bị chồng đè.
-    /// </summary>
-    private static void SeedOrUpdateTables(AppDbContext db)
+    private static void SeedDemoOrders(AppDbContext db, DateTime now)
     {
-        var f1 = db.Floors.FirstOrDefault(f => f.Name == "Tầng 1");
-        if (f1 == null)
+        var staff = db.Users.SingleOrDefault(u => u.Phone == "0900000001" && u.Role == Enum.UserRole.Admin);
+        var customer = db.Users.SingleOrDefault(u => u.Phone == "0900000002" && u.Role == Enum.UserRole.Customer);
+        var products = db.Products.Where(p => p.IsAvailable && !p.IsDeleted && p.Category.IsActive)
+            .OrderBy(p => p.Id).ToList();
+        var tables = db.Tables.Where(t => t.Capacity >= 2 && t.Status == Enum.TableStatus.Available
+                && t.Shape != "pha chế")
+            .OrderBy(t => t.Id).ToList();
+
+        if (staff == null || customer == null || products.Count < 2 || tables.Count == 0)
+            return;
+
+        // Số đơn đã thanh toán theo từng ngày, tính từ sáu ngày trước đến hôm nay.
+        int[] orderCounts = [3, 3, 4, 2, 5, 3, 4];
+        Enum.PaymentMethod[] paymentMethods =
+            [Enum.PaymentMethod.Cash, Enum.PaymentMethod.BankTransfer, Enum.PaymentMethod.Card];
+        int orderIndex = 0;
+        for (int dayIndex = 0; dayIndex < orderCounts.Length; dayIndex++)
         {
-            f1 = new Floor { Name = "Tầng 1" };
-            db.Floors.Add(f1);
-            db.SaveChanges();
+            var date = now.Date.AddDays(dayIndex - (orderCounts.Length - 1));
+            int count = orderCounts[dayIndex];
+            for (int slot = 0; slot < count; slot++)
+            {
+                var createdAt = date == now.Date
+                    ? date.AddTicks((now - date).Ticks * (slot + 1) / (count + 1))
+                    : date.AddHours(9).AddMinutes(slot * 95);
+                var order = CreateDemoOrder(staff, orderIndex % 3 == 0 ? null : customer,
+                    orderIndex % 4 == 0 ? null : tables[orderIndex % tables.Count], createdAt,
+                    products[orderIndex % products.Count], products[(orderIndex + 1) % products.Count],
+                    1 + (orderIndex + dayIndex) % 3);
+                order.Status = Enum.OrderStatus.Paid;
+                order.PaymentMethod = paymentMethods[orderIndex % paymentMethods.Length];
+                order.UpdatedAt = createdAt.AddMinutes(15) <= now ? createdAt.AddMinutes(15) : now;
+                db.Orders.Add(order);
+                orderIndex++;
+            }
         }
 
-        var f2 = db.Floors.FirstOrDefault(f => f.Name == "Tầng 2");
-        if (f2 == null)
+        foreach (var date in new[] { now.Date.AddDays(-1).AddHours(14), now })
         {
-            f2 = new Floor { Name = "Tầng 2" };
-            db.Floors.Add(f2);
-            db.SaveChanges();
+            var cancelled = CreateDemoOrder(staff, customer, null, date, products[0], products[1], 1);
+            cancelled.Status = Enum.OrderStatus.Cancelled;
+            cancelled.UpdatedAt = date;
+            db.Orders.Add(cancelled);
         }
 
-        var f3 = db.Floors.FirstOrDefault(f => f.Name == "Tầng 3" || f.Name == "Sân thượng");
-        if (f3 == null)
-        {
-            f3 = new Floor { Name = "Tầng 3" };
-            db.Floors.Add(f3);
-            db.SaveChanges();
-        }
-        else if (f3.Name != "Tầng 3")
-        {
-            f3.Name = "Tầng 3";
-            db.SaveChanges();
-        }
+        var occupied = tables[0];
+        var unpaid = CreateDemoOrder(staff, customer, occupied, now, products[0], products[1], 1);
+        occupied.Status = Enum.TableStatus.Occupied;
+        db.Orders.Add(unpaid);
+    }
 
-        // Danh sách định nghĩa bàn chuẩn cho Tầng 1 (bố cục thực tế quán cà phê: không cấn quầy bar, phủ đều sảnh)
-        var floor1Definitions = new (string Name, string Shape, int Capacity, double X, double Y)[]
+    private static Order CreateDemoOrder(User staff, User? customer, DiningTable? table, DateTime createdAt,
+        Product first, Product second, int quantity)
+    {
+        var order = new Order
         {
-            ("Quầy pha chế", "pha chế", 0, 700, 50),
-
-            // ── KHU TRONG NHÀ (Bên trái: bố trí so le ziczac 2 hàng) ───────
-            ("T1-01", "tròn",  2, 90,  150),
-            ("T1-02", "vuông", 4, 90,  320),
-            ("T1-03", "tròn",  2, 90,  490),
-            ("T1-04", "vuông", 4, 270, 230),  // So le giữa T1-01 và T1-02
-            ("T1-05", "hcn",   6, 280, 410),  // So le giữa T1-02 và T1-03
-
-            // ── SẢNH CHÍNH & KHU BÊN PHẢI (Lùi sâu xuống Y >= 320, cách xa quầy bar) ───
-            ("T1-06", "tròn",  2, 520,  320),
-            ("T1-07", "vuông", 4, 740,  320),
-            ("T1-08", "hcn",   6, 630,  480),  // So le ở giữa hàng dưới
-            ("T1-09", "hcn",   6, 1000, 320),  // Phủ không gian bên phải
-            ("T1-10", "tròn",  2, 1160, 440)   // Góc phải gần cửa vào
+            Staff = staff,
+            Customer = customer,
+            GuestCount = table == null ? 1 : Math.Min(table.Capacity, quantity + 1),
+            OrderType = table == null ? Enum.OrderType.TakeAway : Enum.OrderType.DineIn,
+            Status = Enum.OrderStatus.Unpaid,
+            CreatedAt = createdAt,
+            Note = "Đơn mẫu demo",
+            OrderDetails =
+            {
+                new OrderDetail { Product = first, Quantity = quantity, UnitPrice = first.Price },
+                new OrderDetail { Product = second, Quantity = 1, UnitPrice = second.Price }
+            }
         };
 
-        foreach (var def in floor1Definitions)
+        if (table != null)
+            order.OrderTables.Add(new OrderTable { Table = table });
+
+        order.Subtotal = order.OrderDetails.Sum(detail => detail.Quantity * detail.UnitPrice);
+        order.TotalPrice = order.Subtotal;
+        return order;
+    }
+
+    private static void SeedFloorLayout(AppDbContext db)
+    {
+        // Tọa độ tâm (pixel) theo khung mặt bằng khoảng 1810 × 824 khi mở toàn màn hình. Chừa khoảng trước quầy, lối giữa hai dãy và lối vào bên phải.
+        ApplyFloorLayout(db, "Tầng 1",
+        [
+            ("Quầy pha chế", "pha chế", 0, 800, 60),
+            ("T1-01", "tròn",  2, 190, 285),
+            ("T1-02", "vuông", 4, 460, 285),
+            ("T1-03", "tròn",  2, 735, 285),
+            ("T1-04", "vuông", 4, 1035, 285),
+            ("T1-05", "hcn",   6, 1380, 285),
+            ("T1-06", "tròn",  2, 190, 565),
+            ("T1-07", "vuông", 4, 460, 565),
+            ("T1-08", "hcn",   6, 755, 565),
+            ("T1-09", "hcn",   6, 1080, 565),
+            ("T1-10", "tròn",  2, 1380, 565)
+        ]);
+
+        ApplyFloorLayout(db, "Tầng 2",
+        [
+            ("T2-01", "tròn",  2, 245, 285),
+            ("T2-02", "tròn",  2, 245, 565),
+            ("T2-03", "vuông", 4, 690, 285),
+            ("T2-04", "vuông", 4, 690, 565),
+            ("T2-05", "hcn",   6, 1250, 425)
+        ]);
+
+        ApplyFloorLayout(db, "Tầng 3",
+        [
+            ("T3-01", "tròn",  2, 235, 285),
+            ("T3-02", "vuông", 4, 235, 565),
+            ("T3-03", "vuông", 4, 715, 285),
+            ("T3-04", "hcn",   6, 715, 565),
+            ("T3-05", "tròn",  2, 1250, 285),
+            ("T3-06", "hcn",   6, 1250, 565)
+        ], previousName: "Sân thượng");
+    }
+
+    private static void ApplyFloorLayout(AppDbContext db, string name,
+        (string Name, string Shape, int Capacity, int X, int Y)[] definitions, string? previousName = null)
+    {
+        var floor = db.Floors.Include(f => f.Tables).FirstOrDefault(f => f.Name == name);
+        if (floor == null && previousName != null)
+            floor = db.Floors.Include(f => f.Tables).FirstOrDefault(f => f.Name == previousName);
+        if (floor == null)
         {
-            var table = db.Tables.FirstOrDefault(t => t.FloorId == f1.Id && t.Name == def.Name);
-            if (table != null)
+            floor = new Floor { Name = name };
+            db.Floors.Add(floor);
+        }
+        else
+        {
+            floor.Name = name;
+        }
+
+        foreach (var def in definitions)
+        {
+            var table = floor.Tables.FirstOrDefault(t => t.Name == def.Name);
+            if (table == null)
             {
-                table.Shape = def.Shape;
-                table.Capacity = def.Capacity;
-                table.PositionX = def.X;
-                table.PositionY = def.Y;
+                floor.Tables.Add(new DiningTable
+                {
+                    Name = def.Name, Shape = def.Shape, Capacity = def.Capacity,
+                    PositionX = def.X, PositionY = def.Y, Status = Enum.TableStatus.Available
+                });
             }
             else
             {
-                db.Tables.Add(new DiningTable
-                {
-                    Floor = f1,
-                    Name = def.Name,
-                    Shape = def.Shape,
-                    Capacity = def.Capacity,
-                    PositionX = def.X,
-                    PositionY = def.Y,
-                    Status = Enum.TableStatus.Available
-                });
-            }
-        }
-
-        // Danh sách định nghĩa bàn chuẩn cho Tầng 2
-        var floor2Definitions = new (string Name, string Shape, int Capacity, double X, double Y)[]
-        {
-            ("T2-01", "tròn",  2, 160, 180),
-            ("T2-02", "tròn",  2, 160, 380),
-            ("T2-03", "vuông", 4, 520, 180),
-            ("T2-04", "vuông", 4, 520, 380),
-            ("T2-05", "hcn",   6, 880, 280)
-        };
-
-        foreach (var def in floor2Definitions)
-        {
-            var table = db.Tables.FirstOrDefault(t => t.FloorId == f2.Id && t.Name == def.Name);
-            if (table != null)
-            {
-                table.Shape = def.Shape;
-                table.Capacity = def.Capacity;
                 table.PositionX = def.X;
                 table.PositionY = def.Y;
             }
-            else
-            {
-                db.Tables.Add(new DiningTable
-                {
-                    Floor = f2,
-                    Name = def.Name,
-                    Shape = def.Shape,
-                    Capacity = def.Capacity,
-                    PositionX = def.X,
-                    PositionY = def.Y,
-                    Status = Enum.TableStatus.Available
-                });
-            }
         }
-
-        // Danh sách định nghĩa bàn chuẩn cho Tầng 3
-        var floor3Definitions = new (string Name, string Shape, int Capacity, double X, double Y)[]
-        {
-            ("T3-01", "tròn",  2, 130, 170),
-            ("T3-02", "vuông", 4, 130, 390),
-            ("T3-03", "vuông", 4, 460, 220),
-            ("T3-04", "hcn",   6, 460, 430),
-            ("T3-05", "tròn",  2, 820, 200),
-            ("T3-06", "hcn",   6, 900, 410)
-        };
-
-        foreach (var def in floor3Definitions)
-        {
-            var table = db.Tables.FirstOrDefault(t => t.FloorId == f3.Id && t.Name == def.Name);
-            if (table != null)
-            {
-                table.Shape = def.Shape;
-                table.Capacity = def.Capacity;
-                table.PositionX = def.X;
-                table.PositionY = def.Y;
-            }
-            else
-            {
-                db.Tables.Add(new DiningTable
-                {
-                    Floor = f3,
-                    Name = def.Name,
-                    Shape = def.Shape,
-                    Capacity = def.Capacity,
-                    PositionX = def.X,
-                    PositionY = def.Y,
-                    Status = Enum.TableStatus.Available
-                });
-            }
-        }
-
-        db.SaveChanges();
     }
 
-    /// <summary>
-    /// Đồng bộ tên file hình ảnh cho các sản phẩm đã tồn tại trong CSDL.
-    /// </summary>
-    private static void SeedOrUpdateProductImages(AppDbContext db)
+    private static void UpgradeLegacyDatabase(AppDbContext db)
     {
-        var imageMap = new Dictionary<string, string>(StringComparer.CurrentCultureIgnoreCase)
+        if (GetColumns(db, "Users").Contains("Email"))
         {
-            ["Cà phê đen"]     = "cafe-den.png",
-            ["Cà phê sữa"]     = "cafe-sua.png",
-            ["Bạc xỉu"]        = "bac-xiu.png",
-            ["Trà đào cam sả"] = "tra-dao-cam-sa.png",
-            ["Trà vải"]        = "tra-vai.png",
-            ["Sinh tố bơ"]     = "sinh-to-bo.png",
-            ["Bánh tiramisu"]  = "tiramisu.png"
-        };
-
-        var products = db.Products.ToList();
-        bool changed = false;
-
-        foreach (var product in products)
-        {
-            if (imageMap.TryGetValue(product.Name, out var imageName) && product.Image != imageName)
-            {
-                product.Image = imageName;
-                changed = true;
-            }
+            db.Database.ExecuteSqlRaw("DROP INDEX IF EXISTS IX_Users_Email");
+            db.Database.ExecuteSqlRaw("ALTER TABLE Users DROP COLUMN Email");
         }
 
-        if (changed)
+        db.Database.ExecuteSqlRaw("UPDATE Users SET Role = 'Admin' WHERE Role = 'Manager'");
+        db.Database.ExecuteSqlRaw("UPDATE Users SET Role = 'Customer' WHERE Role = 'Staff'");
+
+        var products = GetColumns(db, "Products");
+        if (!products.Contains("Unit"))
+            db.Database.ExecuteSqlRaw("ALTER TABLE Products ADD COLUMN Unit TEXT NOT NULL DEFAULT 'Ly'");
+        if (!products.Contains("PurchasePrice"))
+            db.Database.ExecuteSqlRaw("ALTER TABLE Products ADD COLUMN PurchasePrice TEXT NOT NULL DEFAULT '0'");
+        if (!products.Contains("IsDeleted"))
+            db.Database.ExecuteSqlRaw("ALTER TABLE Products ADD COLUMN IsDeleted INTEGER NOT NULL DEFAULT 0");
+
+        var toppings = GetColumns(db, "Toppings");
+        if (!toppings.Contains("Unit"))
+            db.Database.ExecuteSqlRaw("ALTER TABLE Toppings ADD COLUMN Unit TEXT NOT NULL DEFAULT 'Phần'");
+        if (!toppings.Contains("PurchasePrice"))
+            db.Database.ExecuteSqlRaw("ALTER TABLE Toppings ADD COLUMN PurchasePrice TEXT NOT NULL DEFAULT '0'");
+        if (!toppings.Contains("IsDeleted"))
+            db.Database.ExecuteSqlRaw("ALTER TABLE Toppings ADD COLUMN IsDeleted INTEGER NOT NULL DEFAULT 0");
+
+        // Chỉ gán giá vốn cho dữ liệu cũ khi cột vừa được thêm. Giá vốn 0 đã lưu vẫn hợp lệ.
+        if (!products.Contains("PurchasePrice"))
         {
-            db.SaveChanges();
+            foreach (var product in db.Products)
+                product.PurchasePrice = Math.Round(product.Price * 0.4m, 0);
         }
-    }
 
-    /// <summary>
-    /// Xóa cột Email và index IX_Users_Email khỏi bảng Users trong SQLite nếu còn tồn tại.
-    /// </summary>
-    private static void DropEmailColumnIfExists(AppDbContext db)
-    {
-        try
+        if (!toppings.Contains("PurchasePrice"))
         {
-            var conn = db.Database.GetDbConnection();
-            bool wasClosed = conn.State != System.Data.ConnectionState.Open;
-            if (wasClosed) conn.Open();
-
-            bool hasEmail = false;
-            using (var cmd = conn.CreateCommand())
-            {
-                cmd.CommandText = "PRAGMA table_info(Users);";
-                using var reader = cmd.ExecuteReader();
-                while (reader.Read())
-                {
-                    var colName = reader["name"]?.ToString();
-                    if (string.Equals(colName, "Email", StringComparison.OrdinalIgnoreCase))
-                    {
-                        hasEmail = true;
-                        break;
-                    }
-                }
-            }
-
-            if (hasEmail)
-            {
-                using var dropIdx = conn.CreateCommand();
-                dropIdx.CommandText = "DROP INDEX IF EXISTS IX_Users_Email;";
-                dropIdx.ExecuteNonQuery();
-
-                using var dropCol = conn.CreateCommand();
-                dropCol.CommandText = "ALTER TABLE Users DROP COLUMN Email;";
-                dropCol.ExecuteNonQuery();
-            }
-
-            if (wasClosed) conn.Close();
-        }
-        catch
-        {
-            // Bỏ qua nếu bảng Users chưa được tạo
+            foreach (var topping in db.Toppings)
+                topping.PurchasePrice = Math.Round(topping.Price * 0.4m, 0);
         }
     }
 
-    /// <summary>
-    /// Chuyển đổi các giá trị Role cũ ('Manager', 'Staff') trong bảng Users sang 2 Role chuẩn ('Admin', 'Customer')
-    /// và đồng bộ mật khẩu mẫu của tài khoản 0900000002.
-    /// </summary>
-    private static void NormalizeUserRoles(AppDbContext db)
-    {
-        try
-        {
-            db.Database.ExecuteSqlRaw(@"
-                UPDATE Users SET Role = 'Admin' WHERE Role = 'Manager';
-                UPDATE Users SET Role = 'Customer' WHERE Role = 'Staff';
-            ");
-
-            var user2 = db.Users.FirstOrDefault(u => u.Phone == "0900000002");
-            if (user2 != null && user2.Name == "Nhân viên A")
-            {
-                user2.Name = "Khách hàng";
-                user2.PasswordHash = BCrypt.Net.BCrypt.HashPassword("Customer@123");
-                db.SaveChanges();
-            }
-        }
-        catch
-        {
-            // Bỏ qua nếu bảng Users chưa tồn tại
-        }
-    }
-
-    /// <summary>
-    /// Bổ sung các cột quản lý tồn kho và giá vốn cho Products và Toppings trên SQLite hiện có.
-    /// </summary>
-    private static void EnsureInventoryColumns(AppDbContext db)
-    {
-        EnsureTableColumns(db, "Products", "Ly");
-        EnsureTableColumns(db, "Toppings", "Phần");
-    }
-
-    private static void EnsureTableColumns(AppDbContext db, string tableName, string defaultUnit)
-    {
-        try
-        {
-            var conn = db.Database.GetDbConnection();
-            bool wasClosed = conn.State != System.Data.ConnectionState.Open;
-            if (wasClosed) conn.Open();
-
-            var existingColumns = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            using (var cmd = conn.CreateCommand())
-            {
-                cmd.CommandText = $"PRAGMA table_info({tableName});";
-                using var reader = cmd.ExecuteReader();
-                while (reader.Read())
-                {
-                    var colName = reader["name"]?.ToString();
-                    if (!string.IsNullOrEmpty(colName))
-                        existingColumns.Add(colName);
-                }
-            }
-
-            if (existingColumns.Count > 0)
-            {
-                var statements = new List<string>();
-                if (!existingColumns.Contains("Unit"))
-                    statements.Add($"ALTER TABLE {tableName} ADD COLUMN Unit TEXT NOT NULL DEFAULT '{defaultUnit}';");
-                if (!existingColumns.Contains("PurchasePrice"))
-                    statements.Add($"ALTER TABLE {tableName} ADD COLUMN PurchasePrice TEXT NOT NULL DEFAULT '0';");
-                if (!existingColumns.Contains("IsDeleted"))
-                    statements.Add($"ALTER TABLE {tableName} ADD COLUMN IsDeleted INTEGER NOT NULL DEFAULT 0;");
-
-                foreach (var sql in statements)
-                {
-                    using var alterCmd = conn.CreateCommand();
-                    alterCmd.CommandText = sql;
-                    alterCmd.ExecuteNonQuery();
-                }
-            }
-
-            if (wasClosed) conn.Close();
-        }
-        catch
-        {
-            // Bỏ qua nếu bảng chưa được tạo
-        }
-    }
-
-    /// <summary>
-    /// Gán đơn vị tính và giá vốn mặc định cho các mặt hàng cũ vừa nâng cấp schema.
-    /// </summary>
-    private static void SeedDefaultInventoryIfMissing(AppDbContext db)
-    {
-        var productDefaults = new Dictionary<string, (string Unit, decimal PurchasePrice)>(
-            StringComparer.CurrentCultureIgnoreCase)
-        {
-            ["Cà phê đen"]     = ("Ly",   8000m),
-            ["Cà phê sữa"]     = ("Ly",   10000m),
-            ["Bạc xỉu"]        = ("Ly",   12000m),
-            ["Trà đào cam sả"] = ("Ly",   16000m),
-            ["Trà vải"]        = ("Ly",   15000m),
-            ["Sinh tố bơ"]     = ("Ly",   20000m),
-            ["Bánh tiramisu"]  = ("Phần", 25000m)
-        };
-
-        var toppingDefaults = new Dictionary<string, (string Unit, decimal PurchasePrice)>(
-            StringComparer.CurrentCultureIgnoreCase)
-        {
-            ["Trân châu đen"] = ("Phần", 3000m),
-            ["Thạch dừa"]     = ("Phần", 2500m),
-            ["Kem cheese"]    = ("Phần", 5000m),
-            ["Pudding"]       = ("Phần", 4000m)
-        };
-
-        bool changed = false;
-
-        foreach (var p in db.Products.ToList())
-        {
-            if (p.PurchasePrice == 0m)
-            {
-                if (productDefaults.TryGetValue(p.Name, out var def))
-                {
-                    p.Unit = def.Unit;
-                    p.PurchasePrice = def.PurchasePrice;
-                }
-                else
-                {
-                    p.Unit = string.IsNullOrWhiteSpace(p.Unit) ? "Ly" : p.Unit;
-                    p.PurchasePrice = Math.Round(p.Price * 0.4m, 0);
-                }
-                changed = true;
-            }
-        }
-
-        foreach (var t in db.Toppings.ToList())
-        {
-            if (t.PurchasePrice == 0m)
-            {
-                if (toppingDefaults.TryGetValue(t.Name, out var def))
-                {
-                    t.Unit = def.Unit;
-                    t.PurchasePrice = def.PurchasePrice;
-                }
-                else
-                {
-                    t.Unit = string.IsNullOrWhiteSpace(t.Unit) ? "Phần" : t.Unit;
-                    t.PurchasePrice = Math.Round(t.Price * 0.4m, 0);
-                }
-                changed = true;
-            }
-        }
-
-        if (changed)
-        {
-            db.SaveChanges();
-        }
-    }
+    private static HashSet<string> GetColumns(AppDbContext db, string tableName) =>
+        db.Database.SqlQuery<string>($"SELECT name AS Value FROM pragma_table_info({tableName})")
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 }

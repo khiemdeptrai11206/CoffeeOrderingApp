@@ -17,13 +17,13 @@ partial class ConfirmOrderPage
     private Button _btnSaveAndSend = null!;
     private FlowLayoutPanel _flpItems = null!;
 
-    // Cac nhan hien thi du lieu dong
+    // Các nhãn hiển thị dữ liệu động
     private Label _lblItemCount = null!;
     private Label _lblTableValue = null!;
     private Label _lblGuestValue = null!;
-    private Label _lblStaffValue = null!;
     private Label _lblTimeValue = null!;
     private Label _lblTotalValue = null!;
+    private Label _lblOrderNote = null!;
 
     private static readonly Color DeleteSoftBg = Color.FromArgb(248, 218, 212);
 
@@ -144,25 +144,16 @@ partial class ConfirmOrderPage
 
         var lblTitle = new Label
         {
-            Text = "Xac nhan don hang",
+            Text = "Xác nhận đơn hàng",
             Font = AppTheme.Typography.Display(24F),
             ForeColor = InkBorder,
             BackColor = Color.Transparent,
             AutoSize = true,
             Location = new Point(62, 2)
         };
+        
 
-        var lblSub = new Label
-        {
-            Text = "Kiem tra lai truoc khi gui mon",
-            Font = AppTheme.Typography.Regular(9.5F),
-            ForeColor = TextMuted,
-            BackColor = Color.Transparent,
-            AutoSize = true,
-            Location = new Point(66, 50)
-        };
-
-        pnl.Controls.AddRange(new Control[] { _btnBack, lblTitle, lblSub });
+        pnl.Controls.AddRange(new Control[] { _btnBack, lblTitle });
         return pnl;
     }
 
@@ -198,7 +189,7 @@ partial class ConfirmOrderPage
 
         var lblHeader = new Label
         {
-            Text = "Chi tiet mon",
+            Text = "Chi tiết món",
             Font = AppTheme.Typography.Display(15F),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
@@ -208,7 +199,7 @@ partial class ConfirmOrderPage
 
         _lblItemCount = new Label
         {
-            Text = "0 mon",
+            Text = "0 món",
             Font = AppTheme.Typography.Regular(10F),
             ForeColor = TextMuted,
             BackColor = SurfacePaper,
@@ -260,11 +251,11 @@ partial class ConfirmOrderPage
     }
 
     public Panel BuildOrderItemRow(
-        int index, string name, string note, int quantity, string totalPrice, int width = 640, Action? onDelete = null)
+        int index, string name, int quantity, string totalPrice, int width = 640, Action? onDelete = null)
     {
         var row = new Panel
         {
-            Size = new Size(width, 92),
+            Size = new Size(width, 68),
             BackColor = SurfacePaper,
             Margin = Padding.Empty
         };
@@ -276,7 +267,7 @@ partial class ConfirmOrderPage
             ForeColor = TealPrimary,
             BackColor = TealLightBg,
             Size = new Size(32, 32),
-            Location = new Point(2, 26),
+            Location = new Point(2, 17),
             TextAlign = ContentAlignment.MiddleCenter,
             BorderStyle = BorderStyle.FixedSingle
         };
@@ -291,20 +282,7 @@ partial class ConfirmOrderPage
             Height = 22,
             TextAlign = ContentAlignment.MiddleLeft,
             AutoEllipsis = true,
-            Location = new Point(46, 20)
-        };
-
-        var lblNote = new Label
-        {
-            Text = note,
-            Font = AppTheme.Typography.Regular(9F),
-            ForeColor = TextMuted,
-            BackColor = SurfacePaper,
-            AutoSize = false,
-            Height = 20,
-            TextAlign = ContentAlignment.MiddleLeft,
-            AutoEllipsis = true,
-            Location = new Point(46, 44)
+            Location = new Point(46, 22)
         };
 
         var lblQty = new Label
@@ -315,7 +293,7 @@ partial class ConfirmOrderPage
             BackColor = SurfacePaper,
             Size = new Size(40, 22),
             TextAlign = ContentAlignment.MiddleRight,
-            Location = new Point(0, 32)
+            Location = new Point(0, 22)
         };
 
         var lblPrice = new Label
@@ -326,7 +304,7 @@ partial class ConfirmOrderPage
             BackColor = SurfacePaper,
             Size = new Size(104, 22),
             TextAlign = ContentAlignment.MiddleRight,
-            Location = new Point(0, 32)
+            Location = new Point(0, 22)
         };
 
         var btnDelete = CreateActionButton("Xóa", DeleteSoftBg, RedAccent);
@@ -337,28 +315,27 @@ partial class ConfirmOrderPage
 
         var bottomDivider = new Panel
         {
-            Location = new Point(0, 90),
+            Location = new Point(0, row.Height - 2),
             Size = new Size(width, 1),
             BackColor = Border
         };
 
         row.Controls.AddRange(new Control[]
         {
-            badge, lblName, lblNote, lblQty, lblPrice, btnDelete, bottomDivider
+            badge, lblName, lblQty, lblPrice, btnDelete, bottomDivider
         });
 
         void LayoutRow()
         {
             int w = row.Width;
 
-            btnDelete.Location = new Point(Math.Max(0, w - 56), 31);
+            btnDelete.Location = new Point(Math.Max(0, w - 56), 21);
 
-            lblPrice.Location = new Point(Math.Max(0, w - 166), 32);
-            lblQty.Location = new Point(Math.Max(0, w - 210), 32);
+            lblPrice.Location = new Point(Math.Max(0, w - 166), 22);
+            lblQty.Location = new Point(Math.Max(0, w - 210), 22);
 
             int textWidth = Math.Max(60, w - 260);
             lblName.Width = textWidth;
-            lblNote.Width = textWidth;
 
             bottomDivider.Width = Math.Max(1, w - 1);
         }
@@ -394,7 +371,7 @@ partial class ConfirmOrderPage
         {
             Dock = DockStyle.Fill,
             ColumnCount = 1,
-            RowCount = 10,
+            RowCount = 9,
             BackColor = SurfacePaper,
             Margin = Padding.Empty,
             Padding = Padding.Empty
@@ -404,13 +381,11 @@ partial class ConfirmOrderPage
         tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
         tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
         tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
-        tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
+        tbl.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
         tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 62F));
         tbl.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 62F));
-        tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 12F));
-        tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 54F));
 
         var pnlHeader = new Panel
         {
@@ -420,7 +395,7 @@ partial class ConfirmOrderPage
         };
         var lblHeader = new Label
         {
-            Text = "Tom tat don",
+            Text = "Tóm tắt đơn",
             Font = AppTheme.Typography.Display(15F),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
@@ -430,10 +405,22 @@ partial class ConfirmOrderPage
         pnlHeader.Controls.Add(lblHeader);
         tbl.Controls.Add(pnlHeader, 0, 0);
 
-        _lblTableValue = AddSummaryRow(tbl, "Ban phuc vu", 1);
-        _lblGuestValue = AddSummaryRow(tbl, "So khach", 2);
-        _lblStaffValue = AddSummaryRow(tbl, "Nhan vien", 3);
-        _lblTimeValue = AddSummaryRow(tbl, "Thoi gian", 4);
+        _lblTableValue = AddSummaryRow(tbl, "Bàn phục vụ", 1);
+        _lblGuestValue = AddSummaryRow(tbl, "Số khách", 2);
+        _lblTimeValue = AddSummaryRow(tbl, "Thời gian", 3);
+
+        _lblOrderNote = new Label
+        {
+            Name = "confirmOrderNote",
+            Dock = DockStyle.Top,
+            Height = 54,
+            Margin = new Padding(0, 4, 0, 0),
+            Font = AppTheme.Typography.Regular(10F),
+            ForeColor = InkBorder,
+            AutoEllipsis = true,
+            Visible = false
+        };
+        tbl.Controls.Add(_lblOrderNote, 0, 4);
 
         var pnlDivider = new Panel
         {
@@ -463,7 +450,7 @@ partial class ConfirmOrderPage
         pnlTotal.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         var lblTotalLabel = new Label
         {
-            Text = "Tong cong",
+            Text = "Tổng cộng",
             Font = AppTheme.Typography.Regular(11.5F),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
@@ -473,7 +460,7 @@ partial class ConfirmOrderPage
         };
         _lblTotalValue = new Label
         {
-            Text = "0d",
+            Text = "0đ",
             Font = AppTheme.Typography.SemiBold(19F),
             ForeColor = TealPrimary,
             BackColor = SurfacePaper,
@@ -488,7 +475,7 @@ partial class ConfirmOrderPage
 
         _btnSaveAndSend = new Button
         {
-            Text = "\u2713   Luu va gui pha che",
+            Text = "\u2713   Lưu và gửi pha chế",
             Font = AppTheme.Typography.SemiBold(10.5F),
             ForeColor = Surface,
             BackColor = TealPrimary,

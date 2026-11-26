@@ -18,7 +18,6 @@ public partial class DashboardPage : UserControl, IDashboardView
         InitializeComponent();
         DoubleBuffered = true;
 
-        refreshButton.Click += (_, _) => LoadRequested?.Invoke(this, EventArgs.Empty);
         Disposed += NotifyViewClosed;
     }
 

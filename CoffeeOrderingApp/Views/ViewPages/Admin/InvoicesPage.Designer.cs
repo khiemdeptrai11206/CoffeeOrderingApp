@@ -11,7 +11,6 @@ partial class InvoicesPage
     private Panel rootPanel = null!, tableCard = null!;
     private TableLayoutPanel mainLayout = null!, headerLayout = null!, cardLayout = null!, filtersLayout = null!;
     private Label titleLabel = null!, subtitleLabel = null!;
-    private Button refreshButton = null!;
     private TextBox searchTextBox = null!;
     private ComboBox statusComboBox = null!;
     private DataGridView invoicesGrid = null!;
@@ -35,7 +34,6 @@ partial class InvoicesPage
         filtersLayout = new TableLayoutPanel();
         titleLabel = new Label();
         subtitleLabel = new Label();
-        refreshButton = new Button();
         searchTextBox = new TextBox();
         statusComboBox = new ComboBox();
         invoicesGrid = new DataGridView();
@@ -71,16 +69,13 @@ partial class InvoicesPage
 
         headerLayout.Dock = DockStyle.Fill;
         headerLayout.Margin = Padding.Empty;
-        headerLayout.ColumnCount = 2;
+        headerLayout.ColumnCount = 1;
         headerLayout.RowCount = 2;
         headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 128F));
         headerLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
         headerLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         headerLayout.Controls.Add(titleLabel, 0, 0);
-        headerLayout.Controls.Add(refreshButton, 1, 0);
         headerLayout.Controls.Add(subtitleLabel, 0, 1);
-        headerLayout.SetColumnSpan(subtitleLabel, 2);
 
         titleLabel.Text = "Hóa đơn bán hàng";
         titleLabel.Dock = DockStyle.Fill;
@@ -94,19 +89,9 @@ partial class InvoicesPage
         subtitleLabel.ForeColor = AppTheme.Colors.TextMuted;
         subtitleLabel.Font = AppTheme.Typography.Regular(10F);
 
-        refreshButton.Text = "Làm mới";
-        refreshButton.Dock = DockStyle.Fill;
-        refreshButton.Margin = new Padding(0, 6, 0, 6);
-        refreshButton.FlatStyle = FlatStyle.Flat;
-        refreshButton.FlatAppearance.BorderSize = 0;
-        refreshButton.BackColor = AppTheme.Colors.TealPrimary;
-        refreshButton.ForeColor = Color.White;
-        refreshButton.Font = AppTheme.Typography.SemiBoldFace(9.5F);
-        refreshButton.Cursor = Cursors.Hand;
-
         tableCard.Dock = DockStyle.Fill;
         tableCard.Margin = Padding.Empty;
-        tableCard.Padding = new Padding(20, 16, 20, 16);
+        tableCard.Padding = AdminLayoutStyle.CardPadding;
         tableCard.BackColor = Color.White;
         tableCard.Controls.Add(cardLayout);
 
@@ -235,6 +220,7 @@ partial class InvoicesPage
 
         invoicesGrid.Columns.AddRange(
             codeColumn, timeColumn, tableColumn, paymentColumn, totalPriceColumn, statusColumn);
+        AdminLayoutStyle.AlignGridHeaders(invoicesGrid);
 
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;

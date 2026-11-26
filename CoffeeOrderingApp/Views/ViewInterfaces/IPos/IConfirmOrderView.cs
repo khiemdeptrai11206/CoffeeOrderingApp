@@ -8,7 +8,7 @@ public interface IConfirmOrderView
     event EventHandler? SaveAndSendClicked;
     event EventHandler<CartItemDto>? ItemDeleteClicked;
 
-    void SetOrderSummary(string tableName, int guestCount, string staffName, string timeText, int totalItemCount, decimal grandTotal);
-    void DisplayOrderItems(List<CartItemDto> items, string? note);
+    void SetOrderSummary(string tableName, int guestCount, string timeText, int totalItemCount, decimal grandTotal);
+    void DisplayOrderItems(List<CartItemDto> items);
     void ShowMessage(string message, bool isError = false);
 }

@@ -20,7 +20,6 @@ public partial class DashboardPage
     private Label ordersTitle = null!, ordersValue = null!;
     private Label alertsTitle = null!, alertsValue = null!;
     private Label dailyTitle = null!, dailySummaryLabel = null!, topTitle = null!;
-    private Button refreshButton = null!;
     private Label[] _dayDateLabels = null!;
     private ProgressBar[] _dayProgressBars = null!;
     private Label[] _dayValueLabels = null!;
@@ -52,7 +51,6 @@ public partial class DashboardPage
         ordersTitle = new Label(); ordersValue = new Label();
         alertsTitle = new Label(); alertsValue = new Label();
         dailyTitle = new Label(); dailySummaryLabel = new Label(); topTitle = new Label();
-        refreshButton = new Button();
         _dayDateLabels = new Label[SevenDayCount];
         _dayProgressBars = new ProgressBar[SevenDayCount];
         _dayValueLabels = new Label[SevenDayCount];
@@ -84,7 +82,7 @@ public partial class DashboardPage
         mainLayout.ColumnCount = 1;
         mainLayout.RowCount = 3;
         mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 84F));
+        mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, AdminLayoutStyle.HeaderRowHeight));
         mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 114F));
         mainLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         mainLayout.Controls.Add(headerLayout, 0, 0);
@@ -93,16 +91,13 @@ public partial class DashboardPage
 
         headerLayout.Dock = DockStyle.Fill;
         headerLayout.Margin = Padding.Empty;
-        headerLayout.ColumnCount = 2;
+        headerLayout.ColumnCount = 1;
         headerLayout.RowCount = 2;
         headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 128F));
-        headerLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 46F));
+        headerLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, AdminLayoutStyle.HeaderTitleRowHeight));
         headerLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         headerLayout.Controls.Add(titleLabel, 0, 0);
-        headerLayout.Controls.Add(refreshButton, 1, 0);
         headerLayout.Controls.Add(subtitleLabel, 0, 1);
-        headerLayout.SetColumnSpan(subtitleLabel, 2);
 
         titleLabel.Text = "Tổng quan kinh doanh";
         titleLabel.Dock = DockStyle.Fill;
@@ -116,46 +111,34 @@ public partial class DashboardPage
         subtitleLabel.ForeColor = AppTheme.Colors.TextMuted;
         subtitleLabel.Font = AppTheme.Typography.Regular(10F);
 
-        refreshButton.Text = "Làm mới";
-        refreshButton.Dock = DockStyle.Fill;
-        refreshButton.Margin = new Padding(0, 6, 0, 4);
-        refreshButton.FlatStyle = FlatStyle.Flat;
-        refreshButton.FlatAppearance.BorderSize = 0;
-        refreshButton.BackColor = AppTheme.Colors.TealPrimary;
-        refreshButton.ForeColor = Color.White;
-        refreshButton.Font = AppTheme.Typography.SemiBoldFace(9.5F);
-        refreshButton.Cursor = Cursors.Hand;
-
         metricsLayout.Dock = DockStyle.Fill;
-        metricsLayout.Margin = new Padding(0, 0, 0, 16);
-        metricsLayout.ColumnCount = 3;
-        metricsLayout.RowCount = 1;
-        metricsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33333F));
-        metricsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33333F));
-        metricsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33333F));
-        metricsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        metricsLayout.Controls.Add(revenueCard, 0, 0);
-        metricsLayout.Controls.Add(ordersCard, 1, 0);
-        metricsLayout.Controls.Add(alertsCard, 2, 0);
+        metricsLayout.Margin = new Padding(0, 0, 0, AdminLayoutStyle.CardGap);
 
-        BuildSimpleCard(revenueCard, revenueTitle, revenueValue, "Doanh thu hôm nay", AppTheme.Colors.TealPrimary, new Padding(0, 0, 8, 0));
-        BuildSimpleCard(ordersCard, ordersTitle, ordersValue, "Hóa đơn hôm nay", AppTheme.Colors.TextPrimary, new Padding(8, 0, 8, 0));
-        BuildSimpleCard(alertsCard, alertsTitle, alertsValue, "Lợi nhuận hôm nay", AppTheme.Colors.Success, new Padding(8, 0, 0, 0));
+        BuildSimpleCard(revenueCard, revenueTitle, revenueValue, "Doanh thu hôm nay", AppTheme.Colors.TealPrimary, Padding.Empty);
+        BuildSimpleCard(ordersCard, ordersTitle, ordersValue, "Hóa đơn hôm nay", AppTheme.Colors.TextPrimary, Padding.Empty);
+        BuildSimpleCard(alertsCard, alertsTitle, alertsValue, "Lợi nhuận hôm nay", AppTheme.Colors.Success, Padding.Empty);
+        AdminLayoutStyle.ConfigureCardRow(metricsLayout, revenueCard, ordersCard, alertsCard);
 
+        // Cùng lưới "3 cột + 2 cột đệm" với hàng thẻ số liệu phía trên:
+        // khung doanh thu chiếm cột 1-2, khung món bán chạy chiếm cột 3 → các cạnh thẳng hàng tuyệt đối.
         bodyLayout.Dock = DockStyle.Fill;
         bodyLayout.Margin = Padding.Empty;
-        bodyLayout.ColumnCount = 2;
+        bodyLayout.ColumnCount = 5;
         bodyLayout.RowCount = 1;
-        bodyLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55F));
-        bodyLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
+        bodyLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33333F));
+        bodyLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, AdminLayoutStyle.CardGap));
+        bodyLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33333F));
+        bodyLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, AdminLayoutStyle.CardGap));
+        bodyLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33333F));
         bodyLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         bodyLayout.Controls.Add(dailyCard, 0, 0);
-        bodyLayout.Controls.Add(topProductsCard, 1, 0);
+        bodyLayout.SetColumnSpan(dailyCard, 3);
+        bodyLayout.Controls.Add(topProductsCard, 4, 0);
 
         // Khung bên trái: Báo cáo Doanh thu 7 ngày gần nhất bằng Label + ProgressBar chuẩn WinForms
         dailyCard.Dock = DockStyle.Fill;
-        dailyCard.Margin = new Padding(0, 0, 8, 0);
-        dailyCard.Padding = new Padding(20, 16, 20, 16);
+        dailyCard.Margin = Padding.Empty;
+        dailyCard.Padding = AdminLayoutStyle.CardPadding;
         dailyCard.BackColor = Color.White;
         dailyCard.Controls.Add(dailyLayout);
 
@@ -246,8 +229,8 @@ public partial class DashboardPage
 
         // Khung bên phải: Top món bán chạy hôm nay
         topProductsCard.Dock = DockStyle.Fill;
-        topProductsCard.Margin = new Padding(8, 0, 0, 0);
-        topProductsCard.Padding = new Padding(20, 16, 20, 16);
+        topProductsCard.Margin = Padding.Empty;
+        topProductsCard.Padding = AdminLayoutStyle.CardPadding;
         topProductsCard.BackColor = Color.White;
         topProductsCard.Controls.Add(topLayout);
 
@@ -269,7 +252,7 @@ public partial class DashboardPage
             BackColor = Color.FromArgb(246, 248, 247),
             ForeColor = AppTheme.Colors.TextSecondary,
             Font = AppTheme.Typography.SemiBoldFace(9.5F),
-            Padding = new Padding(8, 0, 8, 0),
+            Padding = new Padding(AdminLayoutStyle.GridCellPadding, 0, AdminLayoutStyle.GridCellPadding, 0),
             SelectionBackColor = Color.FromArgb(246, 248, 247),
             SelectionForeColor = AppTheme.Colors.TextSecondary
         };
@@ -278,7 +261,7 @@ public partial class DashboardPage
             BackColor = Color.White,
             ForeColor = AppTheme.Colors.TextPrimary,
             Font = AppTheme.Typography.Regular(10F),
-            Padding = new Padding(8, 0, 8, 0),
+            Padding = new Padding(AdminLayoutStyle.GridCellPadding, 0, AdminLayoutStyle.GridCellPadding, 0),
             SelectionBackColor = AppTheme.Colors.TealLightBg,
             SelectionForeColor = AppTheme.Colors.TextPrimary
         };
@@ -328,6 +311,7 @@ public partial class DashboardPage
         amountColumn.DefaultCellStyle = moneyStyle;
 
         topProductsGrid.Columns.AddRange(nameColumn, qtyColumn, amountColumn);
+        AdminLayoutStyle.AlignGridHeaders(topProductsGrid);
 
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;

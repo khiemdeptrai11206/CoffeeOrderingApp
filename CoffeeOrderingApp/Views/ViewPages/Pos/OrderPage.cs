@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
 using System.Reflection;
+using AppQuanLyQuanCaPhe.Data;
 using CoffeeOrderingApp.Models.DTO;
 using CoffeeOrderingApp.Views.ViewInterfaces;
 
@@ -28,13 +29,6 @@ public partial class OrderPage : UserControl, IOrderView
     {
         get => _tableId;
         set => _tableId = value;
-    }
-
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public string NoteText
-    {
-        get => _txtNote.Text;
-        set => _txtNote.Text = value;
     }
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -115,43 +109,32 @@ public partial class OrderPage : UserControl, IOrderView
         BackClicked?.Invoke(this, EventArgs.Empty);
     }
 
-    private static Image? LoadProductImage(string? imageFileName)
+    public static Image? LoadProductImage(string? imageFileName, bool useCache = true)
     {
         if (string.IsNullOrWhiteSpace(imageFileName))
             return null;
 
         string cleanName = Path.GetFileName(imageFileName.Trim());
-        if (ImageCache.TryGetValue(cleanName, out var cached))
+        if (useCache && ImageCache.TryGetValue(cleanName, out var cached))
             return cached;
 
         Image? loaded = null;
-
         try
         {
-            var assembly = Assembly.GetExecutingAssembly();
-            string resourceName = $"CoffeeOrderingApp.Resource.ProductImages.{cleanName}";
-            using var stream = assembly.GetManifestResourceStream(resourceName);
-            if (stream != null)
+            string filePath = Path.Combine(AppDbContext.GetImagesDirectory(), cleanName);
+            if (File.Exists(filePath))
             {
-                using var temp = Image.FromStream(stream);
+                using var temp = Image.FromFile(filePath);
                 loaded = new Bitmap(temp);
             }
             else
             {
-                var candidatePaths = new[]
+                using var stream = Assembly.GetExecutingAssembly()
+                    .GetManifestResourceStream($"CoffeeOrderingApp.Resource.ProductImages.{cleanName}");
+                if (stream != null)
                 {
-                    Path.Combine(AppContext.BaseDirectory, "Resource", "ProductImages", cleanName),
-                    Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Resource", "ProductImages", cleanName))
-                };
-
-                foreach (var path in candidatePaths)
-                {
-                    if (File.Exists(path))
-                    {
-                        using var temp = Image.FromFile(path);
-                        loaded = new Bitmap(temp);
-                        break;
-                    }
+                    using var temp = Image.FromStream(stream);
+                    loaded = new Bitmap(temp);
                 }
             }
         }
@@ -160,7 +143,9 @@ public partial class OrderPage : UserControl, IOrderView
             loaded = null;
         }
 
-        ImageCache[cleanName] = loaded;
+        if (useCache && loaded != null)
+            ImageCache[cleanName] = loaded;
+
         return loaded;
     }
 

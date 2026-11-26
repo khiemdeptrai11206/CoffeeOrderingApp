@@ -28,24 +28,14 @@ public class LoginPresenter
         string phone = _view.Phone?.Trim() ?? string.Empty;
         string password = _view.Password?.Trim() ?? string.Empty;
 
-        if (string.IsNullOrWhiteSpace(phone))
+        if (string.IsNullOrWhiteSpace(phone) || string.IsNullOrWhiteSpace(password))
         {
-            _view.ShowErrorMessage("Vui lòng nhập số điện thoại.");
+            _view.ShowErrorMessage("Tài khoản hoặc mật khẩu không chính xác");
             return;
         }
-        if (phone.Length < 9 || !phone.All(char.IsDigit))
+        if (phone.Length < 9 || !phone.All(char.IsDigit) || password.Length < 8)
         {
-            _view.ShowErrorMessage("Số điện thoại không hợp lệ. Vui lòng chỉ nhập số.");
-            return;
-        }
-        if (string.IsNullOrWhiteSpace(password))
-        {
-            _view.ShowErrorMessage("Vui lòng nhập mật khẩu.");
-            return;
-        }
-        if (password.Length < 8)
-        {
-            _view.ShowErrorMessage("Mật khẩu phải có ít nhất 8 ký tự.");
+            _view.ShowErrorMessage("Tài khoản hoặc mật khẩu không chính xác");
             return;
         }
         _view.SetLoading(true);

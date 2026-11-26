@@ -14,7 +14,6 @@ public partial class UserStatsPage : UserControl, IUserStatsView
     private bool _activated, _loading, _viewClosed;
 
     public event EventHandler? LoadRequested;
-    public event EventHandler? ExportRequested;
     public event EventHandler? ViewClosed;
 
     public UserStatsPage()
@@ -22,14 +21,6 @@ public partial class UserStatsPage : UserControl, IUserStatsView
         InitializeComponent();
         DoubleBuffered = true;
 
-        refreshButton.Click += (_, _) =>
-        {
-            if (!_loading) LoadRequested?.Invoke(this, EventArgs.Empty);
-        };
-        exportButton.Click += (_, _) =>
-        {
-            if (!_loading) ExportRequested?.Invoke(this, EventArgs.Empty);
-        };
         searchTextBox.TextChanged += (_, _) => ApplyClientFilters();
         roleComboBox.SelectedIndexChanged += (_, _) => ApplyClientFilters();
         statusComboBox.SelectedIndexChanged += (_, _) => ApplyClientFilters();
@@ -55,21 +46,9 @@ public partial class UserStatsPage : UserControl, IUserStatsView
         LoadRequested?.Invoke(this, EventArgs.Empty);
     }
 
-    public string? SelectExportPath(string fileName)
-    {
-        using var dialog = new SaveFileDialog
-        {
-            Title = "Xuất thống kê người dùng",
-            FileName = fileName,
-            Filter = "Tệp CSV (*.csv)|*.csv",
-            DefaultExt = "csv"
-        };
-        return dialog.ShowDialog(FindForm() ?? (IWin32Window)this) == DialogResult.OK ? dialog.FileName : null;
-    }
-
     public void ShowLoading()
     {
-        SetLoading(true);
+        _loading = true;
         subtitleLabel.ForeColor = AppTheme.Colors.TextMuted;
         subtitleLabel.Text = "Đang tải thống kê người dùng…";
     }
@@ -84,7 +63,7 @@ public partial class UserStatsPage : UserControl, IUserStatsView
         pointsValue.Text = $"{data.TotalPoints.ToString("N0", Vietnamese)} điểm";
         spentValue.Text = $"{data.TotalSpent.ToString("N0", Vietnamese)}đ";
 
-        SetLoading(false);
+        _loading = false;
         ApplyClientFilters();
     }
 
@@ -92,22 +71,9 @@ public partial class UserStatsPage : UserControl, IUserStatsView
     {
         _allUsers = Array.Empty<UserStatsRowDto>();
         usersGrid.Rows.Clear();
-        SetLoading(false);
+        _loading = false;
         subtitleLabel.ForeColor = AppTheme.Colors.RedAccent;
         subtitleLabel.Text = message;
-    }
-
-    public void ShowErrorMessage(string message) =>
-        MessageBox.Show(FindForm() ?? (IWin32Window)this, message, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-
-    public void ShowInfoMessage(string message) =>
-        MessageBox.Show(FindForm() ?? (IWin32Window)this, message, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-    private void SetLoading(bool loading)
-    {
-        _loading = loading;
-        refreshButton.Enabled = !loading;
-        exportButton.Enabled = !loading;
     }
 
     private void ApplyClientFilters()

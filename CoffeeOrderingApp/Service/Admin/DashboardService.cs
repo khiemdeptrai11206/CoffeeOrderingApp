@@ -82,31 +82,19 @@ public sealed class DashboardService
             topProducts);
     }
 
-    public SalesReportDto LoadReport(DateTime date, DashboardPeriod period)
+    /// <summary>Báo cáo tổng hợp toàn bộ hóa đơn đã thanh toán (không lọc theo kỳ).</summary>
+    public SalesReportDto LoadReport()
     {
-        DateTime start = period switch
-        {
-            DashboardPeriod.Month => new DateTime(date.Year, date.Month, 1),
-            DashboardPeriod.Year => new DateTime(date.Year, 1, 1),
-            _ => date.Date
-        };
-        DateTime end = period switch
-        {
-            DashboardPeriod.Month => start.AddMonths(1),
-            DashboardPeriod.Year => start.AddYears(1),
-            _ => start.AddDays(1)
-        };
-
         using var db = new AppDbContext();
         var orders = db.Orders.AsNoTracking()
-            .Where(o => o.Status == AppEnum.OrderStatus.Paid && o.CreatedAt >= start && o.CreatedAt < end)
+            .Where(o => o.Status == AppEnum.OrderStatus.Paid)
             .Select(o => o.TotalPrice)
             .ToList();
 
         decimal totalRevenue = orders.Sum();
 
         var orderDetails = db.OrderDetails.AsNoTracking()
-            .Where(d => d.Order.Status == AppEnum.OrderStatus.Paid && d.Order.CreatedAt >= start && d.Order.CreatedAt < end)
+            .Where(d => d.Order.Status == AppEnum.OrderStatus.Paid)
             .Select(d => new
             {
                 d.ProductId,
@@ -156,8 +144,6 @@ public sealed class DashboardService
             .ToList();
 
         return new SalesReportDto(
-            start,
-            end.AddDays(-1),
             totalRevenue,
             orders.Count,
             totalRevenue - totalCost,

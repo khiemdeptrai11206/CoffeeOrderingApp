@@ -22,7 +22,7 @@ public partial class TransferTablePage
     private Label sourceSectionTitle = null!, sourceCountBadge = null!, destSectionTitle = null!;
     private Label freeDotLabel = null!, freeTextLabel = null!, freeCountLabel = null!;
     private Label pickDotLabel = null!, pickTextLabel = null!, pickCodeLabel = null!;
-    private Button refreshButton = null!, backButton = null!, cancelButton = null!, confirmButton = null!;
+    private Button backButton = null!, cancelButton = null!, confirmButton = null!;
 
     protected override void Dispose(bool disposing)
     {
@@ -58,7 +58,6 @@ public partial class TransferTablePage
         tableChoices = new FlowLayoutPanel();
         actionsLayout = new TableLayoutPanel();
         titleLabel = new Label();
-        subtitleLabel = new Label();
         arrowLabel = new Label();
         hintLabel = new Label();
         sourceCaptionLabel = new Label();
@@ -76,7 +75,6 @@ public partial class TransferTablePage
         pickDotLabel = new Label();
         pickTextLabel = new Label();
         pickCodeLabel = new Label();
-        refreshButton = new Button();
         backButton = new Button();
         cancelButton = new Button();
         confirmButton = new Button();
@@ -127,67 +125,41 @@ public partial class TransferTablePage
         pageLayout.Controls.Add(bodyLayout, 0, 3);
         pageLayout.Controls.Add(actionsLayout, 0, 4);
 
-        // Header: tiêu đề + nút Làm mới / Quay lại
+        // Header: nút Quay lại bên trái (giống OpenTablePage) + tiêu đề & phụ đề
         headerLayout.Dock = DockStyle.Fill;
         headerLayout.Margin = Padding.Empty;
-        headerLayout.ColumnCount = 3;
+        headerLayout.ColumnCount = 2;
         headerLayout.RowCount = 2;
+        headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 62F));
         headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 152F));
-        headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 176F));
         headerLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));
         headerLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        headerLayout.Controls.Add(titleLabel, 0, 0);
-        headerLayout.Controls.Add(subtitleLabel, 0, 1);
-        headerLayout.Controls.Add(refreshButton, 1, 0);
-        headerLayout.SetRowSpan(refreshButton, 2);
-        headerLayout.Controls.Add(backButton, 2, 0);
+        headerLayout.Controls.Add(backButton, 0, 0);
         headerLayout.SetRowSpan(backButton, 2);
+        headerLayout.Controls.Add(titleLabel, 1, 0);
+
+        backButton.Name = "backButton";
+        backButton.Text = "←";
+        backButton.Size = new Size(46, 46);
+        backButton.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+        backButton.Margin = new Padding(0, 6, 16, 0);
+        backButton.AccessibleName = "Quay lại";
+        backButton.Cursor = Cursors.Hand;
+        backButton.Font = AppTheme.Typography.SemiBold(14F);
+        backButton.BackColor = AppTheme.Colors.SurfacePaper;
+        backButton.ForeColor = AppTheme.Colors.InkBorder;
+        backButton.FlatStyle = FlatStyle.Flat;
+        backButton.FlatAppearance.BorderColor = AppTheme.Colors.InkBorder;
+        backButton.FlatAppearance.BorderSize = 2;
+        backButton.UseVisualStyleBackColor = false;
+        backButton.Click += BackButton_Click;
+
         titleLabel.Text = "Chuyển bàn";
         titleLabel.Dock = DockStyle.Fill;
         titleLabel.Margin = Padding.Empty;
         titleLabel.Font = AppTheme.Typography.Display(24F);
         titleLabel.ForeColor = AppTheme.Colors.InkBorder;
         titleLabel.TextAlign = ContentAlignment.MiddleLeft;
-        subtitleLabel.Text = "Chọn bàn đang phục vụ của bạn và chọn bàn trống mới muốn chuyển sang";
-        subtitleLabel.Dock = DockStyle.Fill;
-        subtitleLabel.Margin = Padding.Empty;
-        subtitleLabel.Font = AppTheme.Typography.Regular(10.5F);
-        subtitleLabel.ForeColor = AppTheme.Colors.TextMuted;
-        subtitleLabel.TextAlign = ContentAlignment.TopLeft;
-        refreshButton.Name = "refreshButton";
-        refreshButton.Text = "Làm mới";
-        refreshButton.Size = new Size(140, 52);
-        refreshButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        refreshButton.Margin = new Padding(0, 2, AppTheme.Spacing.Medium, 0);
-        refreshButton.Cursor = Cursors.Hand;
-        refreshButton.Font = AppTheme.Typography.SemiBold(10.5F);
-        refreshButton.BackColor = AppTheme.Colors.PageCream;
-        refreshButton.ForeColor = AppTheme.Colors.InkBorder;
-        refreshButton.FlatStyle = FlatStyle.Flat;
-        refreshButton.FlatAppearance.BorderColor = AppTheme.Colors.InkBorder;
-        refreshButton.FlatAppearance.BorderSize = 2;
-        refreshButton.FlatAppearance.MouseOverBackColor = AppTheme.Colors.PaperCream;
-        refreshButton.FlatAppearance.MouseDownBackColor = AppTheme.Colors.TabTrack;
-        refreshButton.UseVisualStyleBackColor = false;
-        refreshButton.Click += RefreshButton_Click;
-        backButton.Name = "backButton";
-        backButton.Text = "← Quay lại";
-        backButton.Size = new Size(160, 52);
-        backButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        backButton.Margin = new Padding(0, 2, 0, 0);
-        backButton.AccessibleName = "Quay lại";
-        backButton.Cursor = Cursors.Hand;
-        backButton.Font = AppTheme.Typography.SemiBold(10.5F);
-        backButton.BackColor = AppTheme.Colors.PageCream;
-        backButton.ForeColor = AppTheme.Colors.InkBorder;
-        backButton.FlatStyle = FlatStyle.Flat;
-        backButton.FlatAppearance.BorderColor = AppTheme.Colors.InkBorder;
-        backButton.FlatAppearance.BorderSize = 2;
-        backButton.FlatAppearance.MouseOverBackColor = AppTheme.Colors.PaperCream;
-        backButton.FlatAppearance.MouseDownBackColor = AppTheme.Colors.TabTrack;
-        backButton.UseVisualStyleBackColor = false;
-        backButton.Click += BackButton_Click;
 
         dataStatusLabel.Name = "dataStatusLabel";
         dataStatusLabel.Dock = DockStyle.Fill;

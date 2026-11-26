@@ -10,10 +10,6 @@ public partial class ForgotPassWordPage : AuthPageBase, IForgotPasswordView
     private TextBox[]? _otpBoxes;
     private AppTextField? _newPasswordField;
     private AppTextField? _confirmPasswordField;
-    private Label? _lengthRule;
-    private Label? _uppercaseRule;
-    private Label? _digitRule;
-    private Label? _confirmationStatus;
     private AppButton? _button;
     private string _phone = "";
     private int _step = 1;
@@ -25,7 +21,6 @@ public partial class ForgotPassWordPage : AuthPageBase, IForgotPasswordView
 
     public event EventHandler? CheckAccountClicked;
     public event EventHandler? VerifyOtpClicked;
-    public event EventHandler? PasswordChanged;
     public event EventHandler? ResetPasswordClicked;
 
     public ForgotPassWordPage()
@@ -43,10 +38,6 @@ public partial class ForgotPassWordPage : AuthPageBase, IForgotPasswordView
         _otpBoxes = null;
         _newPasswordField = null;
         _confirmPasswordField = null;
-        _lengthRule = null;
-        _uppercaseRule = null;
-        _digitRule = null;
-        _confirmationStatus = null;
         _button = null;
         ContentPanel.Controls.Clear();
         ContentPanel.Width = AppTheme.Sizes.ContentWidth;
@@ -83,18 +74,40 @@ public partial class ForgotPassWordPage : AuthPageBase, IForgotPasswordView
         else if (step == 2) BuildCode(ref y);
         else BuildPassword(ref y);
 
-        var back = new LinkLabel
+        if (step > 1)
         {
-            Text = step == 1 ? "← Quay lại đăng nhập" : "← Quay lại bước trước",
-            LinkColor = AppTheme.Colors.Primary,
-            AutoSize = true,
-            Font = AppTheme.Typography.Regular(10),
-            Location = new Point(0, y + 10)
-        };
-        back.LinkClicked += (_, _) => { if (_step == 1) RequestBackToHost(); else ShowStep(_step - 1); };
-        ContentPanel.Controls.Add(back);
+            var prevStepLink = new LinkLabel
+            {
+                Text = "← Quay lại bước trước",
+                LinkColor = AppTheme.Colors.Primary,
+                ActiveLinkColor = AppTheme.Colors.PrimaryDark,
+                AutoSize = true,
+                Font = AppTheme.Typography.Regular(9.5F),
+                Location = new Point(0, y + 6)
+            };
+            prevStepLink.LinkClicked += (_, _) => ShowStep(_step - 1);
+            ContentPanel.Controls.Add(prevStepLink);
+            y = prevStepLink.Bottom + 12;
+        }
 
-        ContentPanel.Size = new Size(AppTheme.Sizes.ContentWidth, back.Bottom + 16);
+        var backToLoginBtn = new Button
+        {
+            Text = "← QUAY LẠI ĐĂNG NHẬP",
+            Size = new Size(ContentPanel.Width, 46),
+            Location = new Point(0, y + 4),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = Color.White,
+            ForeColor = AppTheme.Colors.TextPrimary,
+            Font = AppTheme.Typography.SemiBold(9.5F),
+            Cursor = Cursors.Hand,
+            UseVisualStyleBackColor = false
+        };
+        backToLoginBtn.FlatAppearance.BorderColor = AppTheme.Colors.Border;
+        backToLoginBtn.FlatAppearance.BorderSize = 1;
+        backToLoginBtn.Click += (_, _) => RequestBackToHost();
+        ContentPanel.Controls.Add(backToLoginBtn);
+
+        ContentPanel.Size = new Size(AppTheme.Sizes.ContentWidth, backToLoginBtn.Bottom + 16);
         CenterContent();
     }
 
@@ -151,9 +164,10 @@ public partial class ForgotPassWordPage : AuthPageBase, IForgotPasswordView
             Font = AppTheme.Typography.Regular(9),
             ForeColor = AppTheme.Colors.TextSecondary,
             AutoSize = true,
-            Location = new Point(0, y + 10)
+            Location = new Point(0, y + 6)
         };
         ContentPanel.Controls.Add(note);
+        y = note.Bottom + 10;
     }
 
     private void BuildCode(ref int y)
@@ -228,59 +242,11 @@ public partial class ForgotPassWordPage : AuthPageBase, IForgotPasswordView
             Location = new Point(0, y)
         };
         ContentPanel.Controls.Add(_confirmPasswordField);
-        y += _confirmPasswordField.Height + 10;
-
-        _newPasswordField.ValueChanged += (_, _) => PasswordChanged?.Invoke(this, EventArgs.Empty);
-        _confirmPasswordField.ValueChanged += (_, _) => PasswordChanged?.Invoke(this, EventArgs.Empty);
-
-        var tips = new Panel
-        {
-            Location = new Point(0, y),
-            Size = new Size(ContentPanel.Width, 78),
-            BackColor = AppTheme.Colors.Background
-        };
-        tips.Controls.Add(new Label
-        {
-            Text = "Mật khẩu cần có:",
-            Font = AppTheme.Typography.SemiBold(9),
-            ForeColor = AppTheme.Colors.TextPrimary,
-            Location = new Point(14, 6),
-            Size = new Size(490, 20)
-        });
-        _lengthRule = CreateRule("Ít nhất 8 ký tự", 14, 29);
-        _uppercaseRule = CreateRule("Một chữ in hoa", 265, 29);
-        _digitRule = CreateRule("Một chữ số", 14, 53);
-        tips.Controls.Add(_lengthRule);
-        tips.Controls.Add(_uppercaseRule);
-        tips.Controls.Add(_digitRule);
-        ContentPanel.Controls.Add(tips);
-        y += tips.Height + 10;
-
-        _confirmationStatus = new Label
-        {
-            Text = "",
-            Font = AppTheme.Typography.Regular(9),
-            ForeColor = AppTheme.Colors.Danger,
-            Location = new Point(0, y),
-            Size = new Size(ContentPanel.Width, 25)
-        };
-        ContentPanel.Controls.Add(_confirmationStatus);
-        y += _confirmationStatus.Height + 10;
+        y += _confirmPasswordField.Height + 20;
 
         AddButton("ĐẶT LẠI MẬT KHẨU  →", ref y,
             (_, _) => ResetPasswordClicked?.Invoke(this, EventArgs.Empty));
-
-        UpdatePasswordRequirements(false, false, false, false);
     }
-
-    private static Label CreateRule(string title, int x, int y) => new()
-    {
-        Text = "○  " + title,
-        Font = AppTheme.Typography.Regular(9),
-        ForeColor = AppTheme.Colors.TextSecondary,
-        Location = new Point(x, y),
-        Size = new Size(235, 22)
-    };
 
     private void AddLabel(string text, ref int y, Color color, bool center = false)
     {
@@ -304,29 +270,6 @@ public partial class ForgotPassWordPage : AuthPageBase, IForgotPasswordView
         ContentPanel.Controls.Add(_button);
         AcceptButton = _button;
         y += _button.Height + 10;
-    }
-
-    public void UpdatePasswordRequirements(bool minLength, bool uppercase, bool digit, bool matches)
-    {
-        SetRule(_lengthRule, "Ít nhất 8 ký tự", minLength);
-        SetRule(_uppercaseRule, "Một chữ in hoa", uppercase);
-        SetRule(_digitRule, "Một chữ số", digit);
-        if (_confirmationStatus is not null)
-        {
-            string confirmation = ConfirmPassword;
-            _confirmationStatus.Text = confirmation.Length == 0 ? "" :
-                matches ? "✓  Mật khẩu xác nhận trùng khớp" : "Mật khẩu xác nhận chưa khớp";
-            _confirmationStatus.ForeColor = matches ? AppTheme.Colors.Success : AppTheme.Colors.Danger;
-        }
-        if (_step == 3 && _button is not null)
-            _button.Enabled = minLength && uppercase && digit && matches;
-    }
-
-    private static void SetRule(Label? label, string title, bool passed)
-    {
-        if (label is null) return;
-        label.Text = (passed ? "✓  " : "○  ") + title;
-        label.ForeColor = passed ? AppTheme.Colors.Success : AppTheme.Colors.TextSecondary;
     }
 
     public void SetLoading(bool loading)

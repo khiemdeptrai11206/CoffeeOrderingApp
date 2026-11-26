@@ -11,6 +11,7 @@ public partial class MyOrderPage : UserControl, IMyOrdersView
 {
     private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
     private bool _bindingActiveOrders;
+    private bool _initializingFilters = true;
     private string _userName = "bạn";
     private string _summary = "";
     private float _originalActiveRowHeight;
@@ -38,8 +39,18 @@ public partial class MyOrderPage : UserControl, IMyOrdersView
         _originalPageHeight = pageLayout.Height;
         _originalScrollHeight = contentPanel.AutoScrollMinSize.Height;
 
-        periodComboBox.Items.AddRange(new object[] { "Tất cả", "Hôm nay", "7 ngày gần đây", "Tháng này" });
+        periodComboBox.Items.AddRange(new object[] { "Tất cả thời gian", "Hôm nay", "7 ngày gần đây", "Tháng này" });
         periodComboBox.SelectedIndex = 0;
+        _initializingFilters = false;
+
+        searchTextBox.TextChanged += (_, _) =>
+        {
+            if (!_initializingFilters) FilterRequested?.Invoke(this, EventArgs.Empty);
+        };
+        periodComboBox.SelectedIndexChanged += (_, _) =>
+        {
+            if (!_initializingFilters) FilterRequested?.Invoke(this, EventArgs.Empty);
+        };
 
         checkoutButton.Click += (_, _) => CheckoutRequested?.Invoke(this, EventArgs.Empty);
         moveTableButton.Click += (_, _) => MoveTableRequested?.Invoke(this, EventArgs.Empty);
@@ -59,15 +70,6 @@ public partial class MyOrderPage : UserControl, IMyOrdersView
 
     private static string Money(decimal value) => value.ToString("N0", Vietnamese) + "đ";
 
-    private void FilterButton_Click(object? sender, EventArgs e) => FilterRequested?.Invoke(this, EventArgs.Empty);
-
-    private void SearchTextBox_KeyDown(object? sender, KeyEventArgs e)
-    {
-        if (e.KeyCode != Keys.Enter) return;
-        e.SuppressKeyPress = true;
-        FilterRequested?.Invoke(this, EventArgs.Empty);
-    }
-
     private void ActiveOrderPicker_SelectedIndexChanged(object? sender, EventArgs e)
     {
         if (!_bindingActiveOrders) ActiveOrderSelected?.Invoke(this, EventArgs.Empty);
@@ -77,10 +79,8 @@ public partial class MyOrderPage : UserControl, IMyOrdersView
 
     public void SetLoading(bool loading)
     {
-        filterButton.Enabled = periodComboBox.Enabled = searchTextBox.Enabled = !loading;
-        activeOrderPicker.Enabled = historyGrid.Enabled = !loading;
+        activeOrderPicker.Enabled = !loading;
         checkoutButton.Enabled = moveTableButton.Enabled = !loading;
-        filterButton.Text = loading ? "Đang tải…" : "Lọc đơn hàng";
         descriptionLabel.Text = loading ? "Đang tải đơn hàng…" : _summary;
     }
 
