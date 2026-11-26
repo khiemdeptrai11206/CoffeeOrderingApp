@@ -10,10 +10,6 @@ public partial class ForgotPassWordPage : AuthPageBase, IForgotPasswordView
     private TextBox[]? _otpBoxes;
     private AppTextField? _newPasswordField;
     private AppTextField? _confirmPasswordField;
-    private Label? _lengthRule;
-    private Label? _uppercaseRule;
-    private Label? _digitRule;
-    private Label? _confirmationStatus;
     private AppButton? _button;
     private string _phone = "";
     private int _step = 1;
@@ -25,7 +21,6 @@ public partial class ForgotPassWordPage : AuthPageBase, IForgotPasswordView
 
     public event EventHandler? CheckAccountClicked;
     public event EventHandler? VerifyOtpClicked;
-    public event EventHandler? PasswordChanged;
     public event EventHandler? ResetPasswordClicked;
 
     public ForgotPassWordPage()
@@ -43,10 +38,6 @@ public partial class ForgotPassWordPage : AuthPageBase, IForgotPasswordView
         _otpBoxes = null;
         _newPasswordField = null;
         _confirmPasswordField = null;
-        _lengthRule = null;
-        _uppercaseRule = null;
-        _digitRule = null;
-        _confirmationStatus = null;
         _button = null;
         ContentPanel.Controls.Clear();
         ContentPanel.Width = AppTheme.Sizes.ContentWidth;
@@ -228,59 +219,11 @@ public partial class ForgotPassWordPage : AuthPageBase, IForgotPasswordView
             Location = new Point(0, y)
         };
         ContentPanel.Controls.Add(_confirmPasswordField);
-        y += _confirmPasswordField.Height + 10;
-
-        _newPasswordField.ValueChanged += (_, _) => PasswordChanged?.Invoke(this, EventArgs.Empty);
-        _confirmPasswordField.ValueChanged += (_, _) => PasswordChanged?.Invoke(this, EventArgs.Empty);
-
-        var tips = new Panel
-        {
-            Location = new Point(0, y),
-            Size = new Size(ContentPanel.Width, 78),
-            BackColor = AppTheme.Colors.Background
-        };
-        tips.Controls.Add(new Label
-        {
-            Text = "Mật khẩu cần có:",
-            Font = AppTheme.Typography.SemiBold(9),
-            ForeColor = AppTheme.Colors.TextPrimary,
-            Location = new Point(14, 6),
-            Size = new Size(490, 20)
-        });
-        _lengthRule = CreateRule("Ít nhất 8 ký tự", 14, 29);
-        _uppercaseRule = CreateRule("Một chữ in hoa", 265, 29);
-        _digitRule = CreateRule("Một chữ số", 14, 53);
-        tips.Controls.Add(_lengthRule);
-        tips.Controls.Add(_uppercaseRule);
-        tips.Controls.Add(_digitRule);
-        ContentPanel.Controls.Add(tips);
-        y += tips.Height + 10;
-
-        _confirmationStatus = new Label
-        {
-            Text = "",
-            Font = AppTheme.Typography.Regular(9),
-            ForeColor = AppTheme.Colors.Danger,
-            Location = new Point(0, y),
-            Size = new Size(ContentPanel.Width, 25)
-        };
-        ContentPanel.Controls.Add(_confirmationStatus);
-        y += _confirmationStatus.Height + 10;
+        y += _confirmPasswordField.Height + 20;
 
         AddButton("ĐẶT LẠI MẬT KHẨU  →", ref y,
             (_, _) => ResetPasswordClicked?.Invoke(this, EventArgs.Empty));
-
-        UpdatePasswordRequirements(false, false, false, false);
     }
-
-    private static Label CreateRule(string title, int x, int y) => new()
-    {
-        Text = "○  " + title,
-        Font = AppTheme.Typography.Regular(9),
-        ForeColor = AppTheme.Colors.TextSecondary,
-        Location = new Point(x, y),
-        Size = new Size(235, 22)
-    };
 
     private void AddLabel(string text, ref int y, Color color, bool center = false)
     {
@@ -304,29 +247,6 @@ public partial class ForgotPassWordPage : AuthPageBase, IForgotPasswordView
         ContentPanel.Controls.Add(_button);
         AcceptButton = _button;
         y += _button.Height + 10;
-    }
-
-    public void UpdatePasswordRequirements(bool minLength, bool uppercase, bool digit, bool matches)
-    {
-        SetRule(_lengthRule, "Ít nhất 8 ký tự", minLength);
-        SetRule(_uppercaseRule, "Một chữ in hoa", uppercase);
-        SetRule(_digitRule, "Một chữ số", digit);
-        if (_confirmationStatus is not null)
-        {
-            string confirmation = ConfirmPassword;
-            _confirmationStatus.Text = confirmation.Length == 0 ? "" :
-                matches ? "✓  Mật khẩu xác nhận trùng khớp" : "Mật khẩu xác nhận chưa khớp";
-            _confirmationStatus.ForeColor = matches ? AppTheme.Colors.Success : AppTheme.Colors.Danger;
-        }
-        if (_step == 3 && _button is not null)
-            _button.Enabled = minLength && uppercase && digit && matches;
-    }
-
-    private static void SetRule(Label? label, string title, bool passed)
-    {
-        if (label is null) return;
-        label.Text = (passed ? "✓  " : "○  ") + title;
-        label.ForeColor = passed ? AppTheme.Colors.Success : AppTheme.Colors.TextSecondary;
     }
 
     public void SetLoading(bool loading)

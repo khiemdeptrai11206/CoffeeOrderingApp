@@ -14,7 +14,6 @@ public class ForgotPasswordPresenter
         _authService = authService;
         _view.CheckAccountClicked += OnCheckAccountClicked;
         _view.VerifyOtpClicked += OnVerifyOtpClicked;
-        _view.PasswordChanged += OnPasswordChanged;
         _view.ResetPasswordClicked += OnResetPasswordClicked;
     }
 
@@ -70,26 +69,33 @@ public class ForgotPasswordPresenter
         _view.ShowStep(3);
     }
 
-    private void OnPasswordChanged(object? sender, EventArgs e)
-    {
-        var rules = CheckNewPassword(_view.NewPassword, _view.ConfirmPassword);
-        _view.UpdatePasswordRequirements(rules.MinLength, rules.Uppercase,
-            rules.Digit, rules.ConfirmationMatches);
-    }
-
     private void OnResetPasswordClicked(object? sender, EventArgs e)
     {
-        var rules = CheckNewPassword(_view.NewPassword, _view.ConfirmPassword);
-        if (!rules.MinLength || !rules.Uppercase || !rules.Digit || !rules.ConfirmationMatches)
+        string password = _view.NewPassword ?? string.Empty;
+        string confirmation = _view.ConfirmPassword ?? string.Empty;
+
+        if (string.IsNullOrEmpty(password))
         {
-            _view.ShowErrorMessage("Mật khẩu chưa đủ điều kiện hoặc ô xác nhận chưa khớp.");
+            _view.ShowErrorMessage("Vui lòng nhập mật khẩu mới.");
+            return;
+        }
+
+        if (password.Length < 8)
+        {
+            _view.ShowErrorMessage("Mật khẩu phải có ít nhất 8 ký tự.");
+            return;
+        }
+
+        if (!string.Equals(password, confirmation, StringComparison.Ordinal))
+        {
+            _view.ShowErrorMessage("Mật khẩu xác nhận không khớp.");
             return;
         }
 
         _view.SetLoading(true);
         try
         {
-            var (success, message) = _authService.resetPassword(_view.Phone, _view.NewPassword);
+            var (success, message) = _authService.resetPassword(_view.Phone, password);
             if (!success)
             {
                 _view.ShowErrorMessage(message);
@@ -107,16 +113,5 @@ public class ForgotPasswordPresenter
         {
             _view.SetLoading(false);
         }
-    }
-
-    private static (bool MinLength, bool Uppercase, bool Digit, bool ConfirmationMatches)
-        CheckNewPassword(string password, string confirmation)
-    {
-        bool minLength = password.Length >= 8;
-        bool uppercase = password.Any(char.IsUpper);
-        bool digit = password.Any(char.IsDigit);
-        bool matches = password.Length > 0 &&
-                       string.Equals(password, confirmation, StringComparison.Ordinal);
-        return (minLength, uppercase, digit, matches);
     }
 }
