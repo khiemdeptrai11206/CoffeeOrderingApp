@@ -32,14 +32,12 @@ public partial class ConfirmOrderPage : UserControl, IConfirmOrderView
     public void SetOrderSummary(
         string tableName,
         int guestCount,
-        string staffName,
         string timeText,
         int totalItemCount,
         decimal grandTotal)
     {
         _lblTableValue.Text = tableName;
         _lblGuestValue.Text = $"{guestCount} khách";
-        _lblStaffValue.Text = staffName;
         _lblTimeValue.Text = timeText;
         _lblItemCount.Text = $"{totalItemCount} món";
         _lblTotalValue.Text = FormatMoney(grandTotal);

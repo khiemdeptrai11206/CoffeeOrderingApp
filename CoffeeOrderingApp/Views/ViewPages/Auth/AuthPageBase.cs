@@ -160,6 +160,42 @@ public abstract class AuthPageBase : Form
         ContentPanel.Location = new Point(left, top);
     }
 
+    protected int AddCenteredPromptLink(int y, string promptText, string linkText, EventHandler onClick)
+    {
+        var promptLabel = new Label
+        {
+            Text = promptText,
+            Font = AppTheme.Typography.Regular(9.5F),
+            ForeColor = AppTheme.Colors.TextSecondary,
+            AutoSize = true
+        };
+
+        var actionLink = new LinkLabel
+        {
+            Text = linkText,
+            Font = AppTheme.Typography.SemiBold(9.5F),
+            LinkColor = AppTheme.Colors.Primary,
+            ActiveLinkColor = AppTheme.Colors.PrimaryDark,
+            LinkBehavior = LinkBehavior.HoverUnderline,
+            Cursor = Cursors.Hand,
+            AutoSize = true
+        };
+        actionLink.Click += onClick;
+
+        ContentPanel.Controls.Add(promptLabel);
+        ContentPanel.Controls.Add(actionLink);
+
+        int rowWidth = promptLabel.Width + 6 + actionLink.Width;
+        int targetWidth = Math.Max(ContentPanel.Width, AppTheme.Sizes.ContentWidth);
+        int startX = Math.Max(0, (targetWidth - rowWidth) / 2);
+        promptLabel.Location = new Point(startX, y);
+        actionLink.Location = new Point(
+            promptLabel.Right + 6,
+            y + (promptLabel.Height - actionLink.Height) / 2);
+
+        return Math.Max(promptLabel.Bottom, actionLink.Bottom);
+    }
+
     private Form GetOwnerForm()
     {
         var activeForm = ContentPanel.FindForm() ?? FindForm() ?? this;

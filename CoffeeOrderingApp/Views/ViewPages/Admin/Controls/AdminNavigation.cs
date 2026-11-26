@@ -2,12 +2,13 @@ using CoffeeOrderingApp.Utils;
 
 namespace CoffeeOrderingApp.Views.Admin.Controls;
 
-public enum AdminSection { Overview, Inventory, Invoices, Reports, Users }
+public enum AdminSection { Overview, Categories, Inventory, Invoices, Reports, Users }
 
 public partial class AdminNavigation : UserControl
 {
     private AdminSection _section;
     public event EventHandler? OverviewRequested;
+    public event EventHandler? CategoriesRequested;
     public event EventHandler? InventoryRequested;
     public event EventHandler? InvoicesRequested;
     public event EventHandler? ReportsRequested;
@@ -34,6 +35,7 @@ public partial class AdminNavigation : UserControl
         {
             _section = value;
             SetSelected(overviewButton, value == AdminSection.Overview);
+            SetSelected(categoriesButton, value == AdminSection.Categories);
             SetSelected(inventoryButton, value == AdminSection.Inventory);
             SetSelected(invoicesButton, value == AdminSection.Invoices);
             SetSelected(reportsButton, value == AdminSection.Reports);
@@ -53,6 +55,7 @@ public partial class AdminNavigation : UserControl
     }
 
     private void OverviewButton_Click(object? sender, EventArgs e) => OverviewRequested?.Invoke(this, e);
+    private void CategoriesButton_Click(object? sender, EventArgs e) => CategoriesRequested?.Invoke(this, e);
     private void InventoryButton_Click(object? sender, EventArgs e) => InventoryRequested?.Invoke(this, e);
     private void InvoicesButton_Click(object? sender, EventArgs e) => InvoicesRequested?.Invoke(this, e);
     private void ReportsButton_Click(object? sender, EventArgs e) => ReportsRequested?.Invoke(this, e);

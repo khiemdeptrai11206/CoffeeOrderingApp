@@ -21,7 +21,6 @@ public partial class MergeTablesPage : UserControl, IMergeTablesView
 
     public event EventHandler? BackRequested;
     public event EventHandler? LoadRequested;
-    public event EventHandler? RefreshRequested;
     public event EventHandler? SelectionChanged;
     public event EventHandler? MergeRequested;
     public event EventHandler? ViewClosed;
@@ -108,10 +107,8 @@ public partial class MergeTablesPage : UserControl, IMergeTablesView
             };
             tab.FlatAppearance.BorderSize = 0;
             tab.FlatAppearance.CheckedBackColor = AppTheme.Colors.TealPrimary;
-            tab.FlatAppearance.MouseOverBackColor = AppTheme.Colors.TabTrack;
-            tab.FlatAppearance.MouseDownBackColor = AppTheme.Colors.TabTrack;
             tab.Checked = floors[i].Id == _currentFloorId;
-            tab.ForeColor = tab.Checked ? Color.White : AppTheme.Colors.InkBorder;
+            ApplyFloorTabStyle(tab);
             tab.CheckedChanged += FloorTab_CheckedChanged;
             _floorButtons.Add(tab);
             floorTabs.Controls.Add(tab);
@@ -120,10 +117,21 @@ public partial class MergeTablesPage : UserControl, IMergeTablesView
         floorTabs.ResumeLayout(true);
     }
 
+    private static void ApplyFloorTabStyle(RadioButton tab)
+    {
+        Color bg = tab.Checked ? AppTheme.Colors.TealPrimary : AppTheme.Colors.TabTrack;
+        tab.BackColor = bg;
+        tab.ForeColor = tab.Checked ? Color.White : AppTheme.Colors.InkBorder;
+        tab.FlatAppearance.CheckedBackColor = AppTheme.Colors.TealPrimary;
+        tab.FlatAppearance.MouseOverBackColor = bg;
+        tab.FlatAppearance.MouseDownBackColor = bg;
+        tab.Cursor = Cursors.Hand;
+    }
+
     private void FloorTab_CheckedChanged(object? sender, EventArgs e)
     {
         if (sender is not RadioButton tab) return;
-        tab.ForeColor = tab.Checked ? Color.White : AppTheme.Colors.InkBorder;
+        ApplyFloorTabStyle(tab);
         if (!tab.Checked || _bindingSelections) return;
         _currentFloorId = (int)tab.Tag!;
         // Chỉ ghép bàn cùng tầng: đổi tầng thì bỏ chọn.
@@ -308,9 +316,8 @@ public partial class MergeTablesPage : UserControl, IMergeTablesView
     public void SetLoading(bool loading)
     {
         _loading = loading;
-        tablesFlow.Enabled = refreshButton.Enabled = !loading;
+        tablesFlow.Enabled = !loading;
         UpdateMergeButton();
-        refreshButton.Text = loading ? "Đang tải…" : "Làm mới";
         if (loading) ShowStatus("Đang tải danh sách bàn từ database…");
     }
 
@@ -331,8 +338,6 @@ public partial class MergeTablesPage : UserControl, IMergeTablesView
             isError ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
 
     private void MergeButton_Click(object? sender, EventArgs e) => MergeRequested?.Invoke(this, EventArgs.Empty);
-
-    private void RefreshButton_Click(object? sender, EventArgs e) => RefreshRequested?.Invoke(this, EventArgs.Empty);
 
     private void BackButton_Click(object? sender, EventArgs e)
     {

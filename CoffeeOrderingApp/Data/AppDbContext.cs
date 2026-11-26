@@ -27,17 +27,27 @@ public class AppDbContext : DbContext
     public DbSet<OrderDetail> OrderDetails => Set<OrderDetail>();
     public DbSet<OrderDetailTopping> OrderDetailToppings => Set<OrderDetailTopping>();
 
-    public static string GetDatabasePath()
+    public static string GetDataDirectory()
     {
-#if DEBUG
-        return Path.Combine(AppContext.BaseDirectory, "coffee.db");
-#else
-        var appDataDir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "CoffeeOrderingApp");
-        Directory.CreateDirectory(appDataDir);
-        return Path.Combine(appDataDir, "coffee.db");
-#endif
+        var processPath = Environment.ProcessPath;
+        var exeDir = !string.IsNullOrEmpty(processPath)
+            && !string.Equals(Path.GetFileNameWithoutExtension(processPath), "dotnet", StringComparison.OrdinalIgnoreCase)
+            ? (Path.GetDirectoryName(processPath) ?? AppContext.BaseDirectory)
+            : AppContext.BaseDirectory;
+
+        var dataDir = Path.Combine(exeDir, "Data");
+        Directory.CreateDirectory(dataDir);
+        return dataDir;
+    }
+
+    public static string GetDatabasePath() =>
+        Path.Combine(GetDataDirectory(), "coffee.db");
+
+    public static string GetImagesDirectory()
+    {
+        var imagesDir = Path.Combine(GetDataDirectory(), "ProductImages");
+        Directory.CreateDirectory(imagesDir);
+        return imagesDir;
     }
 
     public static void EnsureEmbeddedDatabaseReady()
@@ -47,16 +57,37 @@ public class AppDbContext : DbContext
         if (!string.IsNullOrEmpty(dir))
             Directory.CreateDirectory(dir);
 
-        if (File.Exists(dbPath) && new FileInfo(dbPath).Length > 0)
-            return;
+        var assembly = typeof(AppDbContext).Assembly;
 
-        using var stream = typeof(AppDbContext).Assembly
-            .GetManifestResourceStream("CoffeeOrderingApp.Resource.coffee.db");
-        if (stream == null)
-            return;
+        if (!File.Exists(dbPath) || new FileInfo(dbPath).Length == 0)
+        {
+            using var stream = assembly.GetManifestResourceStream("CoffeeOrderingApp.Resource.coffee.db");
+            if (stream != null)
+            {
+                using var fileStream = new FileStream(dbPath, FileMode.Create, FileAccess.Write, FileShare.None);
+                stream.CopyTo(fileStream);
+            }
+        }
 
-        using var fileStream = new FileStream(dbPath, FileMode.Create, FileAccess.Write, FileShare.None);
-        stream.CopyTo(fileStream);
+        const string imagePrefix = "CoffeeOrderingApp.Resource.ProductImages.";
+        var imagesDir = GetImagesDirectory();
+        foreach (var resourceName in assembly.GetManifestResourceNames())
+        {
+            if (!resourceName.StartsWith(imagePrefix, StringComparison.Ordinal))
+                continue;
+
+            string fileName = resourceName[imagePrefix.Length..];
+            string destImagePath = Path.Combine(imagesDir, fileName);
+            if (File.Exists(destImagePath))
+                continue;
+
+            using var imgStream = assembly.GetManifestResourceStream(resourceName);
+            if (imgStream == null)
+                continue;
+
+            using var outStream = new FileStream(destImagePath, FileMode.Create, FileAccess.Write, FileShare.None);
+            imgStream.CopyTo(outStream);
+        }
     }
 
     protected override void OnConfiguring(DbContextOptionsBuilder options)

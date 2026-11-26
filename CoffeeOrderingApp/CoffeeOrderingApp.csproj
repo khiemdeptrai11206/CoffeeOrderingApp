@@ -33,6 +33,12 @@
       <Compile Update="Views\ViewPages\Admin\DashboardPage.cs">
         <SubType>UserControl</SubType>
       </Compile>
+      <Compile Update="Views\ViewPages\Admin\CategoriesPage.cs">
+        <SubType>UserControl</SubType>
+      </Compile>
+      <Compile Update="Views\ViewPages\Admin\CategoryItemDialog.cs">
+        <SubType>Form</SubType>
+      </Compile>
       <Compile Update="Views\ViewPages\Admin\InventoryPage.cs">
         <SubType>UserControl</SubType>
       </Compile>

@@ -3,25 +3,26 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 using CoffeeOrderingApp.Utils;
+using CoffeeOrderingApp.Views.Admin;
 
 namespace CoffeeOrderingApp.Views.POS;
 
 public partial class MyOrderPage
 {
     private IContainer? components;
-    private Panel contentPanel = null!, activeOrderPanel = null!, separator = null!, searchPanel = null!;
+    private Panel contentPanel = null!, activeOrderPanel = null!, separator = null!, historyCard = null!;
     private TableLayoutPanel pageLayout = null!, activeOrderLayout = null!, orderHeader = null!;
-    private TableLayoutPanel orderSummary = null!, orderFooter = null!, actionsLayout = null!, filtersLayout = null!, activePickerLayout = null!;
+    private TableLayoutPanel orderSummary = null!, orderFooter = null!, actionsLayout = null!;
+    private TableLayoutPanel historyCardLayout = null!, filtersLayout = null!, activePickerLayout = null!;
     private Label titleLabel = null!, descriptionLabel = null!, statusLabel = null!;
     private Label activeOrderTitle = null!, activeOrderInfo = null!, activeOrderTotal = null!;
-    private Button moveTableButton = null!, checkoutButton = null!, filterButton = null!;
+    private Button moveTableButton = null!, checkoutButton = null!;
     private ComboBox periodComboBox = null!, activeOrderPicker = null!;
     private TextBox searchTextBox = null!;
     private DataGridView historyGrid = null!;
     private DataGridView activeItemsGrid = null!;
     private DataGridViewTextBoxColumn itemNameColumn = null!, itemTotalColumn = null!;
     private DataGridViewTextBoxColumn invoiceColumn = null!, dateColumn = null!, tableColumn = null!, totalColumn = null!, paymentColumn = null!;
-    private DataGridViewButtonColumn viewColumn = null!;
 
     protected override void Dispose(bool disposing)
     {
@@ -55,23 +56,17 @@ public partial class MyOrderPage
         actionsLayout = new TableLayoutPanel();
         moveTableButton = new Button();
         checkoutButton = new Button();
+        historyCard = new Panel();
+        historyCardLayout = new TableLayoutPanel();
         filtersLayout = new TableLayoutPanel();
         periodComboBox = new ComboBox();
-        searchPanel = new Panel();
         searchTextBox = new TextBox();
-        filterButton = new Button();
         historyGrid = new DataGridView();
         invoiceColumn = new DataGridViewTextBoxColumn();
         dateColumn = new DataGridViewTextBoxColumn();
         tableColumn = new DataGridViewTextBoxColumn();
         totalColumn = new DataGridViewTextBoxColumn();
         paymentColumn = new DataGridViewTextBoxColumn();
-        viewColumn = new DataGridViewButtonColumn();
-        DataGridViewCellStyle headerStyle = new DataGridViewCellStyle();
-        DataGridViewCellStyle bodyStyle = new DataGridViewCellStyle();
-        DataGridViewCellStyle invoiceStyle = new DataGridViewCellStyle();
-        DataGridViewCellStyle totalStyle = new DataGridViewCellStyle();
-        DataGridViewCellStyle viewStyle = new DataGridViewCellStyle();
         SuspendLayout();
         contentPanel.SuspendLayout();
         pageLayout.SuspendLayout();
@@ -82,8 +77,9 @@ public partial class MyOrderPage
         orderFooter.SuspendLayout();
         activePickerLayout.SuspendLayout();
         actionsLayout.SuspendLayout();
+        historyCard.SuspendLayout();
+        historyCardLayout.SuspendLayout();
         filtersLayout.SuspendLayout();
-        searchPanel.SuspendLayout();
         ((ISupportInitialize)historyGrid).BeginInit();
         ((ISupportInitialize)activeItemsGrid).BeginInit();
 
@@ -98,22 +94,20 @@ public partial class MyOrderPage
 
         pageLayout.Name = "pageLayout";
         pageLayout.Dock = DockStyle.Top;
-        pageLayout.MinimumSize = new Size(900, 734);
-        pageLayout.Size = new Size(1362, 734);
+        pageLayout.MinimumSize = new Size(900, 888);
+        pageLayout.Size = new Size(1362, 888);
         pageLayout.Margin = Padding.Empty;
         pageLayout.ColumnCount = 1;
-        pageLayout.RowCount = 5;
+        pageLayout.RowCount = 4;
         pageLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
         pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));
         pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
         pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 242F));
-        pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 76F));
-        pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 330F));
+        pageLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 560F));
         pageLayout.Controls.Add(titleLabel, 0, 0);
         pageLayout.Controls.Add(descriptionLabel, 0, 1);
         pageLayout.Controls.Add(activeOrderPanel, 0, 2);
-        pageLayout.Controls.Add(filtersLayout, 0, 3);
-        pageLayout.Controls.Add(historyGrid, 0, 4);
+        pageLayout.Controls.Add(historyCard, 0, 3);
 
         titleLabel.Name = "titleLabel";
         titleLabel.Text = "Đơn của tôi";
@@ -262,6 +256,7 @@ public partial class MyOrderPage
         moveTableButton.FlatAppearance.BorderColor = AppTheme.Colors.Border;
         moveTableButton.BackColor = AppTheme.Colors.SurfacePaper;
         moveTableButton.Font = AppTheme.Typography.SemiBold(10F);
+        moveTableButton.Cursor = Cursors.Hand;
         moveTableButton.UseVisualStyleBackColor = false;
         checkoutButton.Name = "checkoutButton";
         checkoutButton.Text = "Thanh toán";
@@ -272,81 +267,104 @@ public partial class MyOrderPage
         checkoutButton.BackColor = AppTheme.Colors.TealPrimary;
         checkoutButton.ForeColor = Color.White;
         checkoutButton.Font = AppTheme.Typography.SemiBold(10F);
+        checkoutButton.Cursor = Cursors.Hand;
         checkoutButton.UseVisualStyleBackColor = false;
 
-        filtersLayout.Dock = DockStyle.Fill;
-        filtersLayout.Margin = new Padding(0, 0, 0, AppTheme.Spacing.XLarge);
-        filtersLayout.ColumnCount = 3;
-        filtersLayout.RowCount = 1;
-        filtersLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 164F));
-        filtersLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        filtersLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 160F));
-        filtersLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        filtersLayout.Controls.Add(periodComboBox, 0, 0);
-        filtersLayout.Controls.Add(searchPanel, 1, 0);
-        filtersLayout.Controls.Add(filterButton, 2, 0);
-        periodComboBox.Name = "periodComboBox";
-        periodComboBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-        periodComboBox.Margin = new Padding(0, 0, AppTheme.Spacing.Medium, 0);
-        periodComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
-        periodComboBox.BackColor = AppTheme.Colors.SurfacePaper;
-        periodComboBox.ForeColor = AppTheme.Colors.TextPrimary;
-        searchPanel.Dock = DockStyle.Fill;
-        searchPanel.Margin = new Padding(0, 0, AppTheme.Spacing.Medium, 0);
-        searchPanel.Padding = new Padding(AppTheme.Spacing.Medium, AppTheme.Spacing.Medium, AppTheme.Spacing.Medium, 0);
-        searchPanel.BorderStyle = BorderStyle.FixedSingle;
-        searchPanel.BackColor = AppTheme.Colors.SurfacePaper;
-        searchPanel.Controls.Add(searchTextBox);
-        searchTextBox.Name = "searchTextBox";
-        searchTextBox.Dock = DockStyle.Top;
-        searchTextBox.BorderStyle = BorderStyle.None;
-        searchTextBox.BackColor = AppTheme.Colors.SurfacePaper;
-        searchTextBox.PlaceholderText = "Tìm mã hóa đơn, tên bàn...";
-        searchTextBox.KeyDown += SearchTextBox_KeyDown;
-        filterButton.Name = "filterButton";
-        filterButton.Text = "Lọc đơn hàng";
-        filterButton.Dock = DockStyle.Fill;
-        filterButton.Margin = Padding.Empty;
-        filterButton.FlatStyle = FlatStyle.Flat;
-        filterButton.FlatAppearance.BorderColor = AppTheme.Colors.Border;
-        filterButton.BackColor = AppTheme.Colors.SurfacePaper;
-        filterButton.Font = AppTheme.Typography.SemiBold(10F);
-        filterButton.UseVisualStyleBackColor = false;
-        filterButton.Click += FilterButton_Click;
+        // Thẻ trắng chứa Thanh tìm kiếm & lọc (giống Admin InvoicesPage / InventoryPage) + Bảng lịch sử
+        historyCard.Name = "historyCard";
+        historyCard.Dock = DockStyle.Fill;
+        historyCard.Margin = Padding.Empty;
+        historyCard.Padding = new Padding(20, 16, 20, 16);
+        historyCard.BackColor = Color.White;
+        historyCard.Controls.Add(historyCardLayout);
 
-        headerStyle.BackColor = AppTheme.Colors.PrimaryLight;
-        headerStyle.ForeColor = AppTheme.Colors.TextMuted;
-        headerStyle.Font = AppTheme.Typography.SemiBold(9F);
-        headerStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
-        headerStyle.Padding = new Padding(AppTheme.Spacing.Medium, 0, AppTheme.Spacing.Small, 0);
-        headerStyle.SelectionBackColor = AppTheme.Colors.PrimaryLight;
-        headerStyle.SelectionForeColor = AppTheme.Colors.TextMuted;
-        bodyStyle.BackColor = AppTheme.Colors.SurfacePaper;
-        bodyStyle.ForeColor = AppTheme.Colors.TextPrimary;
-        bodyStyle.Font = AppTheme.Typography.Regular(10F);
-        bodyStyle.Padding = new Padding(AppTheme.Spacing.Medium, 0, AppTheme.Spacing.Small, 0);
-        bodyStyle.SelectionBackColor = AppTheme.Colors.TealLightBg;
-        bodyStyle.SelectionForeColor = AppTheme.Colors.TextPrimary;
-        invoiceStyle.ForeColor = AppTheme.Colors.TealPrimary;
-        invoiceStyle.Font = AppTheme.Typography.SemiBold(10F);
-        totalStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-        totalStyle.Font = AppTheme.Typography.SemiBold(10F);
-        viewStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-        viewStyle.ForeColor = AppTheme.Colors.TealPrimary;
-        viewStyle.Padding = new Padding(AppTheme.Spacing.Medium, AppTheme.Spacing.Small, AppTheme.Spacing.Medium, AppTheme.Spacing.Small);
-        activeItemsGrid.DefaultCellStyle = bodyStyle;
+        historyCardLayout.Dock = DockStyle.Fill;
+        historyCardLayout.Margin = Padding.Empty;
+        historyCardLayout.ColumnCount = 1;
+        historyCardLayout.RowCount = 2;
+        historyCardLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        historyCardLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
+        historyCardLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        historyCardLayout.Controls.Add(filtersLayout, 0, 0);
+        historyCardLayout.Controls.Add(historyGrid, 0, 1);
+
+        filtersLayout.Dock = DockStyle.Fill;
+        filtersLayout.Margin = Padding.Empty;
+        filtersLayout.ColumnCount = 2;
+        filtersLayout.RowCount = 1;
+        filtersLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        filtersLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 210F));
+        filtersLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        filtersLayout.Controls.Add(searchTextBox, 0, 0);
+        filtersLayout.Controls.Add(periodComboBox, 1, 0);
+
+        searchTextBox.Name = "searchTextBox";
+        searchTextBox.PlaceholderText = "Tìm theo mã hóa đơn hoặc tên bàn...";
+        searchTextBox.Dock = DockStyle.Top;
+        searchTextBox.Margin = new Padding(0, 4, 12, 0);
+        searchTextBox.BorderStyle = BorderStyle.FixedSingle;
+        searchTextBox.BackColor = Color.White;
+        searchTextBox.Font = AppTheme.Typography.Regular(10F);
+
+        periodComboBox.Name = "periodComboBox";
+        periodComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+        periodComboBox.Dock = DockStyle.Top;
+        periodComboBox.Margin = new Padding(0, 4, 0, 0);
+        periodComboBox.BackColor = Color.White;
+        periodComboBox.ForeColor = AppTheme.Colors.TextPrimary;
+        periodComboBox.Font = AppTheme.Typography.Regular(10F);
+
+        var headerStyle = new DataGridViewCellStyle
+        {
+            BackColor = Color.FromArgb(246, 248, 247),
+            ForeColor = AppTheme.Colors.TextSecondary,
+            Font = AppTheme.Typography.SemiBoldFace(9.5F),
+            Padding = new Padding(10, 0, 10, 0),
+            SelectionBackColor = Color.FromArgb(246, 248, 247),
+            SelectionForeColor = AppTheme.Colors.TextSecondary
+        };
+        var bodyStyle = new DataGridViewCellStyle
+        {
+            BackColor = Color.White,
+            ForeColor = AppTheme.Colors.TextPrimary,
+            Font = AppTheme.Typography.Regular(10F),
+            Padding = new Padding(10, 0, 10, 0),
+            SelectionBackColor = AppTheme.Colors.TealLightBg,
+            SelectionForeColor = AppTheme.Colors.TextPrimary
+        };
+        var activeBodyStyle = new DataGridViewCellStyle(bodyStyle)
+        {
+            BackColor = AppTheme.Colors.SurfacePaper,
+            SelectionBackColor = AppTheme.Colors.SurfacePaper
+        };
+        var invoiceStyle = new DataGridViewCellStyle
+        {
+            ForeColor = AppTheme.Colors.TealPrimary,
+            SelectionForeColor = AppTheme.Colors.TealPrimary,
+            Font = AppTheme.Typography.SemiBoldFace(10F)
+        };
+        var totalStyle = new DataGridViewCellStyle
+        {
+            Alignment = DataGridViewContentAlignment.MiddleRight,
+            ForeColor = AppTheme.Colors.TealPrimary,
+            SelectionForeColor = AppTheme.Colors.TealPrimary,
+            Font = AppTheme.Typography.SemiBoldFace(10F)
+        };
+        var centerStyle = new DataGridViewCellStyle { Alignment = DataGridViewContentAlignment.MiddleCenter };
+
+        activeItemsGrid.DefaultCellStyle = activeBodyStyle;
         itemTotalColumn.DefaultCellStyle = totalStyle;
 
         historyGrid.Name = "historyGrid";
         historyGrid.Dock = DockStyle.Fill;
         historyGrid.Margin = Padding.Empty;
-        historyGrid.BackgroundColor = AppTheme.Colors.SurfacePaper;
-        historyGrid.BorderStyle = BorderStyle.FixedSingle;
-        historyGrid.GridColor = AppTheme.Colors.Border;
+        historyGrid.BackgroundColor = Color.White;
+        historyGrid.BorderStyle = BorderStyle.None;
+        historyGrid.GridColor = Color.FromArgb(237, 240, 238);
         historyGrid.EnableHeadersVisualStyles = false;
         historyGrid.ColumnHeadersDefaultCellStyle = headerStyle;
         historyGrid.DefaultCellStyle = bodyStyle;
-        historyGrid.ColumnHeadersHeight = 48;
+        historyGrid.ColumnHeadersHeight = 44;
         historyGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
         historyGrid.RowTemplate.Height = 52;
         historyGrid.RowHeadersVisible = false;
@@ -360,45 +378,43 @@ public partial class MyOrderPage
         historyGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
         historyGrid.MultiSelect = false;
         historyGrid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-        historyGrid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
+        historyGrid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
 
         invoiceColumn.Name = "invoiceColumn";
         invoiceColumn.HeaderText = "Mã hóa đơn";
-        invoiceColumn.FillWeight = 19F;
-        invoiceColumn.MinimumWidth = 130;
+        invoiceColumn.FillWeight = 20F;
+        invoiceColumn.MinimumWidth = 120;
         invoiceColumn.DefaultCellStyle = invoiceStyle;
         invoiceColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
+
         dateColumn.Name = "dateColumn";
         dateColumn.HeaderText = "Ngày & giờ";
-        dateColumn.FillWeight = 26F;
-        dateColumn.MinimumWidth = 190;
+        dateColumn.FillWeight = 25F;
+        dateColumn.MinimumWidth = 160;
         dateColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
+
         tableColumn.Name = "tableColumn";
         tableColumn.HeaderText = "Bàn";
-        tableColumn.FillWeight = 9F;
-        tableColumn.MinimumWidth = 65;
+        tableColumn.FillWeight = 20F;
+        tableColumn.MinimumWidth = 100;
         tableColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
+
         totalColumn.Name = "totalColumn";
         totalColumn.HeaderText = "Tổng tiền";
-        totalColumn.FillWeight = 17F;
-        totalColumn.MinimumWidth = 120;
+        totalColumn.FillWeight = 18F;
+        totalColumn.MinimumWidth = 115;
         totalColumn.DefaultCellStyle = totalStyle;
         totalColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
+
         paymentColumn.Name = "paymentColumn";
         paymentColumn.HeaderText = "Thanh toán";
-        paymentColumn.FillWeight = 22F;
-        paymentColumn.MinimumWidth = 150;
+        paymentColumn.FillWeight = 17F;
+        paymentColumn.MinimumWidth = 120;
+        paymentColumn.DefaultCellStyle = centerStyle;
         paymentColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
-        viewColumn.Name = "viewColumn";
-        viewColumn.HeaderText = "";
-        viewColumn.Text = "Xem";
-        viewColumn.UseColumnTextForButtonValue = true;
-        viewColumn.FlatStyle = FlatStyle.Flat;
-        viewColumn.FillWeight = 7F;
-        viewColumn.MinimumWidth = 80;
-        viewColumn.DefaultCellStyle = viewStyle;
-        viewColumn.SortMode = DataGridViewColumnSortMode.NotSortable;
-        historyGrid.Columns.AddRange(invoiceColumn, dateColumn, tableColumn, totalColumn, paymentColumn, viewColumn);
+
+        historyGrid.Columns.AddRange(invoiceColumn, dateColumn, tableColumn, totalColumn, paymentColumn);
+        AdminLayoutStyle.AlignGridHeaders(historyGrid);
 
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
@@ -410,9 +426,10 @@ public partial class MyOrderPage
         Controls.Add(contentPanel);
         ((ISupportInitialize)historyGrid).EndInit();
         ((ISupportInitialize)activeItemsGrid).EndInit();
-        searchPanel.ResumeLayout(false);
-        searchPanel.PerformLayout();
         filtersLayout.ResumeLayout(false);
+        filtersLayout.PerformLayout();
+        historyCardLayout.ResumeLayout(false);
+        historyCard.ResumeLayout(false);
         actionsLayout.ResumeLayout(false);
         activePickerLayout.ResumeLayout(false);
         orderFooter.ResumeLayout(false);

@@ -23,7 +23,6 @@ public sealed class MergeTablesPresenter : IDisposable
         _view = view ?? throw new ArgumentNullException(nameof(view));
         _service = service ?? throw new ArgumentNullException(nameof(service));
         _view.LoadRequested += OnLoadRequested;
-        _view.RefreshRequested += OnLoadRequested;
         _view.SelectionChanged += OnSelectionChanged;
         _view.MergeRequested += OnMergeRequested;
         _view.ViewClosed += OnViewClosed;
@@ -70,7 +69,7 @@ public sealed class MergeTablesPresenter : IDisposable
             if (!_disposed)
             {
                 ClearData();
-                _view.ShowLoadError("Không tải được danh sách bàn. Vui lòng kiểm tra database rồi nhấn Làm mới.");
+                _view.ShowLoadError("Không tải được danh sách bàn. Vui lòng kiểm tra kết nối cơ sở dữ liệu.");
             }
         }
         finally
@@ -161,7 +160,6 @@ public sealed class MergeTablesPresenter : IDisposable
         if (_disposed) return;
         _disposed = true;
         _view.LoadRequested -= OnLoadRequested;
-        _view.RefreshRequested -= OnLoadRequested;
         _view.SelectionChanged -= OnSelectionChanged;
         _view.MergeRequested -= OnMergeRequested;
         _view.ViewClosed -= OnViewClosed;

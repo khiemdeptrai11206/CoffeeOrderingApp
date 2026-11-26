@@ -32,6 +32,7 @@ public partial class OpenTablePage : UserControl, IOpenTableView
         _lblTableName.Text = $"Bàn {table.Name}";
         _lblSub.Text = $"Bàn {table.Name} · Mời anh/chị chọn số người";
         SetGuestCount(table.GuestCount > 0 ? table.GuestCount : 2);
+        _txtNote.Text = table.Note ?? string.Empty;
     }
 
     public void SetGuestCount(int count)

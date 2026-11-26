@@ -24,7 +24,6 @@ public partial class TransferTablePage : UserControl, ITransferTableView
 
     public event EventHandler? BackRequested;
     public event EventHandler? LoadRequested;
-    public event EventHandler? RefreshRequested;
     public event EventHandler? SelectionChanged;
     public event EventHandler? ConfirmRequested;
     public event EventHandler? ViewClosed;
@@ -358,10 +357,8 @@ public partial class TransferTablePage : UserControl, ITransferTableView
             };
             tab.FlatAppearance.BorderSize = 0;
             tab.FlatAppearance.CheckedBackColor = AppTheme.Colors.TealPrimary;
-            tab.FlatAppearance.MouseOverBackColor = AppTheme.Colors.TabTrack;
-            tab.FlatAppearance.MouseDownBackColor = AppTheme.Colors.TabTrack;
             tab.Checked = floors[i].Id == _currentFloorId;
-            tab.ForeColor = tab.Checked ? Color.White : AppTheme.Colors.InkBorder;
+            ApplyFloorTabStyle(tab);
             tab.CheckedChanged += FloorTab_CheckedChanged;
             floorTabs.Controls.Add(tab);
         }
@@ -370,10 +367,21 @@ public partial class TransferTablePage : UserControl, ITransferTableView
         floorTabs.ResumeLayout(true);
     }
 
+    private static void ApplyFloorTabStyle(RadioButton tab)
+    {
+        Color bg = tab.Checked ? AppTheme.Colors.TealPrimary : AppTheme.Colors.TabTrack;
+        tab.BackColor = bg;
+        tab.ForeColor = tab.Checked ? Color.White : AppTheme.Colors.InkBorder;
+        tab.FlatAppearance.CheckedBackColor = AppTheme.Colors.TealPrimary;
+        tab.FlatAppearance.MouseOverBackColor = bg;
+        tab.FlatAppearance.MouseDownBackColor = bg;
+        tab.Cursor = Cursors.Hand;
+    }
+
     private void FloorTab_CheckedChanged(object? sender, EventArgs e)
     {
         if (sender is not RadioButton tab) return;
-        tab.ForeColor = tab.Checked ? Color.White : AppTheme.Colors.InkBorder;
+        ApplyFloorTabStyle(tab);
         if (!tab.Checked || _bindingSelections) return;
         _currentFloorId = (int)tab.Tag!;
         ApplyFloorFilter(selectFirstInFloor: true);
@@ -456,9 +464,8 @@ public partial class TransferTablePage : UserControl, ITransferTableView
     public void SetLoading(bool loading)
     {
         _loading = loading;
-        sourceTablesFlow.Enabled = tableChoices.Enabled = floorTabs.Enabled = refreshButton.Enabled = !loading;
+        sourceTablesFlow.Enabled = tableChoices.Enabled = floorTabs.Enabled = !loading;
         UpdateConfirmButton();
-        refreshButton.Text = loading ? "Đang tải…" : "Làm mới";
     }
 
     public void ShowStatus(string message)
@@ -478,8 +485,6 @@ public partial class TransferTablePage : UserControl, ITransferTableView
             isError ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
 
     private void ConfirmButton_Click(object? sender, EventArgs e) => ConfirmRequested?.Invoke(this, EventArgs.Empty);
-
-    private void RefreshButton_Click(object? sender, EventArgs e) => RefreshRequested?.Invoke(this, EventArgs.Empty);
 
     private void BackButton_Click(object? sender, EventArgs e)
     {

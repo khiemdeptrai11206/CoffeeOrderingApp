@@ -8,7 +8,6 @@ public interface IMergeTablesView
     int GuestCount { get; }
     string? Note { get; }
     event EventHandler? LoadRequested;
-    event EventHandler? RefreshRequested;
     event EventHandler? SelectionChanged;
     event EventHandler? MergeRequested;
     event EventHandler? ViewClosed;

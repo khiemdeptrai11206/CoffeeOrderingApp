@@ -44,13 +44,12 @@ public class ConfirmOrderPresenter
     {
         string tableName = !string.IsNullOrWhiteSpace(_table.Name) ? _table.Name : "B01";
         int guestCount = _table.GuestCount > 0 ? _table.GuestCount : (_table.Capacity > 0 ? _table.Capacity : 2);
-        string staffName = UserSession.CurrentUser?.Name ?? "Khách hàng";
         string timeText = DateTime.Now.ToString("HH:mm");
 
         int totalItemCount = _cartItems.Sum(i => i.Quantity);
         decimal grandTotal = _cartItems.Sum(i => i.TotalPrice);
 
-        _view.SetOrderSummary(tableName, guestCount, staffName, timeText, totalItemCount, grandTotal);
+        _view.SetOrderSummary(tableName, guestCount, timeText, totalItemCount, grandTotal);
         _view.DisplayOrderItems(_cartItems, _note);
     }
 

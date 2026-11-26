@@ -94,38 +94,16 @@ public partial class LoginPage : AuthPageBase, ILoginView
 
         _loginButton.Location = new Point(0, y);
         ContentPanel.Controls.Add(_loginButton);
+        AcceptButton = _loginButton;
         y = _loginButton.Bottom + 24;
 
-        var registerLabel = new Label
-        {
-            Text = "Chưa có tài khoản?",
-            Font = AppTheme.Typography.Regular(9),
-            ForeColor = AppTheme.Colors.TextSecondary,
-            AutoSize = true
-        };
+        int footerBottom = AddCenteredPromptLink(
+            y,
+            "Chưa có tài khoản?",
+            "Đăng ký ngay",
+            (s, e) => RegisterClicked?.Invoke(this, EventArgs.Empty));
 
-        var registerLink = new LinkLabel
-        {
-            Text = "Đăng ký ngay",
-            Font = AppTheme.Typography.SemiBold(9),
-            LinkColor = AppTheme.Colors.Primary,
-            ActiveLinkColor = AppTheme.Colors.PrimaryDark,
-            AutoSize = true
-        };
-        registerLink.Click += (s, e) => RegisterClicked?.Invoke(this, EventArgs.Empty);
-
-        ContentPanel.Controls.Add(registerLabel);
-        ContentPanel.Controls.Add(registerLink);
-
-        int registerRowWidth = registerLabel.Width + 6 + registerLink.Width;
-        int registerX = (ContentPanel.Width - registerRowWidth) / 2;
-        registerLabel.Location = new Point(registerX, y);
-        registerLink.Location = new Point(
-            registerLabel.Right + 6,
-            y + (registerLabel.Height - registerLink.Height) / 2
-        );
-
-        ContentPanel.Size = new Size(AppTheme.Sizes.ContentWidth, registerLabel.Bottom + 16);
+        ContentPanel.Size = new Size(AppTheme.Sizes.ContentWidth, footerBottom + 16);
         CenterContent();
     }
 

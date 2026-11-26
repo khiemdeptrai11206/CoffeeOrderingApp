@@ -1,3 +1,4 @@
+using AppQuanLyQuanCaPhe.Data;
 using CoffeeOrderingApp.Models.DTO;
 using CoffeeOrderingApp.Utils;
 using CoffeeOrderingApp.Views.POS;
@@ -16,8 +17,7 @@ public sealed class InventoryItemDialog : Form
     private readonly Button _chooseImageBtn;
     private readonly Label _imageStatusLabel;
     private readonly InventoryItemDto? _existing;
-    private string? _imageValue;
-    private string? _selectedFileLabel;
+    private string? _selectedSourcePath;
     private Image? _previewImage;
 
     public InventorySaveRequestDto? ResultRequest { get; private set; }
@@ -27,7 +27,6 @@ public sealed class InventoryItemDialog : Form
         InventoryItemDto? existing = null)
     {
         _existing = existing;
-        _imageValue = existing?.Image;
         bool isEdit = existing != null;
 
         Text = isEdit ? "Sửa mặt hàng" : "Thêm mặt hàng mới";
@@ -235,17 +234,15 @@ public sealed class InventoryItemDialog : Form
             _imageStatusLabel.ForeColor = AppTheme.Colors.TextMuted;
             _imageStatusLabel.Text = "Topping không sử dụng ảnh minh họa";
         }
-        else if (_selectedFileLabel != null)
+        else if (_selectedSourcePath != null)
         {
             _imageStatusLabel.ForeColor = AppTheme.Colors.TealPrimary;
-            _imageStatusLabel.Text = _selectedFileLabel;
+            _imageStatusLabel.Text = Path.GetFileName(_selectedSourcePath);
         }
         else if (!string.IsNullOrWhiteSpace(_existing?.Image))
         {
             _imageStatusLabel.ForeColor = AppTheme.Colors.TextMuted;
-            _imageStatusLabel.Text = _existing!.Image.EndsWith(".png", StringComparison.OrdinalIgnoreCase)
-                ? _existing.Image
-                : "Đã có ảnh tải lên";
+            _imageStatusLabel.Text = _existing!.Image;
         }
         else
         {
@@ -267,17 +264,20 @@ public sealed class InventoryItemDialog : Form
         if (dialog.ShowDialog(this) != DialogResult.OK)
             return;
 
+        if (!string.Equals(Path.GetExtension(dialog.FileName), ".png", StringComparison.OrdinalIgnoreCase))
+        {
+            MessageBox.Show(this, "Vui lòng chọn tệp định dạng .png.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
         try
         {
-            byte[] bytes = File.ReadAllBytes(dialog.FileName);
-            using var ms = new MemoryStream(bytes);
-            using var temp = Image.FromStream(ms);
+            using var temp = Image.FromFile(dialog.FileName);
             SetPreviewImage(new Bitmap(temp));
 
-            _imageValue = Convert.ToBase64String(bytes);
-            _selectedFileLabel = Path.GetFileName(dialog.FileName);
+            _selectedSourcePath = dialog.FileName;
             _imageStatusLabel.ForeColor = AppTheme.Colors.TealPrimary;
-            _imageStatusLabel.Text = _selectedFileLabel;
+            _imageStatusLabel.Text = Path.GetFileName(dialog.FileName);
         }
         catch
         {
@@ -316,6 +316,24 @@ public sealed class InventoryItemDialog : Form
         }
 
         bool isTopping = group.Id.Value == ToppingCategoryId;
+        string? savedImageName = isTopping ? null : _existing?.Image;
+
+        if (!isTopping && !string.IsNullOrWhiteSpace(_selectedSourcePath))
+        {
+            try
+            {
+                string newFileName = $"sp_{DateTime.Now:yyyyMMddHHmmss}_{Guid.NewGuid().ToString("N")[..6]}.png";
+                string destPath = Path.Combine(AppDbContext.GetImagesDirectory(), newFileName);
+                File.Copy(_selectedSourcePath, destPath, overwrite: true);
+                savedImageName = newFileName;
+            }
+            catch
+            {
+                MessageBox.Show(this, "Không thể lưu tệp ảnh đã chọn. Vui lòng thử lại.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+        }
+
         ResultRequest = new InventorySaveRequestDto(
             _existing?.EntityId,
             isTopping,
@@ -326,7 +344,7 @@ public sealed class InventoryItemDialog : Form
             _salePriceInput.Value,
             _existing?.IsAvailable ?? true,
             _existing?.Description,
-            isTopping ? null : _imageValue);
+            savedImageName);
 
         DialogResult = DialogResult.OK;
         Close();

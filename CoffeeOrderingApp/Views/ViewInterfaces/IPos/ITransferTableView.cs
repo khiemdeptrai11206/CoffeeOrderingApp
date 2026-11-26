@@ -7,7 +7,6 @@ public interface ITransferTableView
     int? SelectedSourceTableId { get; }
     int? SelectedDestinationTableId { get; }
     event EventHandler? LoadRequested;
-    event EventHandler? RefreshRequested;
     event EventHandler? SelectionChanged;
     event EventHandler? ConfirmRequested;
     event EventHandler? ViewClosed;

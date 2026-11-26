@@ -74,18 +74,40 @@ public partial class ForgotPassWordPage : AuthPageBase, IForgotPasswordView
         else if (step == 2) BuildCode(ref y);
         else BuildPassword(ref y);
 
-        var back = new LinkLabel
+        if (step > 1)
         {
-            Text = step == 1 ? "← Quay lại đăng nhập" : "← Quay lại bước trước",
-            LinkColor = AppTheme.Colors.Primary,
-            AutoSize = true,
-            Font = AppTheme.Typography.Regular(10),
-            Location = new Point(0, y + 10)
-        };
-        back.LinkClicked += (_, _) => { if (_step == 1) RequestBackToHost(); else ShowStep(_step - 1); };
-        ContentPanel.Controls.Add(back);
+            var prevStepLink = new LinkLabel
+            {
+                Text = "← Quay lại bước trước",
+                LinkColor = AppTheme.Colors.Primary,
+                ActiveLinkColor = AppTheme.Colors.PrimaryDark,
+                AutoSize = true,
+                Font = AppTheme.Typography.Regular(9.5F),
+                Location = new Point(0, y + 6)
+            };
+            prevStepLink.LinkClicked += (_, _) => ShowStep(_step - 1);
+            ContentPanel.Controls.Add(prevStepLink);
+            y = prevStepLink.Bottom + 12;
+        }
 
-        ContentPanel.Size = new Size(AppTheme.Sizes.ContentWidth, back.Bottom + 16);
+        var backToLoginBtn = new Button
+        {
+            Text = "← QUAY LẠI ĐĂNG NHẬP",
+            Size = new Size(ContentPanel.Width, 46),
+            Location = new Point(0, y + 4),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = Color.White,
+            ForeColor = AppTheme.Colors.TextPrimary,
+            Font = AppTheme.Typography.SemiBold(9.5F),
+            Cursor = Cursors.Hand,
+            UseVisualStyleBackColor = false
+        };
+        backToLoginBtn.FlatAppearance.BorderColor = AppTheme.Colors.Border;
+        backToLoginBtn.FlatAppearance.BorderSize = 1;
+        backToLoginBtn.Click += (_, _) => RequestBackToHost();
+        ContentPanel.Controls.Add(backToLoginBtn);
+
+        ContentPanel.Size = new Size(AppTheme.Sizes.ContentWidth, backToLoginBtn.Bottom + 16);
         CenterContent();
     }
 
@@ -142,9 +164,10 @@ public partial class ForgotPassWordPage : AuthPageBase, IForgotPasswordView
             Font = AppTheme.Typography.Regular(9),
             ForeColor = AppTheme.Colors.TextSecondary,
             AutoSize = true,
-            Location = new Point(0, y + 10)
+            Location = new Point(0, y + 6)
         };
         ContentPanel.Controls.Add(note);
+        y = note.Bottom + 10;
     }
 
     private void BuildCode(ref int y)

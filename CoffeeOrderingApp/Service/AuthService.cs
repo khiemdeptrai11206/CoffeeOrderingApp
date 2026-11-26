@@ -14,7 +14,7 @@ public class AuthService
         var user = db.Users.FirstOrDefault(u => u.Phone == phone);
         if (user == null)
         {
-            return (false, "Số điện thoại chưa được đăng ký trong hệ thống", null);
+            return (false, "Tài khoản hoặc mật khẩu không chính xác", null);
         }
 
         if (user.Status == Enum.UserStatus.Banned)
@@ -30,7 +30,7 @@ public class AuthService
         bool isPasswordValid = BCrypt.Net.BCrypt.Verify(password, user.PasswordHash);
         if (!isPasswordValid)
         {
-            return (false, "Mật khẩu không chính xác", null);
+            return (false, "Tài khoản hoặc mật khẩu không chính xác", null);
         }
 
         return (true, "Đăng nhập thành công!", user);

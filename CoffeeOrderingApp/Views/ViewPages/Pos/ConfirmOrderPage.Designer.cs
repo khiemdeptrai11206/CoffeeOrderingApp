@@ -17,11 +17,10 @@ partial class ConfirmOrderPage
     private Button _btnSaveAndSend = null!;
     private FlowLayoutPanel _flpItems = null!;
 
-    // Cac nhan hien thi du lieu dong
+    // Các nhãn hiển thị dữ liệu động
     private Label _lblItemCount = null!;
     private Label _lblTableValue = null!;
     private Label _lblGuestValue = null!;
-    private Label _lblStaffValue = null!;
     private Label _lblTimeValue = null!;
     private Label _lblTotalValue = null!;
 
@@ -144,7 +143,7 @@ partial class ConfirmOrderPage
 
         var lblTitle = new Label
         {
-            Text = "Xac nhan don hang",
+            Text = "Xác nhận đơn hàng",
             Font = AppTheme.Typography.Display(24F),
             ForeColor = InkBorder,
             BackColor = Color.Transparent,
@@ -154,7 +153,7 @@ partial class ConfirmOrderPage
 
         var lblSub = new Label
         {
-            Text = "Kiem tra lai truoc khi gui mon",
+            Text = "Kiểm tra lại trước khi gửi món",
             Font = AppTheme.Typography.Regular(9.5F),
             ForeColor = TextMuted,
             BackColor = Color.Transparent,
@@ -198,7 +197,7 @@ partial class ConfirmOrderPage
 
         var lblHeader = new Label
         {
-            Text = "Chi tiet mon",
+            Text = "Chi tiết món",
             Font = AppTheme.Typography.Display(15F),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
@@ -208,7 +207,7 @@ partial class ConfirmOrderPage
 
         _lblItemCount = new Label
         {
-            Text = "0 mon",
+            Text = "0 món",
             Font = AppTheme.Typography.Regular(10F),
             ForeColor = TextMuted,
             BackColor = SurfacePaper,
@@ -394,7 +393,7 @@ partial class ConfirmOrderPage
         {
             Dock = DockStyle.Fill,
             ColumnCount = 1,
-            RowCount = 10,
+            RowCount = 8,
             BackColor = SurfacePaper,
             Margin = Padding.Empty,
             Padding = Padding.Empty
@@ -404,13 +403,10 @@ partial class ConfirmOrderPage
         tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
         tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
         tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
-        tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
         tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
         tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 62F));
         tbl.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 62F));
-        tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 12F));
-        tbl.RowStyles.Add(new RowStyle(SizeType.Absolute, 54F));
 
         var pnlHeader = new Panel
         {
@@ -420,7 +416,7 @@ partial class ConfirmOrderPage
         };
         var lblHeader = new Label
         {
-            Text = "Tom tat don",
+            Text = "Tóm tắt đơn",
             Font = AppTheme.Typography.Display(15F),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
@@ -430,10 +426,9 @@ partial class ConfirmOrderPage
         pnlHeader.Controls.Add(lblHeader);
         tbl.Controls.Add(pnlHeader, 0, 0);
 
-        _lblTableValue = AddSummaryRow(tbl, "Ban phuc vu", 1);
-        _lblGuestValue = AddSummaryRow(tbl, "So khach", 2);
-        _lblStaffValue = AddSummaryRow(tbl, "Nhan vien", 3);
-        _lblTimeValue = AddSummaryRow(tbl, "Thoi gian", 4);
+        _lblTableValue = AddSummaryRow(tbl, "Bàn phục vụ", 1);
+        _lblGuestValue = AddSummaryRow(tbl, "Số khách", 2);
+        _lblTimeValue = AddSummaryRow(tbl, "Thời gian", 3);
 
         var pnlDivider = new Panel
         {
@@ -448,7 +443,7 @@ partial class ConfirmOrderPage
             Height = 1,
             BackColor = Border
         });
-        tbl.Controls.Add(pnlDivider, 0, 5);
+        tbl.Controls.Add(pnlDivider, 0, 4);
 
         var pnlTotal = new TableLayoutPanel
         {
@@ -463,7 +458,7 @@ partial class ConfirmOrderPage
         pnlTotal.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         var lblTotalLabel = new Label
         {
-            Text = "Tong cong",
+            Text = "Tổng cộng",
             Font = AppTheme.Typography.Regular(11.5F),
             ForeColor = InkBorder,
             BackColor = SurfacePaper,
@@ -473,7 +468,7 @@ partial class ConfirmOrderPage
         };
         _lblTotalValue = new Label
         {
-            Text = "0d",
+            Text = "0đ",
             Font = AppTheme.Typography.SemiBold(19F),
             ForeColor = TealPrimary,
             BackColor = SurfacePaper,
@@ -484,11 +479,11 @@ partial class ConfirmOrderPage
         };
         pnlTotal.Controls.Add(lblTotalLabel, 0, 0);
         pnlTotal.Controls.Add(_lblTotalValue, 1, 0);
-        tbl.Controls.Add(pnlTotal, 0, 6);
+        tbl.Controls.Add(pnlTotal, 0, 5);
 
         _btnSaveAndSend = new Button
         {
-            Text = "\u2713   Luu va gui pha che",
+            Text = "\u2713   Lưu và gửi pha chế",
             Font = AppTheme.Typography.SemiBold(10.5F),
             ForeColor = Surface,
             BackColor = TealPrimary,
@@ -502,7 +497,7 @@ partial class ConfirmOrderPage
         _btnSaveAndSend.FlatAppearance.BorderSize = 2;
         _btnSaveAndSend.FlatAppearance.MouseOverBackColor = TealHover;
         _btnSaveAndSend.FlatAppearance.MouseDownBackColor = TealPressed;
-        tbl.Controls.Add(_btnSaveAndSend, 0, 8);
+        tbl.Controls.Add(_btnSaveAndSend, 0, 7);
 
         card.Controls.Add(tbl);
     }

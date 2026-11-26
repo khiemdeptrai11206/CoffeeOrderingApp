@@ -27,6 +27,8 @@ public partial class TablesPage : UserControl, ITablesView
         btnFloor1.CheckedChanged += OnFloorChecked;
         btnFloor2.CheckedChanged += OnFloorChecked;
         btnFloor3.CheckedChanged += OnFloorChecked;
+
+        UpdateFloorButtonsStyle();
     }
 
     private void ApplyFonts()
@@ -51,7 +53,13 @@ public partial class TablesPage : UserControl, ITablesView
     {
         foreach (var b in new[] { btnFloor1, btnFloor2, btnFloor3 })
         {
+            Color bg = b.Checked ? AppTheme.Colors.TealPrimary : AppTheme.Colors.TabTrack;
+            b.BackColor = bg;
             b.ForeColor = b.Checked ? Color.White : AppTheme.Colors.InkBorder;
+            b.FlatAppearance.CheckedBackColor = AppTheme.Colors.TealPrimary;
+            b.FlatAppearance.MouseOverBackColor = bg;
+            b.FlatAppearance.MouseDownBackColor = bg;
+            b.Cursor = Cursors.Hand;
         }
     }
 
