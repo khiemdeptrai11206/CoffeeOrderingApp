@@ -1,7 +1,5 @@
 namespace CoffeeOrderingApp.Models.DTO;
 
-public enum DashboardPeriod { Day, Month, Year }
-
 public sealed record DashboardProductDto(int ProductId, string Name, int Quantity, decimal Revenue);
 
 public sealed record DailyRevenueItemDto(DateTime Date, int OrderCount, decimal Revenue);
@@ -22,8 +20,6 @@ public sealed record ReportItemRowDto(
     decimal Profit);
 
 public sealed record SalesReportDto(
-    DateTime StartDate,
-    DateTime EndDate,
     decimal TotalRevenue,
     int OrderCount,
     decimal EstimatedProfit,

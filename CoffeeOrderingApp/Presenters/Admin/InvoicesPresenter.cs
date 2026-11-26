@@ -35,7 +35,7 @@ public sealed class InvoicesPresenter : IDisposable
         {
             System.Diagnostics.Trace.TraceError("Invoices load failed: {0}", ex);
             if (!_disposed)
-                _view.ShowLoadError("Không thể tải danh sách hóa đơn. Nhấn Làm mới để thử lại.");
+                _view.ShowLoadError("Không thể tải danh sách hóa đơn.");
         }
         finally
         {

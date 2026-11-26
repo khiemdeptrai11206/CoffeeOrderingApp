@@ -120,7 +120,6 @@ public partial class InventoryPage : UserControl, IInventoryView
     private void SetLoading(bool loading)
     {
         _loading = loading;
-        refreshButton.Enabled = !loading;
         addButton.Enabled = !loading;
         searchTextBox.Enabled = !loading;
         categoryComboBox.Enabled = !loading;
@@ -173,11 +172,6 @@ public partial class InventoryPage : UserControl, IInventoryView
     }
 
     private void Filters_Changed(object? sender, EventArgs e) => ApplyFilters();
-
-    private void RefreshButton_Click(object? sender, EventArgs e)
-    {
-        if (!_loading) LoadRequested?.Invoke(this, e);
-    }
 
     private void NotifyViewClosed(object? sender, EventArgs e)
     {

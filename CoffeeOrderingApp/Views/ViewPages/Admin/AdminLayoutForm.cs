@@ -59,7 +59,7 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
         if (_isLoggingOut || _viewClosed) return;
         NavigateTo(dashboardPage);
         adminNavigation.Section = AdminSection.Overview;
-        dashboardPage.EnsureLoaded();
+        dashboardPage.Reload();
     }
 
     private void ShowInventoryPage()
@@ -67,7 +67,7 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
         if (_isLoggingOut || _viewClosed) return;
         NavigateTo(inventoryPage);
         adminNavigation.Section = AdminSection.Inventory;
-        inventoryPage.EnsureLoaded();
+        inventoryPage.Reload();
     }
 
     private void ShowInvoicesPage()
@@ -75,7 +75,7 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
         if (_isLoggingOut || _viewClosed) return;
         NavigateTo(invoicesPage);
         adminNavigation.Section = AdminSection.Invoices;
-        invoicesPage.EnsureLoaded();
+        invoicesPage.Reload();
     }
 
     private void ShowReportsPage()
@@ -83,7 +83,7 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
         if (_isLoggingOut || _viewClosed) return;
         NavigateTo(reportsPage);
         adminNavigation.Section = AdminSection.Reports;
-        reportsPage.EnsureLoaded();
+        reportsPage.Reload();
     }
 
     private void ShowUserStatsPage()
@@ -91,7 +91,7 @@ public partial class AdminLayoutForm : Form, IAdminLayoutView
         if (_isLoggingOut || _viewClosed) return;
         NavigateTo(userStatsPage);
         adminNavigation.Section = AdminSection.Users;
-        userStatsPage.EnsureLoaded();
+        userStatsPage.Reload();
     }
 
     private void NavigateTo(UserControl page)

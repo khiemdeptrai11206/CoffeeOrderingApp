@@ -118,12 +118,13 @@ partial class AdminAccountBar
         userArea.Controls.Add(userText, 1, 0);
         userArea.Controls.Add(logoutButton, 2, 0);
 
-        // Khung nội dung Padding(28, 0, 16, 0) giống hệt TopNavBar
+        // Khung nội dung: Padding phải 28 = Padding phải của các trang (AdminLayoutStyle.PagePadding)
+        // để nút Đăng xuất thẳng mép phải với các card bên dưới
         contentLayout.Dock = DockStyle.Fill;
         contentLayout.ColumnCount = 2;
         contentLayout.RowCount = 1;
         contentLayout.Margin = Padding.Empty;
-        contentLayout.Padding = new Padding(28, 0, 16, 0);
+        contentLayout.Padding = new Padding(28, 0, 28, 0);
         contentLayout.BackColor = Color.Transparent;
         contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
         contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));

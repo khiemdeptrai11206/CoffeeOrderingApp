@@ -280,7 +280,7 @@ public class DbSeeder
 
         foreach (var product in products)
         {
-            if (imageMap.TryGetValue(product.Name, out var imageName) && product.Image != imageName)
+            if (string.IsNullOrWhiteSpace(product.Image) && imageMap.TryGetValue(product.Name, out var imageName))
             {
                 product.Image = imageName;
                 changed = true;

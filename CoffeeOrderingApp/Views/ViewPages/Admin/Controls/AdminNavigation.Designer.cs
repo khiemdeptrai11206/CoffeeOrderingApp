@@ -8,7 +8,7 @@ partial class AdminNavigation
 {
     private IContainer? components;
     private TableLayoutPanel brandLayout = null!, navigationLayout = null!;
-    private Label coffeeMark = null!, appName = null!, caption = null!, supportLabel = null!;
+    private Label coffeeMark = null!, appName = null!, caption = null!;
     private Button overviewButton = null!, inventoryButton = null!, invoicesButton = null!, reportsButton = null!, usersButton = null!;
 
     protected override void Dispose(bool disposing)
@@ -21,7 +21,7 @@ partial class AdminNavigation
     {
         components = new Container();
         brandLayout = new TableLayoutPanel(); navigationLayout = new TableLayoutPanel();
-        coffeeMark = new Label(); appName = new Label(); caption = new Label(); supportLabel = new Label();
+        coffeeMark = new Label(); appName = new Label(); caption = new Label();
         invoicesButton = new Button(); reportsButton = new Button(); usersButton = new Button();
         overviewButton = new Button(); inventoryButton = new Button();
         SuspendLayout(); brandLayout.SuspendLayout(); navigationLayout.SuspendLayout();
@@ -36,12 +36,12 @@ partial class AdminNavigation
         brandLayout.Controls.Add(caption, 0, 2);
         coffeeMark.Text = "☕"; coffeeMark.Dock = DockStyle.Fill; coffeeMark.Margin = Padding.Empty;
         coffeeMark.Font = new Font("Segoe UI Symbol", 21F); coffeeMark.ForeColor = Color.White;
-        coffeeMark.Padding = new Padding(10, 0, 0, 0);
+        coffeeMark.Padding = new Padding(12, 0, 0, 0);
         appName.Text = "CoffeeOrderingApp"; appName.Dock = DockStyle.Fill; appName.Margin = Padding.Empty;
         appName.Font = AppTheme.Typography.SemiBoldFace(12F); appName.ForeColor = Color.White;
-        appName.Padding = new Padding(10, 0, 0, 0); appName.TextAlign = ContentAlignment.MiddleLeft;
+        appName.Padding = new Padding(12, 0, 0, 0); appName.TextAlign = ContentAlignment.MiddleLeft;
         caption.Text = "CAFE POS"; caption.Dock = DockStyle.Fill; caption.Margin = Padding.Empty;
-        caption.Padding = new Padding(10, 2, 0, 0); caption.ForeColor = Color.FromArgb(170, 201, 191);
+        caption.Padding = new Padding(12, 2, 0, 0); caption.ForeColor = Color.FromArgb(170, 201, 191);
         caption.Font = AppTheme.Typography.Regular(8.5F);
 
         navigationLayout.Dock = DockStyle.Top; navigationLayout.Height = 270;
@@ -103,15 +103,10 @@ partial class AdminNavigation
         usersButton.Font = AppTheme.Typography.SemiBoldFace(10F); usersButton.Cursor = Cursors.Hand;
         usersButton.Click += UsersButton_Click;
 
-        supportLabel.Text = "Cần hỗ trợ?\r\nHotline 1900 6868"; supportLabel.Dock = DockStyle.Bottom;
-        supportLabel.Height = 80; supportLabel.Padding = new Padding(14, 16, 8, 8);
-        supportLabel.BackColor = Color.FromArgb(28, 83, 79); supportLabel.ForeColor = Color.FromArgb(204, 222, 215);
-        supportLabel.Font = AppTheme.Typography.Regular(9F);
-
         AutoScaleDimensions = new SizeF(96F, 96F); AutoScaleMode = AutoScaleMode.Dpi;
         BackColor = Color.FromArgb(22, 76, 74); Font = AppTheme.Typography.Regular(10F);
         Padding = new Padding(20, 20, 20, 20); Size = new Size(270, 970); AutoScroll = true;
-        Controls.Add(navigationLayout); Controls.Add(brandLayout); Controls.Add(supportLabel);
+        Controls.Add(navigationLayout); Controls.Add(brandLayout);
         Name = "AdminNavigation";
         navigationLayout.ResumeLayout(false); brandLayout.ResumeLayout(false); ResumeLayout(false);
     }

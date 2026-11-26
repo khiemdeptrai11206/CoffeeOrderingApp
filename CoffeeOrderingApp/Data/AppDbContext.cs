@@ -27,9 +27,41 @@ public class AppDbContext : DbContext
     public DbSet<OrderDetail> OrderDetails => Set<OrderDetail>();
     public DbSet<OrderDetailTopping> OrderDetailToppings => Set<OrderDetailTopping>();
 
+    public static string GetDatabasePath()
+    {
+#if DEBUG
+        return Path.Combine(AppContext.BaseDirectory, "coffee.db");
+#else
+        var appDataDir = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "CoffeeOrderingApp");
+        Directory.CreateDirectory(appDataDir);
+        return Path.Combine(appDataDir, "coffee.db");
+#endif
+    }
+
+    public static void EnsureEmbeddedDatabaseReady()
+    {
+        var dbPath = GetDatabasePath();
+        var dir = Path.GetDirectoryName(dbPath);
+        if (!string.IsNullOrEmpty(dir))
+            Directory.CreateDirectory(dir);
+
+        if (File.Exists(dbPath) && new FileInfo(dbPath).Length > 0)
+            return;
+
+        using var stream = typeof(AppDbContext).Assembly
+            .GetManifestResourceStream("CoffeeOrderingApp.Resource.coffee.db");
+        if (stream == null)
+            return;
+
+        using var fileStream = new FileStream(dbPath, FileMode.Create, FileAccess.Write, FileShare.None);
+        stream.CopyTo(fileStream);
+    }
+
     protected override void OnConfiguring(DbContextOptionsBuilder options)
     {
-        var dbPath = Path.Combine(AppContext.BaseDirectory, "coffee.db");
+        var dbPath = GetDatabasePath();
         options.UseSqlite($"Data Source={dbPath}");
     }
 

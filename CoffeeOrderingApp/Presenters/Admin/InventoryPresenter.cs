@@ -43,7 +43,7 @@ public sealed class InventoryPresenter : IDisposable
         {
             System.Diagnostics.Trace.TraceError("Inventory load failed: {0}", ex);
             if (!_disposed)
-                _view.ShowLoadError("Không thể tải hàng hóa. Vui lòng kiểm tra database và nhấn Làm mới để thử lại.");
+                _view.ShowLoadError("Không thể tải danh sách hàng hóa. Vui lòng kiểm tra kết nối cơ sở dữ liệu.");
         }
         finally
         {

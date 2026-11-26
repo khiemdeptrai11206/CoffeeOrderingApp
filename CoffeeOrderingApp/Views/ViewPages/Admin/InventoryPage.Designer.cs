@@ -12,7 +12,7 @@ partial class InventoryPage
     private TableLayoutPanel mainLayout = null!, headerLayout = null!, cardLayout = null!, filtersLayout = null!;
     private FlowLayoutPanel headerButtons = null!;
     private Label titleLabel = null!, subtitleLabel = null!;
-    private Button addButton = null!, refreshButton = null!;
+    private Button addButton = null!;
     private TextBox searchTextBox = null!;
     private ComboBox categoryComboBox = null!;
     private DataGridView inventoryGrid = null!;
@@ -39,7 +39,6 @@ partial class InventoryPage
         titleLabel = new Label();
         subtitleLabel = new Label();
         addButton = new Button();
-        refreshButton = new Button();
         searchTextBox = new TextBox();
         categoryComboBox = new ComboBox();
         inventoryGrid = new DataGridView();
@@ -100,39 +99,15 @@ partial class InventoryPage
         subtitleLabel.ForeColor = AppTheme.Colors.TextMuted;
         subtitleLabel.Font = AppTheme.Typography.Regular(10F);
 
-        headerButtons.Dock = DockStyle.Fill;
-        headerButtons.FlowDirection = FlowDirection.RightToLeft;
-        headerButtons.WrapContents = false;
-        headerButtons.Margin = Padding.Empty;
-
-        refreshButton.Text = "Làm mới";
-        refreshButton.Size = new Size(112, 36);
-        refreshButton.Margin = new Padding(8, 6, 0, 0);
-        refreshButton.FlatStyle = FlatStyle.Flat;
-        refreshButton.FlatAppearance.BorderColor = AppTheme.Colors.Border;
-        refreshButton.BackColor = Color.White;
-        refreshButton.ForeColor = AppTheme.Colors.TextPrimary;
-        refreshButton.Font = AppTheme.Typography.SemiBoldFace(9.5F);
-        refreshButton.Cursor = Cursors.Hand;
-        refreshButton.Click += RefreshButton_Click;
-
         addButton.Text = "+ Thêm mới";
-        addButton.Size = new Size(136, 36);
-        addButton.Margin = new Padding(0, 6, 0, 0);
-        addButton.FlatStyle = FlatStyle.Flat;
-        addButton.FlatAppearance.BorderSize = 0;
-        addButton.BackColor = AppTheme.Colors.TealPrimary;
-        addButton.ForeColor = Color.White;
-        addButton.Font = AppTheme.Typography.SemiBoldFace(9.5F);
-        addButton.Cursor = Cursors.Hand;
+        AdminLayoutStyle.StylePrimaryButton(addButton);
         addButton.Click += AddButton_Click;
 
-        headerButtons.Controls.Add(refreshButton);
-        headerButtons.Controls.Add(addButton);
+        AdminLayoutStyle.ConfigureHeaderActions(headerButtons, addButton);
 
         tableCard.Dock = DockStyle.Fill;
         tableCard.Margin = Padding.Empty;
-        tableCard.Padding = new Padding(20, 16, 20, 16);
+        tableCard.Padding = AdminLayoutStyle.CardPadding;
         tableCard.BackColor = Color.White;
         tableCard.Controls.Add(cardLayout);
 
@@ -280,6 +255,7 @@ partial class InventoryPage
 
         inventoryGrid.Columns.AddRange(
             nameColumn, categoryColumn, unitColumn, purchasePriceColumn, salePriceColumn, editColumn, deleteColumn);
+        AdminLayoutStyle.AlignGridHeaders(inventoryGrid);
 
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;

@@ -125,6 +125,7 @@ public sealed class InventoryService
             Unit = unit,
             PurchasePrice = request.PurchasePrice,
             Price = request.SalePrice,
+            Image = request.Image,
             IsAvailable = true,
             Point = Math.Max(1, (int)(request.SalePrice / 10000m)),
             CreatedAt = now,
@@ -197,6 +198,7 @@ public sealed class InventoryService
         product.Unit = unit;
         product.PurchasePrice = request.PurchasePrice;
         product.Price = request.SalePrice;
+        product.Image = request.Image;
         product.Point = Math.Max(1, (int)(request.SalePrice / 10000m));
         product.UpdatedAt = DateTime.Now;
 
