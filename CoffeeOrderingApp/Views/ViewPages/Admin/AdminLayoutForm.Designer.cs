@@ -71,9 +71,10 @@ partial class AdminLayoutForm
         contentPanel.Controls.Add(userStatsPage);
 
         AutoScaleDimensions = new SizeF(96F, 96F); AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(1450, 970); MinimumSize = new Size(1000, 680);
+        ClientSize = new Size(1450, 970);
         Font = AppTheme.Typography.Regular(10F); ForeColor = AppTheme.Colors.TextPrimary;
         BackColor = AppTheme.Colors.CreamBg; Name = "AdminLayoutForm"; Text = "Quản trị - CoffeeOrderingApp";
+        ControlBox = false; FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.CenterScreen; WindowState = FormWindowState.Maximized;
         Controls.Add(contentPanel); Controls.Add(accountBar); Controls.Add(adminNavigation);
         contentPanel.ResumeLayout(false); ResumeLayout(false);
